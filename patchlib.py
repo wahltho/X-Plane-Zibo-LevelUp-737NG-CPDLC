@@ -54,7 +54,7 @@ def _find_sequence(lines: list[str], sequence: list[str]) -> list[int]:
     return [
         index
         for index in range(len(lines) - width + 1)
-        if lines[index : index + width] == sequence
+        if lines[index] == sequence[0] and lines[index : index + width] == sequence
     ]
 
 

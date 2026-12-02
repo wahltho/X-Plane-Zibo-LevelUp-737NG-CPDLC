@@ -1,34 +1,29 @@
 {
-  "schemaVersion": 1,
+  "nativeState": {
+    "kind": "files",
+    "path": ".zibo-cpdlc-patch/state.json"
+  },
   "policy": {
-    "packageId": "wahltho.zibo-40535.cpdlc",
     "displayName": "CPDLC FANS PAGES",
-    "repositoryUrl": "https://github.com/wahltho/X-Plane-Zibo-LevelUp-737NG-CPDLC",
-    "supportedProducts": [
-      "zibo-737ng",
-      "levelup-737ng"
-    ],
-    "moduleIds": [
-      "cpdlc"
-    ],
-    "targetPaths": [
-      "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua"
-    ],
-    "standaloneEvidencePaths": [
-      ".zibo-cpdlc-patch/state.json",
-      ".patch-ownership/wahltho.zibo-40535.cpdlc/receipt.json",
-      ".patch-ownership/wahltho.zibo-40535.cpdlc.lock",
-      ".patch-ownership/wahltho.zibo-40535.cpdlc/transaction"
-    ],
-    "payloadPaths": [],
     "markerNamespaces": [
       {
-        "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua",
-        "namespace": "CPDLC PATCH",
+        "allowedCommentLines": [
+          "-- CPDLC PATCH",
+          "-- CPDLC PATCH: FANS has no automatic abort of an unanswered uplink;",
+          "-- CPDLC PATCH: STANDBY is an intermediate status until the final response",
+          "-- CPDLC PATCH: STANDBY stays available until it has been sent (status 3)",
+          "-- CPDLC PATCH: reach the ATC pages without an ATC key",
+          "-- CPDLC PATCH: the fix follows DIRECT TO",
+          "-- CPDLC PATCH: unknown or empty response attribute = no response required"
+        ],
         "blocks": [
           {
             "beginMarker": "-- BEGIN CPDLC PATCH AOC FREE TEXT MODULE",
             "endMarker": "-- END CPDLC PATCH AOC FREE TEXT MODULE"
+          },
+          {
+            "beginMarker": "-- BEGIN CPDLC PATCH ATC ENTRY MODULE",
+            "endMarker": "-- END CPDLC PATCH ATC ENTRY MODULE"
           },
           {
             "beginMarker": "-- BEGIN CPDLC PATCH HOOK 1L",
@@ -85,26 +80,203 @@
           {
             "beginMarker": "-- BEGIN CPDLC PATCH MODULE",
             "endMarker": "-- END CPDLC PATCH MODULE"
+          },
+          {
+            "beginMarker": "-- BEGIN CPDLC PATCH DUAL SHARED MODULE",
+            "endMarker": "-- END CPDLC PATCH DUAL SHARED MODULE"
+          },
+          {
+            "beginMarker": "-- BEGIN CPDLC PATCH DUAL NATIVE MODULE",
+            "endMarker": "-- END CPDLC PATCH DUAL NATIVE MODULE"
+          },
+          {
+            "beginMarker": "-- BEGIN CPDLC PATCH DUAL PROTOCOL MODULE",
+            "endMarker": "-- END CPDLC PATCH DUAL PROTOCOL MODULE"
+          },
+          {
+            "beginMarker": "-- BEGIN CPDLC PATCH DUAL UI MODULE",
+            "endMarker": "-- END CPDLC PATCH DUAL UI MODULE"
+          },
+          {
+            "beginMarker": "-- BEGIN CPDLC PATCH DUAL KEY 1 1L",
+            "endMarker": "-- END CPDLC PATCH DUAL KEY 1 1L"
+          },
+          {
+            "beginMarker": "-- BEGIN CPDLC PATCH DUAL KEY 1 2L",
+            "endMarker": "-- END CPDLC PATCH DUAL KEY 1 2L"
+          },
+          {
+            "beginMarker": "-- BEGIN CPDLC PATCH DUAL KEY 1 3L",
+            "endMarker": "-- END CPDLC PATCH DUAL KEY 1 3L"
+          },
+          {
+            "beginMarker": "-- BEGIN CPDLC PATCH DUAL KEY 1 4L",
+            "endMarker": "-- END CPDLC PATCH DUAL KEY 1 4L"
+          },
+          {
+            "beginMarker": "-- BEGIN CPDLC PATCH DUAL KEY 1 5L",
+            "endMarker": "-- END CPDLC PATCH DUAL KEY 1 5L"
+          },
+          {
+            "beginMarker": "-- BEGIN CPDLC PATCH DUAL KEY 1 6L",
+            "endMarker": "-- END CPDLC PATCH DUAL KEY 1 6L"
+          },
+          {
+            "beginMarker": "-- BEGIN CPDLC PATCH DUAL KEY 1 1R",
+            "endMarker": "-- END CPDLC PATCH DUAL KEY 1 1R"
+          },
+          {
+            "beginMarker": "-- BEGIN CPDLC PATCH DUAL KEY 1 2R",
+            "endMarker": "-- END CPDLC PATCH DUAL KEY 1 2R"
+          },
+          {
+            "beginMarker": "-- BEGIN CPDLC PATCH DUAL KEY 1 3R",
+            "endMarker": "-- END CPDLC PATCH DUAL KEY 1 3R"
+          },
+          {
+            "beginMarker": "-- BEGIN CPDLC PATCH DUAL KEY 1 4R",
+            "endMarker": "-- END CPDLC PATCH DUAL KEY 1 4R"
+          },
+          {
+            "beginMarker": "-- BEGIN CPDLC PATCH DUAL KEY 1 5R",
+            "endMarker": "-- END CPDLC PATCH DUAL KEY 1 5R"
+          },
+          {
+            "beginMarker": "-- BEGIN CPDLC PATCH DUAL KEY 1 6R",
+            "endMarker": "-- END CPDLC PATCH DUAL KEY 1 6R"
+          },
+          {
+            "beginMarker": "-- BEGIN CPDLC PATCH DUAL NAV 1 PREV_PAGE",
+            "endMarker": "-- END CPDLC PATCH DUAL NAV 1 PREV_PAGE"
+          },
+          {
+            "beginMarker": "-- BEGIN CPDLC PATCH DUAL NAV 1 NEXT_PAGE",
+            "endMarker": "-- END CPDLC PATCH DUAL NAV 1 NEXT_PAGE"
+          },
+          {
+            "beginMarker": "-- BEGIN CPDLC PATCH DUAL NAV 1 CRZ",
+            "endMarker": "-- END CPDLC PATCH DUAL NAV 1 CRZ"
+          },
+          {
+            "beginMarker": "-- BEGIN CPDLC PATCH DUAL DISPLAY 0",
+            "endMarker": "-- END CPDLC PATCH DUAL DISPLAY 0"
+          },
+          {
+            "beginMarker": "-- BEGIN CPDLC PATCH DUAL RESET 0",
+            "endMarker": "-- END CPDLC PATCH DUAL RESET 0"
+          },
+          {
+            "beginMarker": "-- BEGIN CPDLC PATCH DUAL KEY 2 1L",
+            "endMarker": "-- END CPDLC PATCH DUAL KEY 2 1L"
+          },
+          {
+            "beginMarker": "-- BEGIN CPDLC PATCH DUAL KEY 2 2L",
+            "endMarker": "-- END CPDLC PATCH DUAL KEY 2 2L"
+          },
+          {
+            "beginMarker": "-- BEGIN CPDLC PATCH DUAL KEY 2 3L",
+            "endMarker": "-- END CPDLC PATCH DUAL KEY 2 3L"
+          },
+          {
+            "beginMarker": "-- BEGIN CPDLC PATCH DUAL KEY 2 4L",
+            "endMarker": "-- END CPDLC PATCH DUAL KEY 2 4L"
+          },
+          {
+            "beginMarker": "-- BEGIN CPDLC PATCH DUAL KEY 2 5L",
+            "endMarker": "-- END CPDLC PATCH DUAL KEY 2 5L"
+          },
+          {
+            "beginMarker": "-- BEGIN CPDLC PATCH DUAL KEY 2 6L",
+            "endMarker": "-- END CPDLC PATCH DUAL KEY 2 6L"
+          },
+          {
+            "beginMarker": "-- BEGIN CPDLC PATCH DUAL KEY 2 1R",
+            "endMarker": "-- END CPDLC PATCH DUAL KEY 2 1R"
+          },
+          {
+            "beginMarker": "-- BEGIN CPDLC PATCH DUAL KEY 2 2R",
+            "endMarker": "-- END CPDLC PATCH DUAL KEY 2 2R"
+          },
+          {
+            "beginMarker": "-- BEGIN CPDLC PATCH DUAL KEY 2 3R",
+            "endMarker": "-- END CPDLC PATCH DUAL KEY 2 3R"
+          },
+          {
+            "beginMarker": "-- BEGIN CPDLC PATCH DUAL KEY 2 4R",
+            "endMarker": "-- END CPDLC PATCH DUAL KEY 2 4R"
+          },
+          {
+            "beginMarker": "-- BEGIN CPDLC PATCH DUAL KEY 2 5R",
+            "endMarker": "-- END CPDLC PATCH DUAL KEY 2 5R"
+          },
+          {
+            "beginMarker": "-- BEGIN CPDLC PATCH DUAL KEY 2 6R",
+            "endMarker": "-- END CPDLC PATCH DUAL KEY 2 6R"
+          },
+          {
+            "beginMarker": "-- BEGIN CPDLC PATCH DUAL NAV 2 PREV_PAGE",
+            "endMarker": "-- END CPDLC PATCH DUAL NAV 2 PREV_PAGE"
+          },
+          {
+            "beginMarker": "-- BEGIN CPDLC PATCH DUAL NAV 2 NEXT_PAGE",
+            "endMarker": "-- END CPDLC PATCH DUAL NAV 2 NEXT_PAGE"
+          },
+          {
+            "beginMarker": "-- BEGIN CPDLC PATCH DUAL NAV 2 CRZ",
+            "endMarker": "-- END CPDLC PATCH DUAL NAV 2 CRZ"
+          },
+          {
+            "beginMarker": "-- BEGIN CPDLC PATCH DUAL DISPLAY 1",
+            "endMarker": "-- END CPDLC PATCH DUAL DISPLAY 1"
+          },
+          {
+            "beginMarker": "-- BEGIN CPDLC PATCH DUAL RESET 1",
+            "endMarker": "-- END CPDLC PATCH DUAL RESET 1"
+          },
+          {
+            "beginMarker": "-- BEGIN CPDLC PATCH DUAL INIT",
+            "endMarker": "-- END CPDLC PATCH DUAL INIT"
+          },
+          {
+            "beginMarker": "-- BEGIN CPDLC PATCH DUAL TICK BEFORE",
+            "endMarker": "-- END CPDLC PATCH DUAL TICK BEFORE"
+          },
+          {
+            "beginMarker": "-- BEGIN CPDLC PATCH DUAL TICK AFTER",
+            "endMarker": "-- END CPDLC PATCH DUAL TICK AFTER"
+          },
+          {
+            "beginMarker": "-- BEGIN CPDLC PATCH DUAL SELECTION",
+            "endMarker": "-- END CPDLC PATCH DUAL SELECTION"
           }
         ],
-        "allowedCommentLines": [
-          "-- CPDLC PATCH",
-          "-- CPDLC PATCH: FANS has no automatic abort of an unanswered uplink;",
-          "-- CPDLC PATCH: STANDBY is an intermediate status until the final response",
-          "-- CPDLC PATCH: STANDBY stays available until it has been sent (status 3)",
-          "-- CPDLC PATCH: reach the ATC pages without an ATC key",
-          "-- CPDLC PATCH: the fix follows DIRECT TO",
-          "-- CPDLC PATCH: unknown or empty response attribute = no response required"
-        ]
+        "namespace": "CPDLC PATCH",
+        "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua"
       }
     ],
-    "signatures": [],
-    "resultFiles": [],
+    "moduleIds": [
+      "cpdlc"
+    ],
     "originalFiles": [],
-    "recoveryInstruction": "Before switching to MTK, use the restore or uninstall procedure documented by this patch, preserving other patches. Then rescan. Instructions: https://github.com/wahltho/X-Plane-Zibo-LevelUp-737NG-CPDLC#readme."
+    "packageId": "wahltho.zibo-40535.cpdlc",
+    "payloadPaths": [],
+    "recoveryInstruction": "Before switching to MTK, use the restore or uninstall procedure documented by this patch, preserving other patches. Then rescan. Instructions: https://github.com/wahltho/X-Plane-Zibo-LevelUp-737NG-CPDLC#readme.",
+    "repositoryUrl": "https://github.com/wahltho/X-Plane-Zibo-LevelUp-737NG-CPDLC",
+    "resultFiles": [],
+    "signatures": [],
+    "standaloneEvidencePaths": [
+      ".zibo-cpdlc-patch/state.json",
+      ".patch-ownership/wahltho.zibo-40535.cpdlc/receipt.json",
+      ".patch-ownership/wahltho.zibo-40535.cpdlc.lock",
+      ".patch-ownership/wahltho.zibo-40535.cpdlc/transaction"
+    ],
+    "supportedProducts": [
+      "zibo-737ng",
+      "levelup-737ng"
+    ],
+    "targetPaths": [
+      "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua"
+    ]
   },
-  "nativeState": {
-    "kind": "files",
-    "path": ".zibo-cpdlc-patch/state.json"
-  }
+  "schemaVersion": 1
 }

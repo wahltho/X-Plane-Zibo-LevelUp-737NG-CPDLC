@@ -1,0 +1,15 @@
+{
+  "anchorLines": [
+    "function B738_atc_comm()"
+  ],
+  "beginMarker": "\t-- BEGIN CPDLC PATCH DUAL TICK BEFORE",
+  "contentLines": [
+    "\tcpdlc_dual.boot()",
+    "\tcpdlc_dual.observe()",
+    "\tcpdlc_dual.before_tick()"
+  ],
+  "endMarker": "\t-- END CPDLC PATCH DUAL TICK BEFORE",
+  "format": "insert-marked-block-v1",
+  "name": "CPDLC dual CDU TICK BEFORE",
+  "position": "after"
+}

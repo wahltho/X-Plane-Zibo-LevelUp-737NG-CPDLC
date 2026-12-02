@@ -1,0 +1,13 @@
+{
+  "anchorLines": [
+    "function B738_init2()"
+  ],
+  "beginMarker": "\t-- BEGIN CPDLC PATCH DUAL INIT",
+  "contentLines": [
+    "\tcpdlc_dual.reset_all(\"FMC INIT\")"
+  ],
+  "endMarker": "\t-- END CPDLC PATCH DUAL INIT",
+  "format": "insert-marked-block-v1",
+  "name": "CPDLC dual CDU INIT",
+  "position": "after"
+}

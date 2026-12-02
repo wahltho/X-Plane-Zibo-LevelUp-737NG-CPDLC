@@ -1,0 +1,15 @@
+{
+  "anchorLines": [
+    "function B738_fmc1_prev_page_CMDhandler(phase, duration)",
+    "\tif phase == 0 and fmc1_input_lag == 1 then",
+    "\t\tB738DR_fms_key = 1"
+  ],
+  "beginMarker": "\t\t-- BEGIN CPDLC PATCH DUAL NAV 1 PREV_PAGE",
+  "contentLines": [
+    "\t\tif cpdlc_dual.navigation(0, -1) then fmc1_input_lag = 0 return end"
+  ],
+  "endMarker": "\t\t-- END CPDLC PATCH DUAL NAV 1 PREV_PAGE",
+  "format": "insert-marked-block-v1",
+  "name": "CPDLC dual CDU NAV 1 PREV_PAGE",
+  "position": "after"
+}

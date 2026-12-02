@@ -17,6 +17,7 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from patchlib import apply_operation, sha256_bytes, split_text_bytes  # noqa: E402
+from dual_cdu_codegen import build_native  # noqa: E402
 
 FMS_RELATIVE = "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua"
 
@@ -174,12 +175,86 @@ def make_marked_blocks(reference_lines: list[str]) -> list[tuple[str, dict[str, 
         "position": "before",
         "contentLines": aoc_module[1:-1],
     }))
+    atc_entry_module = (Path(__file__).resolve().parents[1] / "src/cpdlc_atc_entry_module.lua").read_text(encoding="utf-8").splitlines()
+    assert atc_entry_module[0] == "-- BEGIN CPDLC PATCH ATC ENTRY MODULE" and atc_entry_module[-1] == "-- END CPDLC PATCH ATC ENTRY MODULE", (atc_entry_module[0], atc_entry_module[-1])
+    blocks.append(("B738.a_fms.lua.atc-entry-module.json", {
+        "format": "insert-marked-block-v1",
+        "name": "CPDLC FANS ATC menu entry module",
+        "beginMarker": atc_entry_module[0],
+        "endMarker": atc_entry_module[-1],
+        "anchorLines": _block(reference_lines, "function B738_fmc_disp_capt()", 1, "ATC entry module anchor"),
+        "position": "before",
+        "contentLines": atc_entry_module[1:-1],
+    }))
     return blocks
 
 
 def write_json(path: Path, value: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(value, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+
+def make_dual_blocks(reference_lines: list[str]) -> list[tuple[str, dict[str, Any]]]:
+    repository = Path(__file__).resolve().parents[1]
+    corrected = apply_operation(
+        ("\n".join(reference_lines) + "\n").encode("utf-8"),
+        "exact-text-replacements-v1", make_fms_patch(reference_lines),
+    )
+    corrected_lines, _, _ = split_text_bytes(corrected)
+    public = {
+        name: (repository / "src" / name).read_text(encoding="utf-8").splitlines()
+        for name in ("cpdlc_patch_module.lua", "cpdlc_aoc_free_text_module.lua")
+    }
+    native = build_native(corrected_lines, public)
+    blocks: list[tuple[str, dict[str, Any]]] = []
+
+    def marked(name: str, label: str, anchor: list[str], content: list[str], position: str = "after", indent: str = "") -> None:
+        blocks.append((f"B738.a_fms.lua.dual-{name}.json", {
+            "format": "insert-marked-block-v1", "name": f"CPDLC dual CDU {label}",
+            "beginMarker": indent + f"-- BEGIN CPDLC PATCH DUAL {label}",
+            "endMarker": indent + f"-- END CPDLC PATCH DUAL {label}",
+            "anchorLines": anchor, "position": position, "contentLines": content,
+        }))
+
+    for name, source in (("shared", (repository / "src/cpdlc_dual_shared.lua").read_text().splitlines()),
+                         ("native", native),
+                         ("protocol", (repository / "src/cpdlc_dual_protocol.lua").read_text().splitlines()),
+                         ("ui", (repository / "src/cpdlc_dual_ui.lua").read_text().splitlines())):
+        label = f"{name.upper()} MODULE"
+        assert source[0] == f"-- BEGIN CPDLC PATCH DUAL {label}" and source[-1] == f"-- END CPDLC PATCH DUAL {label}"
+        marked(name, label, ["function B738_fmc_disp_capt()"], source[1:-1], "before")
+
+    for seat in (0, 1):
+        cdu, lag = seat + 1, f"fmc{seat + 1}_input_lag"
+        for key in ("1L", "2L", "3L", "4L", "5L", "6L", "1R", "2R", "3R", "4R", "5R", "6R"):
+            header = f"function B738_fmc{cdu}_{key}_CMDhandler(phase, duration)"
+            probe = _block(reference_lines, header, 6, f"dual key {cdu} {key}")
+            index = probe.index("\t\tB738DR_fms_key = 1")
+            marked(f"key-{cdu}-{key}", f"KEY {cdu} {key}", probe[:index + 1],
+                   [f'\t\tif cpdlc_dual.lsk({seat}, "{key}") then {lag} = 0 return end'], indent="\t\t")
+        for suffix, call in (("prev_page", f"cpdlc_dual.navigation({seat}, -1)"),
+                             ("next_page", f"cpdlc_dual.navigation({seat}, 1)"),
+                             ("crz", f"cpdlc_dual.physical_atc({seat})")):
+            header = f"function B738_fmc{cdu}_{suffix}_CMDhandler(phase, duration)"
+            probe = _block(reference_lines, header, 7, f"dual navigation {cdu} {suffix}")
+            index = probe.index("\t\tB738DR_fms_key = 1")
+            marked(f"nav-{cdu}-{suffix}", f"NAV {cdu} {suffix.upper()}", probe[:index + 1],
+                   [f"\t\tif {call} then {lag} = 0 return end"], indent="\t\t")
+        suffix = "capt" if seat == 0 else "fo"
+        marked(f"display-{seat}", f"DISPLAY {seat}", [f"function B738_fmc_disp_{suffix}()"],
+               [f"\tif cpdlc_dual.render({seat}) then return end"], indent="\t")
+        reset = "reset_fmc_pages" if seat == 0 else "reset_fmc_pages_fo"
+        marked(f"reset-{seat}", f"RESET {seat}", [f"function {reset}()"],
+               [f"\tcpdlc_dual.page_reset({seat})"], indent="\t")
+    marked("init", "INIT", ["function B738_init2()"],
+           ['\tcpdlc_dual.reset_all("FMC INIT")'], indent="\t")
+    marked("tick-before", "TICK BEFORE", ["function B738_atc_comm()"],
+           ["\tcpdlc_dual.boot()", "\tcpdlc_dual.observe()", "\tcpdlc_dual.before_tick()"], indent="\t")
+    marked("tick-after", "TICK AFTER", _block(reference_lines, "\t\tB738_atc_comm()", 1, "ATC tick"),
+           ["\t\tcpdlc_dual.after_tick()"], indent="\t\t")
+    marked("selection", "SELECTION", ["function dlnk_sel()"],
+           ["\tif cpdlc_dual.selection_tick() then return end"], indent="\t")
+    return blocks
 
 
 def main() -> int:
@@ -197,11 +272,30 @@ def main() -> int:
     spec = make_fms_patch(reference_lines)
     write_json(repository / "patches/B738.a_fms.lua.json", spec)
     blocks = make_marked_blocks(reference_lines)
+    dual_blocks = make_dual_blocks(reference_lines)
+    for identifier, root in roots.items():
+        other_lines, _, _ = split_text_bytes((root / FMS_RELATIVE).read_bytes())
+        if make_dual_blocks(other_lines) != dual_blocks:
+            raise RuntimeError(f"{identifier}: dual-CDU source contracts differ")
+    blocks += dual_blocks
     for file_name, block in blocks:
         write_json(repository / "patches" / file_name, block)
     pipeline = [("exact-text-replacements-v1", "patches/B738.a_fms.lua.json", spec)] + [
         ("insert-marked-block-v1", f"patches/{file_name}", block) for file_name, block in blocks
     ]
+    leak_positions = [i for i, line in enumerate(reference_lines)
+                      if line == "\telseif page_dl_atc_req_dep > 0 then"
+                      and reference_lines[i + 4:i + 5] == ["\tB738_fmc_display2()"]]
+    if len(leak_positions) != 1:
+        raise RuntimeError("FO DEPART dispatcher anchor changed")
+    leak_old = reference_lines[leak_positions[0]:leak_positions[0] + 6]
+    leak_new = [leak_old[0].replace("page_dl_atc_req_dep", "page_dl_atc_req_dep2")] + leak_old[1:]
+    corrections = {"format": "exact-text-replacements-v1", "replacements": [{
+        "name": "CPDLC dual CDU FO DEPART ownership", "oldLines": leak_old, "newLines": leak_new,
+    }]}
+    corrections_path = "patches/B738.a_fms.lua.dual-corrections.json"
+    write_json(repository / corrections_path, corrections)
+    pipeline.append(("exact-text-replacements-v1", corrections_path, corrections))
 
     def run_pipeline(data: bytes) -> bytes:
         for operation, _, payload in pipeline:
@@ -229,6 +323,7 @@ def main() -> int:
     manifest_path = repository / "package-manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
     manifest["supportedBaselines"] = baselines
+    manifest["packageVersion"] = "1.3.0"
     payload_entries = []
     targets = []
     for operation, path, _ in pipeline:
@@ -242,6 +337,15 @@ def main() -> int:
     manifest["targets"] = [{key: value for key, value in target.items() if key != "sourceSha256"} for target in targets]
     if manifest:
         write_json(manifest_path, manifest)
+    ownership_path = repository / "standalone-ownership.json"
+    ownership = json.loads(ownership_path.read_text(encoding="utf-8"))
+    owned = ownership["policy"]["markerNamespaces"][0]["blocks"]
+    known = {item["beginMarker"] for item in owned}
+    for _, block in dual_blocks:
+        marker = block["beginMarker"].strip()
+        if marker not in known:
+            owned.append({"beginMarker": marker, "endMarker": block["endMarker"].strip()})
+    write_json(ownership_path, ownership)
     return 0
 
 

@@ -5,17 +5,26 @@ FMS datalink pages of supported Zibo and LevelUp 737NG aircraft. It does not
 contain complete Zibo, LevelUp or X-Plane aircraft files and does not modify
 `zibomod.xpl`, the tablet or the Hoppie transport plugin.
 
+**1.3.0 is an experimental test release.** Captain and First Officer datalink
+controls have passed source and dry tests, including the MTK lifecycle on
+Zibo and LevelUp. Simulator, physical CDU and live Hoppie tests are still
+pending. Please test on a separate aircraft copy.
+
 ## Behavior
 
 **Fixes to the stock pages**
 
 1. An uplink whose `/data2/` response field is empty or unknown is stored as
-   *no response required*; `Y` still requires a response.
+   *no response required*; `Y` still requires a response. With the verified
+   Intentional Fixes I06 helper installed, PDC/CLD with a missing attribute
+   retain its legacy WILCO exception. Explicit `N`/`NE` and INFO are excluded.
 2. STANDBY keeps the message in status `STANDBY` until the final response and
    stays selectable on the CMU message page until it has been sent.
 3. An unanswered ATC uplink stays `OPEN` with the ATC MSG cue on; only a crew
    request ATC never answered expires after 270 s.
-4. `<ATC` on the DLNK-APPLICATION MENU when CPDLC is `FANS`.
+4. `<ATC` on the Captain DLNK-APPLICATION MENU when CPDLC is `FANS` opens
+   LOGON/STATUS before logon, or the relevant ATC index/message/log page after
+   logon, without requiring a physical ATC key.
 5. `PROCEED DIRECT TO <fix>` uplinks store the fix (stock stored the word
    `TO`), and the stock ATC-page `LOAD>` arms the intercept course in flight.
 
@@ -55,10 +64,28 @@ The pages are available with any CMU layout (CPDLC `ATN B1` or `FANS`) as
 soon as a CPDLC logon is established. The Hoppie transport, the tablet
 options and `zibomod.xpl` are not changed.
 
+Captain and First Officer have separate page navigation, drafts, pagination
+and scratchpads, with one shared aircraft session, message store and transport.
+The patch adds the missing FO ATC page controls. FMC COMM ATIS is not added.
+
+## Local aircraft source
+
+The FO extension reads the installed `B738.a_fms.lua` once during startup.
+It checks the required functions and branches against known source hashes,
+then builds separate Captain and FO functions in memory. Those original
+function bodies are read from your aircraft; they are not included in this
+package. The runtime does not write the script or create a source cache.
+Known Intentional Fixes variants are supported; unrecognized changes stop
+this extension and leave the existing handlers in control, with a reason in
+`Log.txt`. Keep the script readable at its normal aircraft-relative path.
+On ordinary Lua 5.1, the initial source check can add a few seconds to startup;
+it is not repeated on each frame or page change.
+
 ## Supported baselines
 
 - Zibo B737-800X 4.05.35 for X-Plane 12
 - LevelUp 737NG Series V2.S1.50 for X-Plane 12
+- MTK integration: LevelUp V2.S1.51C with Zibomod 4.05.35
 
 LevelUp V2.S1 has no CPDLC implementation and is not supported. Other
 revisions are accepted when every owned block still matches exactly; unrelated
@@ -78,18 +105,26 @@ Use the LevelUp aircraft root for LevelUp. On Windows use `py` or `python`.
 Restart X-Plane afterwards. `verify` and `uninstall` are available as well;
 uninstall restores only the owned blocks and keeps unrelated changes.
 
-The package is Toolkit-compatible (`compatibilityPackage`, manifest schema 3)
-and is listed in the X-Plane 737NG Maintenance Toolkit catalog as the optional
-module `CPDLC FANS PAGES`.
+The package uses the Toolkit-supported `compatibilityPackage` format,
+manifest schema 3. MTK catalog 2.0.10 offers 1.3.0 under the optional
+`CPDLC FANS PAGES (Experimental Beta)` module, off by default. Refresh the
+catalog, select the module in the patch selection and review the change before
+installing. There is no separate Stable/Beta switch for this patch.
 
 ## Updating
 
-Standalone installations of 1.1.0 update directly by running `install` from
-the 1.2.0 package. The installer validates the existing owned blocks, adds the
-separate AOC free-text module transactionally and retains the original
-uninstall contract. Maintenance Toolkit installations update normally through
-the Toolkit; the additive marked block preserves other structurally managed
-patches in the same FMS Lua file.
+The experimental 1.3.0 release adds FO datalink UI support over one shared
+aircraft backend; it does not add ATIS to FMC COMM.
+Standalone installations of 1.1.0, 1.2.0 or the 1.2.1 candidate update by running `install` from
+the newer package. The installer validates the existing owned blocks, adds
+the missing additive modules transactionally and retains the original
+uninstall contract. Existing MTK installations use the Toolkit's normal patch
+Update action. If CPDLC is already selected, this updates it to the experimental
+1.3.0 release; users who do not want the Beta should leave that update pending.
+Fresh install, 1.2.0 update, repeat, repair, restore, uninstall and rollback have
+also been tested through the actual MTK group installer on Zibo 4.05.35 and
+LevelUp S1.51C, with the other selected patches preserved. These dry tests do
+not replace simulator testing.
 
 ## Upgrading from 1.0.0
 
@@ -135,5 +170,4 @@ support before changing those files.
 
 Older standalone installs without a complete receipt are not automatically
 migrated. Remove them using the installer and original backups that created
-them. This source change affects installation checks only; runtime payloads and
-patch versions are unchanged. Installer and recovery tests cover these checks.
+them. Those ownership checks are separate from the 1.2.1 ATC-routing change.

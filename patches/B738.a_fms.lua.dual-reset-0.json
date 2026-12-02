@@ -1,0 +1,13 @@
+{
+  "anchorLines": [
+    "function reset_fmc_pages()"
+  ],
+  "beginMarker": "\t-- BEGIN CPDLC PATCH DUAL RESET 0",
+  "contentLines": [
+    "\tcpdlc_dual.page_reset(0)"
+  ],
+  "endMarker": "\t-- END CPDLC PATCH DUAL RESET 0",
+  "format": "insert-marked-block-v1",
+  "name": "CPDLC dual CDU RESET 0",
+  "position": "after"
+}

@@ -1,0 +1,13 @@
+{
+  "anchorLines": [
+    "\t\tB738_atc_comm()"
+  ],
+  "beginMarker": "\t\t-- BEGIN CPDLC PATCH DUAL TICK AFTER",
+  "contentLines": [
+    "\t\tcpdlc_dual.after_tick()"
+  ],
+  "endMarker": "\t\t-- END CPDLC PATCH DUAL TICK AFTER",
+  "format": "insert-marked-block-v1",
+  "name": "CPDLC dual CDU TICK AFTER",
+  "position": "after"
+}

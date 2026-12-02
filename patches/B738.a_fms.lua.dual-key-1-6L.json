@@ -1,0 +1,15 @@
+{
+  "anchorLines": [
+    "function B738_fmc1_6L_CMDhandler(phase, duration)",
+    "\tif phase == 0 and fmc1_input_lag == 1 then",
+    "\t\tB738DR_fms_key = 1"
+  ],
+  "beginMarker": "\t\t-- BEGIN CPDLC PATCH DUAL KEY 1 6L",
+  "contentLines": [
+    "\t\tif cpdlc_dual.lsk(0, \"6L\") then fmc1_input_lag = 0 return end"
+  ],
+  "endMarker": "\t\t-- END CPDLC PATCH DUAL KEY 1 6L",
+  "format": "insert-marked-block-v1",
+  "name": "CPDLC dual CDU KEY 1 6L",
+  "position": "after"
+}

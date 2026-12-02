@@ -1,0 +1,16 @@
+{
+  "anchorLines": [
+    "function B738_fmc2_crz_CMDhandler(phase, duration)",
+    "\tif phase == 0 and fmc2_input_lag == 1 then",
+    "\t\t",
+    "\t\tB738DR_fms_key = 1"
+  ],
+  "beginMarker": "\t\t-- BEGIN CPDLC PATCH DUAL NAV 2 CRZ",
+  "contentLines": [
+    "\t\tif cpdlc_dual.physical_atc(1) then fmc2_input_lag = 0 return end"
+  ],
+  "endMarker": "\t\t-- END CPDLC PATCH DUAL NAV 2 CRZ",
+  "format": "insert-marked-block-v1",
+  "name": "CPDLC dual CDU NAV 2 CRZ",
+  "position": "after"
+}

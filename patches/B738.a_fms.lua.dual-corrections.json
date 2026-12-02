@@ -1,0 +1,24 @@
+{
+  "format": "exact-text-replacements-v1",
+  "replacements": [
+    {
+      "name": "CPDLC dual CDU FO DEPART ownership",
+      "newLines": [
+        "\telseif page_dl_atc_req_dep2 > 0 then",
+        "\t\tdl_atc_req_dep()",
+        "\tend",
+        "\t",
+        "\tB738_fmc_display2()",
+        "\t"
+      ],
+      "oldLines": [
+        "\telseif page_dl_atc_req_dep > 0 then",
+        "\t\tdl_atc_req_dep()",
+        "\tend",
+        "\t",
+        "\tB738_fmc_display2()",
+        "\t"
+      ]
+    }
+  ]
+}

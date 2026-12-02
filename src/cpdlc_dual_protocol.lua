@@ -1,0 +1,175 @@
+-- BEGIN CPDLC PATCH DUAL PROTOCOL MODULE
+-- Bounded replacement of the CPDLC control/correlation leaf in stock
+-- parse_cpdlc (Z35 125730..125976; LevelUp equivalent). Native TELEX/AOC
+-- parsing is retained. No parser call is followed by a global/store rollback.
+do
+local D = cpdlc_dual
+local H = D.host
+local installed = false
+
+local function normalize(value)
+	if type(value) ~= "string" then return "" end
+	return string.upper((string.gsub(string.gsub(value, "^%s+", ""), "%s+$", "")))
+end
+
+local function station(value)
+	local result = normalize(value)
+	if result == "" or string.find(result, "[%s%*]") or string.match(result, "^%-+$") then return nil end
+	return result
+end
+
+local function wire_number(value)
+	if not string.match(value, "^%d+$") then return nil end
+	local number = tonumber(value)
+	if not number or number == math.huge then return nil end
+	return number
+end
+
+local response_class = {N = 0, NE = 0, AN = 1, WU = 2, R = 3, RU = 3, Y = 4}
+local function frame(buffer)
+	if type(buffer) ~= "string" then return nil end
+	-- Keep the native /data2/MIN/MRN/RSP/text contract. Only the first three
+	-- separators are structural; slashes in the actual message remain intact.
+	local minimum, reference, attribute, text = string.match(buffer, "^/data2/([^/]*)/([^/]*)/([^/]*)/(.*)$")
+	if not minimum then return nil end
+	local sequence = wire_number(minimum)
+	local has_reference = reference ~= ""
+	local mrn = 0
+	if has_reference then
+		mrn = wire_number(reference)
+		if not mrn then return nil end
+	end
+	if not sequence or text == "" then return nil end
+	return {sequence = sequence, reference = mrn, has_reference = has_reference,
+		response = response_class[normalize(attribute)] or 0, attribute = normalize(attribute), text = text}
+end
+
+local function preliminary(text)
+	local value = normalize(text)
+	value = string.gsub(value, "%s+", " ")
+	value = string.gsub(value, "%.$", "")
+	return value == "STANDBY" or value == "REQUEST DEFERRED"
+end
+
+local function correlated_row(message, sender)
+	if not message.has_reference or not sender then return nil end
+	local found = nil
+	for index = 1, H.atc_msg_n do
+		local status = H.atc_msg_status[index]
+		if H.atc_msg_rcv_snd[index] == 1 and H.atc_msg_cpdlc_dn[index] == message.reference
+			and H.atc_msg_rsp[index] ~= 0 and (status == 2 or status == 3) then
+			local id = D.message_id(index)
+			local target = id and station(D.sent_targets[id]) or nil
+			if target == sender then
+				-- A wrapping wire number is not a local identity. Ambiguous active
+				-- matches must not close either request, even at the same station.
+				if found then return nil end
+				found = index
+			end
+		end
+	end
+	return found
+end
+
+local function notify_uplink()
+	local message = nil
+	if H.B738DR_cpdlc == 2 then message = H.ATC_MESSAGE
+	elseif H.B738DR_cpdlc == 1 then message = H.ATC_UPLINK end
+	if message then
+		-- add_fmc_msg retains the native warning/acknowledgement mechanism.
+		-- Its normal duplicate guard also tolerates a shared fanout wrapper.
+		H.add_fmc_msg(message, 2, 0)
+		H.add_fmc_msg(message, 2, 1)
+	end
+end
+
+local function insert_uplink(message, sender, source)
+	-- Native store-publication order, through the shared identity-aware shifter.
+	H.atc_msg_shift()
+	H.atc_msg_cpdlc_dn[1] = source == 0 and message.reference or 0
+	H.atc_msg_cpdlc_up[1] = source == 0 and message.sequence or 0
+	H.atc_msg_rsp[1] = source == 0 and message.response or 0
+	H.atc_msg_txt[1] = message.text
+	H.atc_msg_time[1] = string.format("%02d", H.simDR_zulu_hours) .. string.format("%02d", H.simDR_zulu_minutes)
+	H.atc_msg_from[1] = sender
+	H.atc_msg_status[1] = 0
+	H.atc_msg_rcv_snd[1] = 0
+	if source == 0 then D.record_response_attribute(1, message.attribute)
+	else D.record_response_attribute(1, false) end
+	local effective = D.response_class(1)
+	H.atc_msg_timer[1] = effective == 0 and 0 or 100
+	if effective ~= 0 then
+		H.B738DR_ding_dong = 1
+		H.ding_dong_timer = 1.5
+	end
+	notify_uplink()
+end
+
+local function control(message, sender)
+	local text = normalize(message.text)
+	local logon = text == "LOGON ACCEPTED"
+	local logoff = text == "LOGOFF" or text == "CONTROLLER TERMINATED CPDLC"
+	if not logon and not logoff then return false, false end
+	-- Session-control messages have meaning only on the network CPDLC path,
+	-- from the exact selected facility, and in a permitted native phase.
+	if not sender or sender ~= station(H.atc_logon) then return true, false end
+	local phase = H.atc_logon_state
+	if logon then
+		if phase ~= 1 and phase ~= 2 then return true, false end
+		H.atc_logon_state = 4
+		H.atc_logon_timer = 2
+		return true, true
+	end
+	if phase ~= 1 and phase ~= 2 and phase ~= 4 and phase ~= 5 then return true, false end
+	-- A received termination is forced local expiry, not a user LOGOFF send.
+	-- Cancel unpublished envelopes and the entire shared pending response;
+	-- never retry or send LOGOFF back to the controller on this receive path.
+	D.reset_shared("REMOTE CPDLC LOGOFF")
+	H.atc_abort_msgs()
+	H.atc_logon_mod = "--------"
+	H.atc_logon_state = 0
+	H.atc_logon_timer = 0
+	H.atc_logoff_timer = 0
+	H.terminate_cpdlc()
+	H.add_fmc_msg(H.ATC_COMM_TERMINATED, 2, 1)
+	return true, true
+end
+
+function D.install_protocol()
+	if installed then return end
+	assert(type(D.message_id) == "function", "protocol requires shared message identities")
+	assert(type(D.sent_targets) == "table", "protocol requires accepted target by stable message ID")
+	assert(type(D.reset_shared) == "function", "protocol requires forced shared teardown")
+	local native_parse = H.parse_cpdlc
+	assert(type(native_parse) == "function", "protocol requires the native TELEX/AOC parser")
+	H.parse_cpdlc = function(buffer, from, source)
+		-- These two native branches cannot mutate a CPDLC session or correlate
+		-- a downlink. Retain their full formatting and ACARS receive lifecycle.
+		if source == 1 or source == 3 then return native_parse(buffer, from, source) end
+		if source ~= 0 and source ~= 2 then return false end
+		local message = frame(buffer)
+		if not message then return false end
+		local sender = station(from)
+		-- Do not infer the sender from the current facility, even for an
+		-- otherwise plausible MRN or a network session-control message.
+		if not sender then return false end
+		if source == 0 then
+			local recognized, accepted = control(message, sender)
+			if recognized then return accepted end
+			if not preliminary(message.text) then
+				local row = correlated_row(message, sender)
+				if row then
+					H.atc_msg_status[row] = 11
+					H.atc_msg_timer[row] = 0
+				end
+			end
+		end
+		-- Source2 is ATIS/INFO text: never session control, request completion
+		-- or a response-requiring CPDLC clearance, regardless of its payload.
+		insert_uplink(message, sender, source)
+		return true
+	end
+	installed = true
+end
+end
+-- END CPDLC PATCH DUAL PROTOCOL MODULE

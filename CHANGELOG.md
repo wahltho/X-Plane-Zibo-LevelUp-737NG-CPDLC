@@ -1,5 +1,38 @@
 # Changelog
 
+## 1.3.0 (Experimental test release)
+
+- Build the Captain/FO native UI functions from verified local aircraft
+  source at startup. The release contains source selectors, hashes and
+  small patch deltas, rather than complete upstream function bodies.
+  Unknown source or a missing required helper disables the new extension
+  before its shared callbacks are installed.
+
+- Add explicit Captain/FO datalink UI contexts over the existing shared
+  session, message store and route MOD/EXEC owner, including native FANS,
+  CMU/DLK pages, public custom pages and AOC FREE TEXT.
+- Keep the Intentional Fixes PDC/CLD exception consistent between the
+  displayed prompt, response admission, timer and finalization. Explicit
+  no-response attributes and INFO remain protected.
+- Add shared transport admission and message-identity/VERIFY protections.
+  Independently source-reviewed, with focused Lua 5.1 dry validation.
+- MTK catalog 2.0.10 adds the 58 marker pairs and Beta release selection.
+  Real MTK group install, 1.2.0 update, repair, restore, uninstall, rollback
+  and copied-install Undo were tested on Zibo 4.05.35 and LevelUp S1.51C.
+  Simulator, physical CDU and live Hoppie acceptance remain pending.
+- Keep published payloads unchanged; use additive owned blocks and an
+  explicit FO DEPART ownership correction. Upgrade fixtures include 1.2.1.
+
+## 1.2.1 (Unreleased Routing Candidate)
+
+- Fix Captain DLNK -> ATC blank page in FANS mode: enter LOGON/STATUS,
+  UPLINK, ATC LOG or ATC INDEX using the native ATC-key routing contract.
+- Preserve the MCDU-in-use guard, scratchpad, shared session and message store.
+  Stale/empty message cues fall back to the index instead of a blank page.
+- Add one marked module without changing the existing payload blocks.
+- This earlier routing slice alone did not include FO ATC support. It is
+  retained inside 1.3.0; no 1.2.1 release was built or published here.
+
 ## 1.2.0
 
 - AOC MISC MENU free-text page with explicit Hoppie station, four message

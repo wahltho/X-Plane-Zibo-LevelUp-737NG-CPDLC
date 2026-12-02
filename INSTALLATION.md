@@ -5,11 +5,25 @@
 3. Run `python3 z_Install.py check --aircraft-root "<aircraft root>"`. The
    aircraft root is the folder containing `plugins/xlua/scripts`.
 4. Run `python3 z_Install.py install --aircraft-root "<aircraft root>"`.
-5. Start X-Plane.
+5. Start X-Plane. Keep the installed FMS script readable. The FO extension
+   reads and verifies the required source once; the first check may take a
+   few seconds on ordinary Lua 5.1. It creates no additional aircraft files.
 
-For an existing standalone 1.1.0 installation, run `check` and `install` from
-the unpacked 1.2.0 folder. Maintenance Toolkit installations are updated with
-the Toolkit's normal Update action.
+If `Log.txt` reports `CPDLC local source`, the FO extension could not verify
+its local source. Do not edit the hashes or disable the check. Keep the log
+and use the project support channel. Existing handlers remain in control;
+this fallback does not make an otherwise modified aircraft a supported one.
+
+For an existing standalone 1.1.0, 1.2.0 or candidate 1.2.1 installation, run `check` and `install`
+from the newer unpacked package. Version 1.3.0 is an experimental test release;
+simulator, physical CDU and live Hoppie tests remain pending.
+
+For Maintenance Toolkit installations, refresh the catalog and select
+`CPDLC FANS PAGES (Experimental Beta)` in the patch selection. Catalog 2.0.10
+supports Zibo 4.05.35 and LevelUp S1.51C with Zibomod 4.05.35. The module is
+optional and off by default. If CPDLC is already selected, normal patch Update
+installs the experimental 1.3.0 release. There is no separate channel switch
+for this patch. Do not use the standalone installer on an MTK-owned file.
 
 `verify` reports the installed state. `uninstall` restores the owned blocks
 and keeps unrelated local changes. A backup of the original file is stored in
@@ -38,5 +52,4 @@ support before changing those files.
 
 Older standalone installs without a complete receipt are not automatically
 migrated. Remove them using the installer and original backups that created
-them. This source change affects installation checks only; runtime payloads and
-patch versions are unchanged. Installer and recovery tests cover these checks.
+them. Those ownership checks are separate from the 1.2.1 ATC-routing change.

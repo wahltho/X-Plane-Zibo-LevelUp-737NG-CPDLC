@@ -9,6 +9,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from itertools import product
 from pathlib import Path
 from unittest.mock import patch
 
@@ -40,6 +41,8 @@ CPDLC_MARKERS = (
     "-- END CPDLC PATCH MODULE",
     "-- BEGIN CPDLC PATCH AOC FREE TEXT MODULE",
     "-- END CPDLC PATCH AOC FREE TEXT MODULE",
+    "-- BEGIN CPDLC PATCH ATC ENTRY MODULE",
+    "-- END CPDLC PATCH ATC ENTRY MODULE",
     "\tcpdlc_patch_overlay()\t-- CPDLC PATCH",
     "-- BEGIN CPDLC PATCH HOOK DLNK",
     "if cpdlc_patch_page ~= 0 and dlnk_in_use == 0 then dlnk_in_use = 1 end",
@@ -110,6 +113,13 @@ class TextPatchUnitTests(unittest.TestCase):
             b"one\r\ntwo\r\nthree\r\n",
             apply_exact_text_replacements(b"one\r\nthree\r\n", spec),
         )
+
+    def test_overlapping_exact_matches_remain_ambiguous(self) -> None:
+        spec = {"format": "exact-text-replacements-v1", "replacements": [{
+            "name": "overlap", "oldLines": ["same", "same"], "newLines": ["new"],
+        }]}
+        with self.assertRaisesRegex(PatchError, "original=2"):
+            apply_exact_text_replacements(b"same\nsame\nsame\n", spec)
 
     def test_remove_preserves_unowned_content(self) -> None:
         spec = {
@@ -201,7 +211,7 @@ class InstallerIntegrationTests(unittest.TestCase):
                     )
                 )
                 self.assertEqual("wahltho.zibo-40535.cpdlc", state["packageId"])
-                self.assertEqual("1.2.0", state["packageVersion"])
+                self.assertEqual("1.3.0", state["packageVersion"])
                 self.assertEqual(identifier, state["baselineId"])
                 self.assertEqual(1, len(state["files"]))
 
@@ -211,21 +221,31 @@ class InstallerIntegrationTests(unittest.TestCase):
                     self.assertEqual(fms_bytes.count(b"\n"), fms_bytes.count(b"\r\n"))
                 else:
                     self.assertEqual(0, fms_bytes.count(b"\r\n"))
+                # The local-source recipe mentions marker strings as data.
+                # Count actual marker lines, not strings inside that recipe.
+                begin = "-- BEGIN CPDLC PATCH DUAL NATIVE MODULE"
+                end = "-- END CPDLC PATCH DUAL NATIVE MODULE"
+                lines = fms.splitlines(keepends=True)
+                starts = [i for i, line in enumerate(lines) if line.strip() == begin]
+                stops = [i for i, line in enumerate(lines) if line.strip() == end]
+                self.assertEqual(1, len(starts))
+                self.assertEqual(1, len(stops))
+                released = "".join(lines[:starts[0]] + lines[stops[0] + 1:])
                 for marker in CPDLC_MARKERS:
-                    self.assertEqual(1, fms.count(marker), marker)
-                self.assertEqual(1, fms.count('elseif msg_val == "Y" then'))
-                self.assertEqual(1, fms.count("if atc_msg_rsp[ggg] ~= 0 and atc_msg_rcv_snd[ggg] == 1 then"))
-                self.assertEqual(1, fms.count('line2_l = "<ATC            AOC STD>"'))
-                self.assertEqual(1, fms.count("if atc_msg_status[in_msg] ~= 3 then"))
+                    self.assertEqual(1, released.count(marker), marker)
+                self.assertEqual(1, released.count('elseif msg_val == "Y" then'))
+                self.assertEqual(1, released.count("if atc_msg_rsp[ggg] ~= 0 and atc_msg_rcv_snd[ggg] == 1 then"))
+                self.assertEqual(1, released.count('line2_l = "<ATC            AOC STD>"'))
+                self.assertEqual(1, released.count("if atc_msg_status[in_msg] ~= 3 then"))
                 self.assertEqual(12, fms.count('if cpdlc_patch_lsk("'))
-                self.assertEqual(12, fms.count("-- BEGIN CPDLC PATCH HOOK ") - 1)
+                self.assertEqual(12, released.count("-- BEGIN CPDLC PATCH HOOK ") - 1)
                 self.assertEqual(0, fms.count("-- CPDLC PATCH\n") + fms.count("-- CPDLC PATCH\r\n") - 1)
-                self.assertEqual(2, fms.count("atc_proc_dir = word_txt[4]\t-- CPDLC PATCH: the fix follows DIRECT TO"))
+                self.assertEqual(2, released.count("atc_proc_dir = word_txt[4]\t-- CPDLC PATCH: the fix follows DIRECT TO"))
                 self.assertEqual(1, fms.count("function cpdlc_patch_load_direct()"))
                 self.assertEqual(1, fms.count("function cpdlc_patch_aoc_message()"))
                 self.assertEqual(
                     1,
-                    fms.count(
+                    released.count(
                         "send_telex(cpdlc_patch_aoc_message(), cpdlc_patch_aoc_target)"
                     ),
                 )
@@ -276,18 +296,23 @@ class InstallerIntegrationTests(unittest.TestCase):
                     self.assertIn("no verified standalone owner", result.stderr)
                 self.assertEqual(before, {p.relative_to(aircraft_root).as_posix(): p.read_bytes() for p in aircraft_root.rglob("*") if p.is_file()})
 
-    def test_v110_standalone_installation_updates_to_v120(self) -> None:
+    def test_v110_v120_v121_standalone_installations_update_to_v130(self) -> None:
         manifest = json.loads(
             (REPOSITORY_ROOT / "package-manifest.json").read_text(encoding="utf-8")
         )
-        previous_targets = [
-            target
-            for target in manifest["targets"]
-            if target["payload"] != "patches/B738.a_fms.lua.aoc-free-text-module.json"
-        ]
-        for identifier, upstream, name, _, _ in self.baselines:
-            with self.subTest(baseline=identifier), tempfile.TemporaryDirectory(
-                prefix="cpdlc-v110-"
+        for previous_version, baseline in product(("1.1.0", "1.2.0", "1.2.1"), self.baselines):
+            identifier, upstream, name, _, _ = baseline
+            omitted = {target["payload"] for target in manifest["targets"]
+                       if ".dual-" in target["payload"]}
+            if previous_version != "1.2.1":
+                omitted.add("patches/B738.a_fms.lua.atc-entry-module.json")
+            if previous_version == "1.1.0":
+                omitted.add("patches/B738.a_fms.lua.aoc-free-text-module.json")
+            previous_targets = [
+                target for target in manifest["targets"] if target["payload"] not in omitted
+            ]
+            with self.subTest(version=previous_version, baseline=identifier), tempfile.TemporaryDirectory(
+                prefix="cpdlc-upgrade-"
             ) as temporary:
                 aircraft_root = Path(temporary) / name
                 original_hashes = self.copy_baseline(upstream, aircraft_root)
@@ -309,7 +334,7 @@ class InstallerIntegrationTests(unittest.TestCase):
                         {
                             "schemaVersion": 1,
                             "packageId": manifest["packageId"],
-                            "packageVersion": "1.1.0",
+                            "packageVersion": previous_version,
                             "backupRelativePath": backup_root.relative_to(aircraft_root).as_posix(),
                             "manifestSha256": "0" * 64,
                             "installedAtUtc": "2026-01-01T00:00:00+00:00",
@@ -331,12 +356,14 @@ class InstallerIntegrationTests(unittest.TestCase):
                 check = self.run_installer(aircraft_root, "check")
                 self.assertIn("Ready to update", check.stdout)
                 update = self.run_installer(aircraft_root, "install")
-                self.assertIn("1.1.0 to 1.2.0", update.stdout)
+                self.assertIn(f"{previous_version} to 1.3.0", update.stdout)
                 self.run_installer(aircraft_root, "verify")
                 self.run_installer(aircraft_root, "install")
                 current = fms.read_text(encoding="utf-8")
-                self.assertEqual(1, current.count("-- BEGIN CPDLC PATCH MODULE"))
-                self.assertEqual(1, current.count("-- BEGIN CPDLC PATCH AOC FREE TEXT MODULE"))
+                marker_lines = [line.strip() for line in current.splitlines()]
+                self.assertEqual(1, marker_lines.count("-- BEGIN CPDLC PATCH MODULE"))
+                self.assertEqual(1, marker_lines.count("-- BEGIN CPDLC PATCH AOC FREE TEXT MODULE"))
+                self.assertEqual(1, marker_lines.count("-- BEGIN CPDLC PATCH ATC ENTRY MODULE"))
                 self.run_installer(aircraft_root, "uninstall")
                 self.assertEqual(original_hashes[TARGETS[0]], sha256(fms))
 
@@ -386,7 +413,7 @@ class InstallerIntegrationTests(unittest.TestCase):
             check = self.run_installer(aircraft_root, "check")
             self.assertIn("Ready to update", check.stdout)
             update = self.run_installer(aircraft_root, "install")
-            self.assertIn("0.0.9 to 1.2.0", update.stdout)
+            self.assertIn("0.0.9 to 1.3.0", update.stdout)
             self.run_installer(aircraft_root, "verify")
             self.run_installer(aircraft_root, "uninstall")
             self.assertEqual(

@@ -17,7 +17,7 @@ class PackageContractTests(unittest.TestCase):
         )
         self.assertEqual(3, manifest["schemaVersion"])
         self.assertEqual("compatibilityPackage", manifest["packageType"])
-        self.assertEqual("1.2.0", manifest["packageVersion"])
+        self.assertEqual("1.3.0", manifest["packageVersion"])
         self.assertEqual(
             ["zibo-737ng", "levelup-737ng"],
             manifest["supportedProducts"],
@@ -25,9 +25,9 @@ class PackageContractTests(unittest.TestCase):
         payloads = {item["path"]: item for item in manifest["payloads"]}
         targets = manifest["targets"]
         self.assertEqual(set(payloads), {target["payload"] for target in targets})
-        self.assertEqual(16, len(targets))
+        self.assertEqual(60, len(targets))
         self.assertEqual("exact-text-replacements-v1", targets[0]["operation"])
-        self.assertTrue(all(target["operation"] == "insert-marked-block-v1" for target in targets[1:]))
+        self.assertEqual(2, sum(target["operation"] == "exact-text-replacements-v1" for target in targets))
         self.assertEqual(1, len({target["relativePath"] for target in targets}))
         exact = json.loads((REPOSITORY_ROOT / targets[0]["payload"]).read_text(encoding="utf-8"))
         for replacement in exact["replacements"]:
@@ -35,6 +35,8 @@ class PackageContractTests(unittest.TestCase):
             inside = any(new[i:i + len(old)] == old for i in range(len(new) - len(old) + 1))
             self.assertFalse(inside, replacement["name"])
         for target in targets[1:]:
+            if target["operation"] != "insert-marked-block-v1":
+                continue
             block = json.loads((REPOSITORY_ROOT / target["payload"]).read_text(encoding="utf-8"))
             self.assertNotEqual(block["beginMarker"], block["endMarker"])
             self.assertNotIn(block["beginMarker"], block["contentLines"])
@@ -74,6 +76,23 @@ class PackageContractTests(unittest.TestCase):
             {key: value for key, value in target.items() if key != "sourceSha256"}
             for target in module["targets"]
         ])
+
+        ownership = json.loads(
+            (REPOSITORY_ROOT / "standalone-ownership.json").read_text(encoding="utf-8")
+        )
+        owned_markers = {
+            (block["beginMarker"], block["endMarker"])
+            for rule in ownership["policy"]["markerNamespaces"]
+            for block in rule["blocks"]
+        }
+        for target in targets[1:]:
+            if target["operation"] != "insert-marked-block-v1":
+                continue
+            block = json.loads((REPOSITORY_ROOT / target["payload"]).read_text(encoding="utf-8"))
+            self.assertIn(
+                (block["beginMarker"].strip(), block["endMarker"].strip()),
+                owned_markers,
+            )
 
     def test_repository_does_not_ship_complete_aircraft_targets(self) -> None:
         forbidden = {

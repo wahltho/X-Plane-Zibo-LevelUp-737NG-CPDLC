@@ -1,0 +1,13 @@
+{
+  "anchorLines": [
+    "function B738_fmc_disp_capt()"
+  ],
+  "beginMarker": "\t-- BEGIN CPDLC PATCH DUAL DISPLAY 0",
+  "contentLines": [
+    "\tif cpdlc_dual.render(0) then return end"
+  ],
+  "endMarker": "\t-- END CPDLC PATCH DUAL DISPLAY 0",
+  "format": "insert-marked-block-v1",
+  "name": "CPDLC dual CDU DISPLAY 0",
+  "position": "after"
+}
