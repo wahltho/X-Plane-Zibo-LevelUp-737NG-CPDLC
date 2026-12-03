@@ -12,14 +12,15 @@ import unittest
 
 from patchlib import apply_operation, apply_exact_text_replacements, load_json
 from test_dual_cdu import _lua, ROOT, TARGET
+from tests.lua_runtime import require_lua51
 
 
 class LocalNativeSourceTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.lua = shutil.which('lua5.1')
-        if not cls.lua or not os.environ.get('ZIBO_40535_ROOT'):
-            raise unittest.SkipTest('Set ZIBO_40535_ROOT and provide Lua 5.1')
+        cls.lua = require_lua51()
+        if not os.environ.get('ZIBO_40535_ROOT'):
+            raise unittest.SkipTest('Set ZIBO_40535_ROOT')
         manifest = load_json(ROOT / 'package-manifest.json')
         cls.stock = (Path(os.environ['ZIBO_40535_ROOT']) / TARGET).read_bytes()
         cls.installed = cls.stock
@@ -136,7 +137,8 @@ local cases={
 for _,case in ipairs(cases) do
  local opens,logs,mutations=0,0,0
  local send=function() end
- local H=setmetatable({file_path2='C:\Aircraft',send_cpdlc=send,display_update=7},{__index=_G})
+ local H=setmetatable({file_path2='C:\\Aircraft',send_cpdlc=send,display_update=7},{__index=_G})
+ H.raw_table=function(key) assert(key=='cpdlc_dual') end
  H.print=function() logs=logs+1 end
  H.io={open=function()
   opens=opens+1

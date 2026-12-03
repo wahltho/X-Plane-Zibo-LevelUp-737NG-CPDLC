@@ -211,7 +211,7 @@ class InstallerIntegrationTests(unittest.TestCase):
                     )
                 )
                 self.assertEqual("wahltho.zibo-40535.cpdlc", state["packageId"])
-                self.assertEqual("1.3.0", state["packageVersion"])
+                self.assertEqual("1.3.1", state["packageVersion"])
                 self.assertEqual(identifier, state["baselineId"])
                 self.assertEqual(1, len(state["files"]))
 
@@ -296,7 +296,7 @@ class InstallerIntegrationTests(unittest.TestCase):
                     self.assertIn("no verified standalone owner", result.stderr)
                 self.assertEqual(before, {p.relative_to(aircraft_root).as_posix(): p.read_bytes() for p in aircraft_root.rglob("*") if p.is_file()})
 
-    def test_v110_v120_v121_standalone_installations_update_to_v130(self) -> None:
+    def test_v110_v120_v121_standalone_installations_update_to_v131(self) -> None:
         manifest = json.loads(
             (REPOSITORY_ROOT / "package-manifest.json").read_text(encoding="utf-8")
         )
@@ -356,7 +356,7 @@ class InstallerIntegrationTests(unittest.TestCase):
                 check = self.run_installer(aircraft_root, "check")
                 self.assertIn("Ready to update", check.stdout)
                 update = self.run_installer(aircraft_root, "install")
-                self.assertIn(f"{previous_version} to 1.3.0", update.stdout)
+                self.assertIn(f"{previous_version} to 1.3.1", update.stdout)
                 self.run_installer(aircraft_root, "verify")
                 self.run_installer(aircraft_root, "install")
                 current = fms.read_text(encoding="utf-8")
@@ -413,7 +413,7 @@ class InstallerIntegrationTests(unittest.TestCase):
             check = self.run_installer(aircraft_root, "check")
             self.assertIn("Ready to update", check.stdout)
             update = self.run_installer(aircraft_root, "install")
-            self.assertIn("0.0.9 to 1.3.0", update.stdout)
+            self.assertIn("0.0.9 to 1.3.1", update.stdout)
             self.run_installer(aircraft_root, "verify")
             self.run_installer(aircraft_root, "uninstall")
             self.assertEqual(

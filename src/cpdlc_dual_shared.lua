@@ -1,5 +1,6 @@
 -- BEGIN CPDLC PATCH DUAL SHARED MODULE
 -- One aircraft transport and store owner. Protocol parsing is installed separately.
+raw_table("cpdlc_dual")
 cpdlc_dual = cpdlc_dual or {host = getfenv(1), contexts = {}}
 do
 local D = cpdlc_dual

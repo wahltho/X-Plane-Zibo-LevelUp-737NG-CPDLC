@@ -18,6 +18,7 @@ import tempfile
 from pathlib import Path
 
 from patchlib import apply_operation, load_json
+from tests.lua_runtime import require_lua51
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -212,17 +213,7 @@ class DualCduFocusedTests(unittest.TestCase):
         missing = [variable for _, variable in BASELINES if not os.environ.get(variable)]
         if missing:
             raise unittest.SkipTest("NOT EXECUTED: set both baseline roots: " + ", ".join(missing))
-        cls.interpreter = None
-        for command in ("lua5.1", "lua-5.1", "lua"):
-            candidate = shutil.which(command)
-            if candidate is None:
-                continue
-            result = subprocess.run([candidate, "-v"], text=True, capture_output=True, check=False)
-            if result.returncode == 0 and re.search(r"\bLua\s+5\.1(?:\.\d+)?\b", result.stdout + result.stderr):
-                cls.interpreter = candidate
-                break
-        if cls.interpreter is None:
-            raise unittest.SkipTest("NOT EXECUTED: Lua 5.1 required; Lua 5.4 is not a substitute")
+        cls.interpreter = require_lua51()
 
     def test_installed_native_and_adapter_contracts(self) -> None:
         manifest = load_json(ROOT / "package-manifest.json")
@@ -264,8 +255,8 @@ class DualCduFocusedTests(unittest.TestCase):
         for (identifier, variable), product in zip(BASELINES, ("zibo-737ng", "levelup-737ng")):
             stock = (Path(os.environ[variable]) / TARGET).read_bytes()
             installed = (Path(directory) / (product + ".lua")).read_bytes()
-            # Local snapshots contain an earlier, unpublished 1.3.0 candidate.
-            # Replace its own marked blocks only; companion bytes stay intact.
+            # Reapply only this package's blocks for the focused UI fixture;
+            # companion bytes stay intact. Whole-start tests use exact captures.
             policy = load_json(ROOT / "standalone-ownership.json")["policy"]
             pairs = {block["beginMarker"]: block["endMarker"]
                      for namespace in policy["markerNamespaces"] for block in namespace["blocks"]}

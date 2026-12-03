@@ -14,15 +14,16 @@ its local source. Do not edit the hashes or disable the check. Keep the log
 and use the project support channel. Existing handlers remain in control;
 this fallback does not make an otherwise modified aircraft a supported one.
 
-For an existing standalone 1.1.0, 1.2.0 or candidate 1.2.1 installation, run `check` and `install`
-from the newer unpacked package. Version 1.3.0 is an experimental test release;
+For an existing standalone 1.1.0, 1.2.0, candidate 1.2.1 or 1.3.0 installation, run `check` and `install`
+from the newer unpacked package. Version 1.3.1 is an experimental test release;
 simulator, physical CDU and live Hoppie tests remain pending.
 
 For Maintenance Toolkit installations, refresh the catalog and select
 `CPDLC FANS PAGES (Experimental Beta)` in the patch selection. Catalog 2.0.10
 supports Zibo 4.05.35 and LevelUp S1.51C with Zibomod 4.05.35. The module is
 optional and off by default. If CPDLC is already selected, normal patch Update
-installs the experimental 1.3.0 release. There is no separate channel switch
+installs the experimental 1.3.1 release. No new MTK app or catalog release is
+needed for this update. There is no separate channel switch
 for this patch. Do not use the standalone installer on an MTK-owned file.
 
 `verify` reports the installed state. `uninstall` restores the owned blocks

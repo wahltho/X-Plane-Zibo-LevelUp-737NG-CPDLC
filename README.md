@@ -5,7 +5,8 @@ FMS datalink pages of supported Zibo and LevelUp 737NG aircraft. It does not
 contain complete Zibo, LevelUp or X-Plane aircraft files and does not modify
 `zibomod.xpl`, the tablet or the Hoppie transport plugin.
 
-**1.3.0 is an experimental test release.** Captain and First Officer datalink
+**1.3.1 is an experimental test release.** It fixes an XLua initialization error
+in 1.3.0 that stopped the FMS script while loading. Captain and First Officer datalink
 controls have passed source and dry tests, including the MTK lifecycle on
 Zibo and LevelUp. Simulator, physical CDU and live Hoppie tests are still
 pending. Please test on a separate aircraft copy.
@@ -106,25 +107,30 @@ Restart X-Plane afterwards. `verify` and `uninstall` are available as well;
 uninstall restores only the owned blocks and keeps unrelated changes.
 
 The package uses the Toolkit-supported `compatibilityPackage` format,
-manifest schema 3. MTK catalog 2.0.10 offers 1.3.0 under the optional
+manifest schema 3. MTK catalog 2.0.10 or newer offers the experimental releases under the optional
 `CPDLC FANS PAGES (Experimental Beta)` module, off by default. Refresh the
 catalog, select the module in the patch selection and review the change before
 installing. There is no separate Stable/Beta switch for this patch.
 
 ## Updating
 
-The experimental 1.3.0 release adds FO datalink UI support over one shared
-aircraft backend; it does not add ATIS to FMC COMM.
-Standalone installations of 1.1.0, 1.2.0 or the 1.2.1 candidate update by running `install` from
+The experimental 1.3.x releases add FO datalink UI support over one shared
+aircraft backend; they do not add ATIS to FMC COMM. Version 1.3.1 fixes the
+FMS load failure in 1.3.0 by registering the shared CPDLC table with XLua.
+Standalone installations of 1.1.0, 1.2.0, the 1.2.1 candidate or 1.3.0 update by running `install` from
 the newer package. The installer validates the existing owned blocks, adds
 the missing additive modules transactionally and retains the original
 uninstall contract. Existing MTK installations use the Toolkit's normal patch
 Update action. If CPDLC is already selected, this updates it to the experimental
-1.3.0 release; users who do not want the Beta should leave that update pending.
-Fresh install, 1.2.0 update, repeat, repair, restore, uninstall and rollback have
+1.3.1 release; users who do not want the Beta should leave that update pending.
+No new MTK app or catalog release is needed for this patch update.
+Fresh install, updates from 1.2.0 and 1.3.0, repeat, repair, restore, uninstall and rollback have
 also been tested through the actual MTK group installer on Zibo 4.05.35 and
 LevelUp S1.51C, with the other selected patches preserved. These dry tests do
-not replace simulator testing.
+not replace simulator testing. The full FMS also passes load tests with the
+original and Optimized XLua initializers on Lua 5.1 and LuaJIT. See
+`Documentation/investigations/2026-12-02-cpdlc-xlua-startup.md` for the tested
+combinations and limits.
 
 ## Upgrading from 1.0.0
 

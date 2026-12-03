@@ -1,5 +1,46 @@
 # Runtime test plan
 
+## Repeatable local startup regression
+
+The tests in `tests/test_xlua_startup.py` run the original XLua initializer and
+the whole installed FMS. They also remove the table registration as a negative
+control: that copy must reproduce the published 1.3.0 load error. Only the
+X-Plane SDK boundary is stubbed. Defining `flight_start` is not a simulator test.
+
+Keep original aircraft and test captures outside this repository. Set these
+paths to the untouched Zibo 4.05.35, LU .50 and LU .51C aircraft directories:
+`ZIBO_40535_ROOT`, `LEVELUP_V2S150_ROOT`, `LEVELUP_V2S151C_ROOT`.
+`CPDLC_LUA51` selects an actual Lua 5.1 or LuaJIT executable; Lua 5.4 is rejected.
+Set `CPDLC_OPTIMIZED_INIT` to `init.lua` from the published Optimized XLua
+1.3.7r5 archive. Each startup case runs with both initializers, whose hashes are
+checked before execution.
+
+Prepare disposable Zibo and LU .51C copies using the MTK group installer with
+the companion modules selected, then capture them into the same local directory:
+
+```sh
+python3 tools/capture_startup_fixture.py --aircraft-root /path/to/installed-zibo --product zibo-737ng --output /path/to/startup-fixtures
+python3 tools/capture_startup_fixture.py --aircraft-root /path/to/installed-lu --product levelup-737ng --output /path/to/startup-fixtures
+```
+
+Set `CPDLC_GROUP_FIXTURES_DIR=/path/to/startup-fixtures` and
+`CPDLC_STARTUP_RESOURCES=/path/to/startup-fixtures/resources.json`.
+Set `CPDLC_V130_ARCHIVE` to the unchanged public 1.3.0 ZIP; its exact published
+hash is checked before the standalone upgrade test extracts it.
+
+```sh
+CPDLC_STARTUP_REQUIRED=1 python3 -m unittest discover -s tests -v
+```
+
+With `CPDLC_STARTUP_REQUIRED=1`, missing inputs or a wrong interpreter fail the
+required tests rather than silently skipping them. Ordinary source-only runs
+may skip tests that need private aircraft files. To put temporary startup and
+upgrade copies in a chosen local directory, set `CPDLC_TEST_TMP` to that directory.
+Capturing a file is not proof of installation, update, repair or restore: those
+must also pass through the real MTK operation and state store on disposable copies.
+
+## Simulator checks
+
 Prerequisites: Hoppie logon, a CPDLC-capable controller client (TopSky,
 EuroScope CPDLC or the Hoppie web client), CMU enabled, CPDLC ATN B1 or FANS.
 
@@ -32,7 +73,7 @@ EuroScope CPDLC or the Hoppie web client), CMU enabled, CPDLC ATN B1 or FANS.
 | 25 | Controller sends response-required MIN0; reply from either CDU | Reply includes explicit MRN0, acquires the shared response owner and finalizes the selected log row exactly once. |
 | 26 | Delete the selected legacy detail, including the last stored row | Invoking CDU returns to the real ATC LOG with valid empty/paginated rendering; no blank or unrelated page. |
 
-All runtime rows remain pending for the experimental 1.3.0 release, on
+All runtime rows remain pending for the experimental 1.3.x releases, on
 both supported baselines. The full FO/interleaving matrix V01-V25 is in
 `Documentation/investigations/2026-12-01-fo-cpdlc-support-analysis.md`;
 implementation and focused-test evidence is tracked separately in

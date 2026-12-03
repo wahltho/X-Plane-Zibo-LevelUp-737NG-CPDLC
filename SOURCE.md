@@ -39,7 +39,7 @@ free-text module `src/cpdlc_aoc_free_text_module.lua`; and the ATC-entry module
 `src/cpdlc_atc_entry_module.lua`, inserted last before `B738_fmc_disp_capt()`).
 The original 16 published payloads remain unchanged. The generator in
 `tools/make_patch_payloads.py` checks anchor uniqueness and result idempotency
-when run. Current 1.3.0 construction, review and test evidence is recorded in
+when run. The 1.3.0 construction, review and test evidence is recorded in
 `Documentation/investigations/2026-12-01-fo-cpdlc-implementation.md`.
 The modules only call stock functions and globals
 that exist in both baselines (`atc_msg_shift`, `send_cpdlc`,
@@ -91,6 +91,25 @@ bindings and adds 1.3.0 as an experimental Beta. The local-source distribution c
 manifest hashes; the original 16 published payloads remain unchanged. Lifecycle
 evidence is in the MTK source repository at `docs/validation/cpdlc-1.3.0.md`.
 No simulator, physical CDU or live Hoppie acceptance is claimed.
+
+## 1.3.1 startup correction
+
+Version 1.3.1 registers `cpdlc_dual` through XLua's `raw_table` API before
+creating it. Without that registration, the 1.3.0 shared table is wrapped by
+XLua and the FMS load fails. Only the shared-module payload changes; all
+other payloads stay byte-identical to public 1.3.0. Its exact old shared block
+is retained as a supported standalone migration, with original backups kept.
+
+Current standalone installed FMS fingerprints:
+
+| Baseline | Installed SHA-256 |
+|---|---|
+| Zibo4.05.35 | `6b2989415b8210497c5025140a4d3d6d41acf7bcc8e980eb44e1a26e1dbfa693` |
+| LevelUpV2.S1.50 | `4e4aa94b8774d2c887d4f2458c1cd6df7a9b215520edd86758e0d79fe9d4f451` |
+
+Full-FMS load, standalone upgrade and MTK group lifecycle results are in
+`Documentation/investigations/2026-12-02-cpdlc-xlua-startup.md`. These remain
+local interpreter and installer tests, not simulator or live Hoppie evidence.
 
 ## Reference implementation
 

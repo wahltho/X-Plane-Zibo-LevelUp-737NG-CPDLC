@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.3.1 (Experimental test release)
+
+- Register the shared CPDLC table with XLua before creating it. Without this,
+  1.3.0 stops the FMS script while loading and leaves the CDUs black.
+- Migrate the exact standalone 1.3.0 shared block in place, preserving module
+  order, the original backup and unrelated edits. Changed or duplicated blocks
+  remain blocked.
+- Add full-FMS startup tests using original and Optimized XLua initializers, with a
+  negative control without the registration and the MTK companion groups.
+  These are local interpreter tests; simulator and live Hoppie tests remain open.
+
 ## 1.3.0 (Experimental test release)
 
 - Build the Captain/FO native UI functions from verified local aircraft

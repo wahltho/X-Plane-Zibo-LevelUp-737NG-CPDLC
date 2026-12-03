@@ -223,6 +223,15 @@ def make_dual_blocks(reference_lines: list[str]) -> list[tuple[str, dict[str, An
         label = f"{name.upper()} MODULE"
         assert source[0] == f"-- BEGIN CPDLC PATCH DUAL {label}" and source[-1] == f"-- END CPDLC PATCH DUAL {label}"
         marked(name, label, ["function B738_fmc_disp_capt()"], source[1:-1], "before")
+        if name == "shared":
+            registration = 'raw_table("cpdlc_dual")'
+            assert source.count(registration) == 1
+            previous = [line for line in source if line != registration]
+            if sha256_bytes(("\n".join(previous) + "\n").encode()) != (
+                "6a4c41950ce12488d022d97b9b8aac5c658947bfc26c65593ff1f20316290cbc"
+            ):
+                raise RuntimeError("The published 1.3.0 shared-block migration changed")
+            blocks[-1][1]["legacyLines"] = previous
 
     for seat in (0, 1):
         cdu, lag = seat + 1, f"fmc{seat + 1}_input_lag"
@@ -323,7 +332,7 @@ def main() -> int:
     manifest_path = repository / "package-manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
     manifest["supportedBaselines"] = baselines
-    manifest["packageVersion"] = "1.3.0"
+    manifest["packageVersion"] = "1.3.1"
     payload_entries = []
     targets = []
     for operation, path, _ in pipeline:

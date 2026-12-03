@@ -31,6 +31,9 @@ return function(spec)
             end,
         })
         H._G = H
+        -- This focused proxy already keeps plain tables; the full-start test
+        -- executes XLua's real raw_table/namespace implementation.
+        H.raw_table = function(key) equal(key, "cpdlc_dual", "raw table registration") end
         local function reference(name, kind, value)
             assert(spec.refs[name], "Fixture used a dataref not declared in stock: " .. name)
             if name == absent_ref then return end

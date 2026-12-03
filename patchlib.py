@@ -165,6 +165,16 @@ def apply_marked_block_insertion(data: bytes, spec: dict[str, Any]) -> bytes:
     name, begin, end, content, anchors, position, legacy = _marked_block_spec(spec)
     lines, eol, has_final_eol = split_text_bytes(data)
     installed = [begin] + content + [end]
+    if len(_find_sequence(lines, [begin])) > 1 or len(_find_sequence(lines, [end])) > 1:
+        raise PatchError(f"{name}: duplicated block markers")
+    if legacy and legacy[0] == begin and legacy[-1] == end:
+        matches = _find_sequence(lines, legacy)
+        if matches:
+            # Keep dependent modules in their original order. Only the exact
+            # published predecessor is accepted, never an edited block.
+            start = matches[0]
+            lines[start:start + len(legacy)] = installed
+            return join_text_bytes(lines, eol, has_final_eol)
     # An earlier release may have written the block without or with different
     # framing; strip that exact legacy form first so the clean block is inserted.
     _remove_legacy_lines(lines, legacy, name)
@@ -190,6 +200,8 @@ def remove_marked_block_insertion(data: bytes, spec: dict[str, Any]) -> bytes:
     name, begin, end, content, _anchors, _position, legacy = _marked_block_spec(spec)
     lines, eol, has_final_eol = split_text_bytes(data)
     installed = [begin] + content + [end]
+    if len(_find_sequence(lines, [begin])) > 1 or len(_find_sequence(lines, [end])) > 1:
+        raise PatchError(f"{name}: duplicated block markers")
     _remove_legacy_lines(lines, legacy, name)
     installed_matches = _find_sequence(lines, installed)
     begin_matches = _find_sequence(lines, [begin])

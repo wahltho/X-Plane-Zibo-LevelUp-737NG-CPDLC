@@ -5,6 +5,7 @@ import shutil
 import subprocess
 import unittest
 from pathlib import Path
+from tests.lua_runtime import require_lua51
 
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
@@ -12,21 +13,7 @@ REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 
 class AtcEntryRoutingTests(unittest.TestCase):
     def test_lua51_routing_contract(self) -> None:
-        interpreter = None
-        for command in ("lua5.1", "lua-5.1", "lua"):
-            candidate = shutil.which(command)
-            if candidate is None:
-                continue
-            version = subprocess.run(
-                [candidate, "-v"], text=True, capture_output=True, check=False
-            )
-            if version.returncode == 0 and re.search(
-                r"\bLua\s+5\.1(?:\.\d+)?\b", version.stdout + version.stderr
-            ):
-                interpreter = candidate
-                break
-        if interpreter is None:
-            self.skipTest("Lua 5.1 interpreter is required for routing scenarios")
+        interpreter = require_lua51()
 
         # Stub only the navigation boundary; no simulator or transport is used.
         script = r'''
