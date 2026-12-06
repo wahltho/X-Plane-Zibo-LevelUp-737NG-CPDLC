@@ -100,8 +100,8 @@
         },
         {
           "path": "patches/B738.a_fms.lua.dual-shared.json",
-          "sha256": "916151a89e6e8f5a1032e3819c137784168c348f2da52eaf03f4d0810c7aa70e",
-          "size": 77111
+          "sha256": "6c8808a295463cb79ceda8b0b741293a522e6282a8cfcd3f9a4db5c0b35f68db",
+          "size": 40793
         },
         {
           "path": "patches/B738.a_fms.lua.dual-native.json",
@@ -110,13 +110,13 @@
         },
         {
           "path": "patches/B738.a_fms.lua.dual-protocol.json",
-          "sha256": "3db977093eac937eaeb605de46025320010760a4a52387e4088ccddea2cb66de",
-          "size": 8530
+          "sha256": "f4c815b0c73be2394f46795eddec370d71180bf3cfb4c618e139a5fa55c9888d",
+          "size": 8824
         },
         {
           "path": "patches/B738.a_fms.lua.dual-ui.json",
-          "sha256": "a7cc3c1660f9f330a71abd41cf873c261b0d55adc1467d8ad454c5ce3f8a7a06",
-          "size": 31806
+          "sha256": "ff810e08f5cfefcd45f2e20b2648a416f877c34361fd1cfb2b3321c4801e8aca",
+          "size": 32714
         },
         {
           "path": "patches/B738.a_fms.lua.dual-key-1-1L.json",
@@ -682,7 +682,7 @@
   ],
   "packageId": "wahltho.zibo-40535.cpdlc",
   "packageType": "compatibilityPackage",
-  "packageVersion": "1.3.1",
+  "packageVersion": "1.3.2",
   "payloads": [
     {
       "path": "patches/B738.a_fms.lua.json",
@@ -771,8 +771,8 @@
     },
     {
       "path": "patches/B738.a_fms.lua.dual-shared.json",
-      "sha256": "916151a89e6e8f5a1032e3819c137784168c348f2da52eaf03f4d0810c7aa70e",
-      "size": 77111
+      "sha256": "6c8808a295463cb79ceda8b0b741293a522e6282a8cfcd3f9a4db5c0b35f68db",
+      "size": 40793
     },
     {
       "path": "patches/B738.a_fms.lua.dual-native.json",
@@ -781,13 +781,13 @@
     },
     {
       "path": "patches/B738.a_fms.lua.dual-protocol.json",
-      "sha256": "3db977093eac937eaeb605de46025320010760a4a52387e4088ccddea2cb66de",
-      "size": 8530
+      "sha256": "f4c815b0c73be2394f46795eddec370d71180bf3cfb4c618e139a5fa55c9888d",
+      "size": 8824
     },
     {
       "path": "patches/B738.a_fms.lua.dual-ui.json",
-      "sha256": "a7cc3c1660f9f330a71abd41cf873c261b0d55adc1467d8ad454c5ce3f8a7a06",
-      "size": 31806
+      "sha256": "ff810e08f5cfefcd45f2e20b2648a416f877c34361fd1cfb2b3321c4801e8aca",
+      "size": 32714
     },
     {
       "path": "patches/B738.a_fms.lua.dual-key-1-1L.json",
@@ -1014,7 +1014,7 @@
       "files": [
         {
           "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua",
-          "resultSha256": "6b2989415b8210497c5025140a4d3d6d41acf7bcc8e980eb44e1a26e1dbfa693",
+          "resultSha256": "dc047748dee5e65175fd88955f5998dd4fbbb2aa0073b2098312161e3085c3db",
           "sourceSha256": "ff313b0e88c62845ad1c4a2b1f4bd599f57d8799e8d6707bfc10a3369fd63a8e"
         }
       ],
@@ -1026,7 +1026,7 @@
       "files": [
         {
           "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua",
-          "resultSha256": "4e4aa94b8774d2c887d4f2458c1cd6df7a9b215520edd86758e0d79fe9d4f451",
+          "resultSha256": "93acd69d06cd6ba55a912a7315143ce9f4dd4bd1210b2ac1d451823bccd5214e",
           "sourceSha256": "757057120c2953a9cdefbfebcd593bdb4fd9636721328fb1ce6d6550f8f49384"
         }
       ],

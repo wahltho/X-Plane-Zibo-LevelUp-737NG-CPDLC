@@ -142,7 +142,24 @@ def _marked_block_spec(spec: dict[str, Any]) -> tuple[str, str, str, list[str], 
         raise PatchError(f"{name}: position must be 'before' or 'after'")
     if not anchors:
         raise PatchError(f"{name}: anchorLines must not be empty")
+    predecessors = spec.get("predecessorBlockSha256", [])
+    if not isinstance(predecessors, list) or any(
+        not isinstance(value, str) or len(value) != 64
+        or any(character not in "0123456789abcdef" for character in value)
+        for value in predecessors
+    ):
+        raise PatchError(f"{name}: invalid predecessorBlockSha256")
     return name, begin, end, content, anchors, position, legacy
+
+
+def _predecessor_span(lines: list[str], spec: dict[str, Any]) -> tuple[int, int] | None:
+    begins = _find_sequence(lines, [spec["beginMarker"]])
+    ends = _find_sequence(lines, [spec["endMarker"]])
+    if len(begins) != 1 or len(ends) != 1 or begins[0] >= ends[0]:
+        return None
+    start, stop = begins[0], ends[0] + 1
+    digest = sha256_bytes(("\n".join(lines[start:stop]) + "\n").encode("utf-8"))
+    return (start, stop) if digest in spec.get("predecessorBlockSha256", []) else None
 
 
 def _remove_legacy_lines(lines: list[str], legacy: list[str], name: str) -> None:
@@ -167,6 +184,11 @@ def apply_marked_block_insertion(data: bytes, spec: dict[str, Any]) -> bytes:
     installed = [begin] + content + [end]
     if len(_find_sequence(lines, [begin])) > 1 or len(_find_sequence(lines, [end])) > 1:
         raise PatchError(f"{name}: duplicated block markers")
+    predecessor = _predecessor_span(lines, spec)
+    if predecessor:
+        start, stop = predecessor
+        lines[start:stop] = installed
+        return join_text_bytes(lines, eol, has_final_eol)
     if legacy and legacy[0] == begin and legacy[-1] == end:
         matches = _find_sequence(lines, legacy)
         if matches:
@@ -202,6 +224,11 @@ def remove_marked_block_insertion(data: bytes, spec: dict[str, Any]) -> bytes:
     installed = [begin] + content + [end]
     if len(_find_sequence(lines, [begin])) > 1 or len(_find_sequence(lines, [end])) > 1:
         raise PatchError(f"{name}: duplicated block markers")
+    predecessor = _predecessor_span(lines, spec)
+    if predecessor:
+        start, stop = predecessor
+        del lines[start:stop]
+        return join_text_bytes(lines, eol, has_final_eol)
     _remove_legacy_lines(lines, legacy, name)
     installed_matches = _find_sequence(lines, installed)
     begin_matches = _find_sequence(lines, [begin])

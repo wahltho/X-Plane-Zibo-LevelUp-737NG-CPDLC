@@ -5,11 +5,18 @@ FMS datalink pages of supported Zibo and LevelUp 737NG aircraft. It does not
 contain complete Zibo, LevelUp or X-Plane aircraft files and does not modify
 `zibomod.xpl`, the tablet or the Hoppie transport plugin.
 
-**1.3.1 is an experimental test release.** It fixes an XLua initialization error
-in 1.3.0 that stopped the FMS script while loading. Captain and First Officer datalink
-controls have passed source and dry tests, including the MTK lifecycle on
-Zibo and LevelUp. Simulator, physical CDU and live Hoppie tests are still
-pending. Please test on a separate aircraft copy.
+**1.3.2 — Experimental Beta.** It fixes callsign bootstrap/recovery
+when HoppieBridge is not yet communication-ready, stale logon-attempt controls,
+and request VERIFY/restoration and pagination regressions on both CDUs.
+No transport provider or credentials are replaced; actual SEND readiness remains
+authoritative. Simulator and live-provider acceptance remain pending.
+
+It includes the 1.3.1 XLua initialization correction for the FMS load failure
+in 1.3.0. Captain and First Officer datalink controls have passed source and
+dry tests, including the actual MTK lifecycle on Zibo .35 and LevelUp S1.51C.
+Simulator, physical CDU and live Hoppie/SayIntentions acceptance remain open;
+this is not a Stable release. Please test on a separate aircraft copy.
+See [RELEASE_NOTES.md](RELEASE_NOTES.md) for the changes and test limits.
 
 ## Behavior
 
@@ -84,14 +91,16 @@ it is not repeated on each frame or page change.
 
 ## Supported baselines
 
-- Zibo B737-800X 4.05.35 for X-Plane 12
-- LevelUp 737NG Series V2.S1.50 for X-Plane 12
-- MTK integration: LevelUp V2.S1.51C with Zibomod 4.05.35
+- Standalone source baselines: Zibo B737-800X 4.05.35 and LevelUp 737NG
+  Series V2.S1.50 for X-Plane 12.
+- MTK integration: Zibo 4.05.35 and LevelUp V2.S1.51C with Zibomod 4.05.35.
+  LevelUp S1.50 is not approved by the MTK catalog and remains blocked there
+  without changes to the aircraft.
 
-LevelUp V2.S1 has no CPDLC implementation and is not supported. Other
-revisions are accepted when every owned block still matches exactly; unrelated
-local changes elsewhere in `B738.a_fms.lua` are preserved. See `SOURCE.md`
-for the baseline hashes.
+LevelUp V2.S1 has no CPDLC implementation and is not supported. Standalone
+checks can accept other revisions when every owned block still matches exactly;
+unrelated local changes elsewhere in `B738.a_fms.lua` are preserved. This does
+not extend MTK's approved baselines. See `SOURCE.md` for the baseline hashes.
 
 ## Install
 
@@ -117,17 +126,23 @@ installing. There is no separate Stable/Beta switch for this patch.
 The experimental 1.3.x releases add FO datalink UI support over one shared
 aircraft backend; they do not add ATIS to FMC COMM. Version 1.3.1 fixes the
 FMS load failure in 1.3.0 by registering the shared CPDLC table with XLua.
-Standalone installations of 1.1.0, 1.2.0, the 1.2.1 candidate or 1.3.0 update by running `install` from
-the newer package. The installer validates the existing owned blocks, adds
+Standalone installations of 1.1.0, 1.2.0, the 1.2.1 candidate, 1.3.0 or 1.3.1
+update by running `install` from the newer package. The installer validates the existing owned blocks, adds
 the missing additive modules transactionally and retains the original
 uninstall contract. Existing MTK installations use the Toolkit's normal patch
-Update action. If CPDLC is already selected, this updates it to the experimental
-1.3.1 release; users who do not want the Beta should leave that update pending.
-No new MTK app or catalog release is needed for this patch update.
-Fresh install, updates from 1.2.0 and 1.3.0, repeat, repair, restore, uninstall and rollback have
-also been tested through the actual MTK group installer on Zibo 4.05.35 and
-LevelUp S1.51C, with the other selected patches preserved. These dry tests do
-not replace simulator testing. The full FMS also passes load tests with the
+Update action. Once 1.3.2 is available through the Experimental Beta release
+feed, that action resolves it for the selected CPDLC module. Users who do not
+want the Beta should leave that update pending. No new MTK app or catalog
+release is needed for this patch update.
+
+For 1.3.2, fresh install, updates from the published 1.3.0 and 1.3.1 packages,
+repeat, Repair, Restore, Uninstall, rollback and Undo have passed through the
+actual MTK group installer and state store on temporary Zibo 4.05.35 and
+LevelUp S1.51C copies, including complete aircraft trees and relevant companion
+modules. Original backups, foreign changes and ambiguous/tampered blocks were
+checked; S1.50 remained an unchanged blocking control. Earlier 1.3.0 qualification
+also covered an update from 1.2.0. These dry tests do not replace simulator testing.
+The full FMS also passes load tests with the
 original and Optimized XLua initializers on Lua 5.1 and LuaJIT. See
 `Documentation/investigations/2026-12-02-cpdlc-xlua-startup.md` for the tested
 combinations and limits.

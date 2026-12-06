@@ -121,6 +121,9 @@
     "\tlocal phase = H.atc_logon_state",
     "\tif logon then",
     "\t\tif phase ~= 1 and phase ~= 2 then return true, false end",
+    "\t\tlocal owner = D.logon",
+    "\t\tif not owner or not owner.published or owner.generation ~= D.generation",
+    "\t\t\tor station(owner.to) ~= sender then return true, false end",
     "\t\tH.atc_logon_state = 4",
     "\t\tH.atc_logon_timer = 2",
     "\t\treturn true, true",
@@ -181,5 +184,8 @@
   "endMarker": "-- END CPDLC PATCH DUAL PROTOCOL MODULE",
   "format": "insert-marked-block-v1",
   "name": "CPDLC dual CDU PROTOCOL MODULE",
-  "position": "before"
+  "position": "before",
+  "predecessorBlockSha256": [
+    "74e23c93590d014442e63c1a08fc2eba0ff7521a70156e2ef4759f26b215dd15"
+  ]
 }

@@ -1,0 +1,116 @@
+test_candidate_reapplied_to_mtk_companion_sources (tests.test_xlua_startup.XLuaStartupTests.test_candidate_reapplied_to_mtk_companion_sources) ... ERROR
+test_modified_published_block_stays_blocked (tests.test_v130_update.PublishedV130UpdateTests.test_modified_published_block_stays_blocked) ... ok
+test_published_update_retains_original_backup_and_unrelated_edits (tests.test_v130_update.PublishedV130UpdateTests.test_published_update_retains_original_backup_and_unrelated_edits) ... 
+  test_published_update_retains_original_backup_and_unrelated_edits (tests.test_v130_update.PublishedV130UpdateTests.test_published_update_retains_original_backup_and_unrelated_edits) (baseline='ZIBO_40535_ROOT') ... FAIL
+  test_published_update_retains_original_backup_and_unrelated_edits (tests.test_v130_update.PublishedV130UpdateTests.test_published_update_retains_original_backup_and_unrelated_edits) (baseline='LEVELUP_V2S150_ROOT') ... FAIL
+  test_published_update_retains_original_backup_and_unrelated_edits (tests.test_v130_update.PublishedV130UpdateTests.test_published_update_retains_original_backup_and_unrelated_edits) (baseline='LEVELUP_V2S151C_ROOT') ... FAIL
+test_modified_published_block_stays_blocked (tests.test_v131_update.FrozenV131UpdateTests.test_modified_published_block_stays_blocked) ... ok
+test_published_update_retains_original_backup_and_unrelated_edits (tests.test_v131_update.FrozenV131UpdateTests.test_published_update_retains_original_backup_and_unrelated_edits) ... 
+  test_published_update_retains_original_backup_and_unrelated_edits (tests.test_v131_update.FrozenV131UpdateTests.test_published_update_retains_original_backup_and_unrelated_edits) (baseline='ZIBO_40535_ROOT') ... FAIL
+  test_published_update_retains_original_backup_and_unrelated_edits (tests.test_v131_update.FrozenV131UpdateTests.test_published_update_retains_original_backup_and_unrelated_edits) (baseline='LEVELUP_V2S150_ROOT') ... FAIL
+  test_published_update_retains_original_backup_and_unrelated_edits (tests.test_v131_update.FrozenV131UpdateTests.test_published_update_retains_original_backup_and_unrelated_edits) (baseline='LEVELUP_V2S151C_ROOT') ... FAIL
+test_ambiguous_original_block_is_rejected (tests.test_installer.TextPatchUnitTests.test_ambiguous_original_block_is_rejected) ... ok
+test_line_endings_and_final_newline_are_preserved (tests.test_installer.TextPatchUnitTests.test_line_endings_and_final_newline_are_preserved) ... ok
+test_lua54_compiler_is_not_selected (tests.test_installer.TextPatchUnitTests.test_lua54_compiler_is_not_selected) ... ok
+test_overlapping_exact_matches_remain_ambiguous (tests.test_installer.TextPatchUnitTests.test_overlapping_exact_matches_remain_ambiguous) ... ok
+test_remove_preserves_unowned_content (tests.test_installer.TextPatchUnitTests.test_remove_preserves_unowned_content) ... ok
+test_check_install_verify_and_uninstall (tests.test_installer.InstallerIntegrationTests.test_check_install_verify_and_uninstall) ... ok
+
+======================================================================
+ERROR: test_candidate_reapplied_to_mtk_companion_sources (tests.test_xlua_startup.XLuaStartupTests.test_candidate_reapplied_to_mtk_companion_sources)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/wahltho/Documents/Projects/X-Plane-Zibo-LevelUp-737NG-CPDLC/tests/test_xlua_startup.py", line 153, in test_candidate_reapplied_to_mtk_companion_sources
+    installed = self.patched(source)
+  File "/Users/wahltho/Documents/Projects/X-Plane-Zibo-LevelUp-737NG-CPDLC/tests/test_xlua_startup.py", line 62, in patched
+    source = apply_operation(source, target["operation"], load_json(ROOT / target["payload"]))
+  File "/Users/wahltho/Documents/Projects/X-Plane-Zibo-LevelUp-737NG-CPDLC/patchlib.py", line 250, in apply_operation
+    return apply_marked_block_insertion(data, spec)
+  File "/Users/wahltho/Documents/Projects/X-Plane-Zibo-LevelUp-737NG-CPDLC/patchlib.py", line 209, in apply_marked_block_insertion
+    raise PatchError(
+    ...<2 lines>...
+    )
+patchlib.PatchError: CPDLC dual CDU PROTOCOL MODULE: marked block is partial, duplicated or modified; found begin=1, end=1, exact=0
+
+======================================================================
+FAIL: test_published_update_retains_original_backup_and_unrelated_edits (tests.test_v130_update.PublishedV130UpdateTests.test_published_update_retains_original_backup_and_unrelated_edits) (baseline='ZIBO_40535_ROOT')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/wahltho/Documents/Projects/X-Plane-Zibo-LevelUp-737NG-CPDLC/tests/test_v130_update.py", line 61, in test_published_update_retains_original_backup_and_unrelated_edits
+    self.run_installer(ROOT / "z_Install.py", aircraft, "check")
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/wahltho/Documents/Projects/X-Plane-Zibo-LevelUp-737NG-CPDLC/tests/test_v130_update.py", line 41, in run_installer
+    self.assertEqual(0 if success else 1, result.returncode, result.stdout + result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : ERROR: CPDLC dual CDU PROTOCOL MODULE: marked block is partial, duplicated or modified; found begin=1, end=1, exact=0
+
+
+======================================================================
+FAIL: test_published_update_retains_original_backup_and_unrelated_edits (tests.test_v130_update.PublishedV130UpdateTests.test_published_update_retains_original_backup_and_unrelated_edits) (baseline='LEVELUP_V2S150_ROOT')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/wahltho/Documents/Projects/X-Plane-Zibo-LevelUp-737NG-CPDLC/tests/test_v130_update.py", line 61, in test_published_update_retains_original_backup_and_unrelated_edits
+    self.run_installer(ROOT / "z_Install.py", aircraft, "check")
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/wahltho/Documents/Projects/X-Plane-Zibo-LevelUp-737NG-CPDLC/tests/test_v130_update.py", line 41, in run_installer
+    self.assertEqual(0 if success else 1, result.returncode, result.stdout + result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : ERROR: CPDLC dual CDU PROTOCOL MODULE: marked block is partial, duplicated or modified; found begin=1, end=1, exact=0
+
+
+======================================================================
+FAIL: test_published_update_retains_original_backup_and_unrelated_edits (tests.test_v130_update.PublishedV130UpdateTests.test_published_update_retains_original_backup_and_unrelated_edits) (baseline='LEVELUP_V2S151C_ROOT')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/wahltho/Documents/Projects/X-Plane-Zibo-LevelUp-737NG-CPDLC/tests/test_v130_update.py", line 61, in test_published_update_retains_original_backup_and_unrelated_edits
+    self.run_installer(ROOT / "z_Install.py", aircraft, "check")
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/wahltho/Documents/Projects/X-Plane-Zibo-LevelUp-737NG-CPDLC/tests/test_v130_update.py", line 41, in run_installer
+    self.assertEqual(0 if success else 1, result.returncode, result.stdout + result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : ERROR: CPDLC dual CDU PROTOCOL MODULE: marked block is partial, duplicated or modified; found begin=1, end=1, exact=0
+
+
+======================================================================
+FAIL: test_published_update_retains_original_backup_and_unrelated_edits (tests.test_v131_update.FrozenV131UpdateTests.test_published_update_retains_original_backup_and_unrelated_edits) (baseline='ZIBO_40535_ROOT')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/wahltho/Documents/Projects/X-Plane-Zibo-LevelUp-737NG-CPDLC/tests/test_v130_update.py", line 61, in test_published_update_retains_original_backup_and_unrelated_edits
+    self.run_installer(ROOT / "z_Install.py", aircraft, "check")
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/wahltho/Documents/Projects/X-Plane-Zibo-LevelUp-737NG-CPDLC/tests/test_v130_update.py", line 41, in run_installer
+    self.assertEqual(0 if success else 1, result.returncode, result.stdout + result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : ERROR: CPDLC dual CDU PROTOCOL MODULE: marked block is partial, duplicated or modified; found begin=1, end=1, exact=0
+
+
+======================================================================
+FAIL: test_published_update_retains_original_backup_and_unrelated_edits (tests.test_v131_update.FrozenV131UpdateTests.test_published_update_retains_original_backup_and_unrelated_edits) (baseline='LEVELUP_V2S150_ROOT')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/wahltho/Documents/Projects/X-Plane-Zibo-LevelUp-737NG-CPDLC/tests/test_v130_update.py", line 61, in test_published_update_retains_original_backup_and_unrelated_edits
+    self.run_installer(ROOT / "z_Install.py", aircraft, "check")
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/wahltho/Documents/Projects/X-Plane-Zibo-LevelUp-737NG-CPDLC/tests/test_v130_update.py", line 41, in run_installer
+    self.assertEqual(0 if success else 1, result.returncode, result.stdout + result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : ERROR: CPDLC dual CDU PROTOCOL MODULE: marked block is partial, duplicated or modified; found begin=1, end=1, exact=0
+
+
+======================================================================
+FAIL: test_published_update_retains_original_backup_and_unrelated_edits (tests.test_v131_update.FrozenV131UpdateTests.test_published_update_retains_original_backup_and_unrelated_edits) (baseline='LEVELUP_V2S151C_ROOT')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/wahltho/Documents/Projects/X-Plane-Zibo-LevelUp-737NG-CPDLC/tests/test_v130_update.py", line 61, in test_published_update_retains_original_backup_and_unrelated_edits
+    self.run_installer(ROOT / "z_Install.py", aircraft, "check")
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/wahltho/Documents/Projects/X-Plane-Zibo-LevelUp-737NG-CPDLC/tests/test_v130_update.py", line 41, in run_installer
+    self.assertEqual(0 if success else 1, result.returncode, result.stdout + result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : ERROR: CPDLC dual CDU PROTOCOL MODULE: marked block is partial, duplicated or modified; found begin=1, end=1, exact=0
+
+
+----------------------------------------------------------------------
+Ran 11 tests in 129.136s
+
+FAILED (failures=6, errors=1)

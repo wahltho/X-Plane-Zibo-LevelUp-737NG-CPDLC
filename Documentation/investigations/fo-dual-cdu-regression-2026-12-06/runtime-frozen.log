@@ -1,0 +1,25 @@
+test_existing_mtk_companion_sources (tests.test_dual_cdu.DualCduFocusedTests.test_existing_mtk_companion_sources) ... ok
+test_installed_native_and_adapter_contracts (tests.test_dual_cdu.DualCduFocusedTests.test_installed_native_and_adapter_contracts) ... ok
+test_baselines_and_published_failure_control (tests.test_xlua_startup.XLuaStartupTests.test_baselines_and_published_failure_control) ... ok
+test_hash_vectors_and_no_native_source_in_distribution (tests.test_native_source.LocalNativeSourceTests.test_hash_vectors_and_no_native_source_in_distribution) ... ok
+test_known_intentional_dependency_is_verified_and_cloned (tests.test_native_source.LocalNativeSourceTests.test_known_intentional_dependency_is_verified_and_cloned) ... ok
+test_paths_line_endings_single_read_and_seat_isolation (tests.test_native_source.LocalNativeSourceTests.test_paths_line_endings_single_read_and_seat_isolation) ... ok
+test_recipe_strings_round_trip_without_ownership_evidence (tests.test_native_source.LocalNativeSourceTests.test_recipe_strings_round_trip_without_ownership_evidence) ... ok
+test_source_failures_leave_stock_callbacks_and_state_intact (tests.test_native_source.LocalNativeSourceTests.test_source_failures_leave_stock_callbacks_and_state_intact) ... ok
+test_bad_metadata_rejected_even_for_current_or_absent_block (tests.test_marked_migration.HashedMarkedMigrationTests.test_bad_metadata_rejected_even_for_current_or_absent_block) ... ok
+test_known_in_place_migration_does_not_need_fresh_install_anchor (tests.test_marked_migration.HashedMarkedMigrationTests.test_known_in_place_migration_does_not_need_fresh_install_anchor) ... ok
+test_known_predecessor_replaced_in_place_and_repeat (tests.test_marked_migration.HashedMarkedMigrationTests.test_known_predecessor_replaced_in_place_and_repeat) ... ok
+test_remove_known_old_or_new_preserves_neighbors (tests.test_marked_migration.HashedMarkedMigrationTests.test_remove_known_old_or_new_preserves_neighbors) ... ok
+test_unknown_partial_and_mixed_blocks_rejected_without_mutation (tests.test_marked_migration.HashedMarkedMigrationTests.test_unknown_partial_and_mixed_blocks_rejected_without_mutation) ... ok
+test_known_in_place_migration_does_not_need_fresh_install_anchor (tests.test_marked_migration.MarkedMigrationTests.test_known_in_place_migration_does_not_need_fresh_install_anchor) ... ok
+test_known_predecessor_replaced_in_place_and_repeat (tests.test_marked_migration.MarkedMigrationTests.test_known_predecessor_replaced_in_place_and_repeat) ... ok
+test_remove_known_old_or_new_preserves_neighbors (tests.test_marked_migration.MarkedMigrationTests.test_remove_known_old_or_new_preserves_neighbors) ... ok
+test_unknown_partial_and_mixed_blocks_rejected_without_mutation (tests.test_marked_migration.MarkedMigrationTests.test_unknown_partial_and_mixed_blocks_rejected_without_mutation) ... ok
+test_manifest_payload_integrity_and_target_closure (tests.test_package.PackageContractTests.test_manifest_payload_integrity_and_target_closure) ... ok
+test_repository_does_not_ship_complete_aircraft_targets (tests.test_package.PackageContractTests.test_repository_does_not_ship_complete_aircraft_targets) ... ok
+test_lua51_routing_contract (tests.test_atc_entry.AtcEntryRoutingTests.test_lua51_routing_contract) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 233.077s
+
+OK

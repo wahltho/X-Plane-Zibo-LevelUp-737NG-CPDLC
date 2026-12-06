@@ -1,7 +1,8 @@
 """Whole installed FMS + real XLua namespace. No OEM code is stored here.
 
 Run with CPDLC_STARTUP_REQUIRED=1 to require all baseline/group/resource inputs.
-The SDK boundary is a fixture; flight_start, physics and live Hoppie are not run.
+The SDK boundary is a fixture; actual FMC INIT/reset is exercised, but
+flight_start, physics and live Hoppie are not run.
 """
 from __future__ import annotations
 
@@ -84,9 +85,19 @@ class XLuaStartupTests(unittest.TestCase):
                 script += "assert(ok,why);assert(type(n.flight_start)=='function')\n"
                 script += "assert(type(n.B738_fmc_disp_capt)=='function' and type(n.B738_fmc_disp_fo)=='function')\n"
                 if not stock:
-                    script += "local D=n.cpdlc_dual;assert(D.boot(),D.boot_error)\n"
+                    script += "local D=n.cpdlc_dual;n.B738_init2();assert(D.boot(),D.boot_error)\n"
                     script += "assert(D.contexts[0] and D.contexts[1]);assert(D.boot(),D.boot_error)\n"
                     script += "assert(getmetatable(D)==nil,'Shared state was namespace-wrapped')\n"
+                    script += "n.SIM_PERIOD=0.1;n.B738_atc_comm();D.after_tick()\n"
+                    script += "assert(n.atc_logon_state==0 and #D.queue==0)\n"
+                    script += "D.contexts[0].env.atc_req_spd='250';D.contexts[1].env.atc_req_spd='280'\n"
+                    script += "n.B738_init2();n.B738_atc_comm();D.after_tick()\n"
+                    script += "assert(D.contexts[0].env.atc_req_spd=='---' and D.contexts[1].env.atc_req_spd=='---')\n"
+                    script += "n.flt_num_x='COLD123';n.HBDR_ready=1;n.HBDR_comm_ready=0\n"
+                    script += "n.B738_atc_comm();D.after_tick();assert(n.HBDR_send_callsign=='COLD123')\n"
+                    script += "n.HBDR_callsign='COLD123';n.HBDR_send_callsign='';n.HBDR_comm_ready=1\n"
+                    script += "n.B738_atc_comm();D.after_tick();assert(n.HBDR_send_callsign=='')\n"
+                    script += f"assert(loadfile({quote(ROOT / 'tests/dual_cdu_page_surface.lua')}))()(n)\n"
             script += 'print("COMPLETE WHOLE FMS STARTUP")\n'
             result = subprocess.run([self.lua, "-"], input=script, text=True, capture_output=True, timeout=240)
             self.assertEqual(0, result.returncode, identifier + "\n" + result.stdout + result.stderr)
@@ -129,3 +140,18 @@ class XLuaStartupTests(unittest.TestCase):
                     with self.subTest(product=identifier, missing_registration=broken, runtime=runtime):
                         self.replay(identifier, init,
                                     installed.replace(REGISTRATION, b"") if broken else installed, broken)
+
+    def test_candidate_reapplied_to_mtk_companion_sources(self):
+        # This is candidate source integration, not a fresh MTK transaction.
+        # Keep the exact-current-capture oracle above unchanged.
+        directory = Path(os.environ["CPDLC_GROUP_FIXTURES_DIR"])
+        for identifier, variable in (("zibo-737ng", "ZIBO_40535_ROOT"),
+                                     ("levelup-737ng", "LEVELUP_V2S151C_ROOT")):
+            source = (directory / (identifier + ".lua")).read_bytes()
+            receipt = load_json(directory / (identifier + ".json"))
+            self.assertEqual(receipt["hash"], sha(source))
+            installed = self.patched(source)
+            self.assertEqual(1, installed.count(REGISTRATION))
+            for runtime, init in self.initializers(Path(os.environ[variable])):
+                with self.subTest(product=identifier, runtime=runtime):
+                    self.replay(identifier, init, installed)

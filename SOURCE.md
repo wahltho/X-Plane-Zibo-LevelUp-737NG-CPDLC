@@ -100,7 +100,7 @@ XLua and the FMS load fails. Only the shared-module payload changes; all
 other payloads stay byte-identical to public 1.3.0. Its exact old shared block
 is retained as a supported standalone migration, with original backups kept.
 
-Current standalone installed FMS fingerprints:
+1.3.1 standalone installed FMS fingerprints (historical, not 1.3.2):
 
 | Baseline | Installed SHA-256 |
 |---|---|
@@ -110,6 +110,25 @@ Current standalone installed FMS fingerprints:
 Full-FMS load, standalone upgrade and MTK group lifecycle results are in
 `Documentation/investigations/2026-12-02-cpdlc-xlua-startup.md`. These remain
 local interpreter and installer tests, not simulator or live Hoppie evidence.
+
+## 1.3.2 Experimental Beta
+
+Version 1.3.2 retains the 1.3.1 XLua startup correction and changes the shared,
+protocol and dual-CDU UI payloads for callsign recovery, logon-attempt isolation
+and request verification/navigation. The manifest declares 60 payloads and
+58 marker pairs; its hashes identify the current payload bytes. The older
+installed fingerprints above are not fingerprints of 1.3.2.
+
+Standalone migration recognizes the exact published 1.3.0 and 1.3.1 shared
+blocks. MTK uses its recorded managed file and original backup to recompose
+the group transactionally; its insertion handler does not evaluate
+`predecessorBlockSha256`. These are separate migration contracts.
+
+The actual MTK lifecycle was qualified with both published predecessors on
+Zibo 4.05.35 and LevelUp S1.51C, with companion modules. LevelUp S1.50 remains
+an unchanged negative control for MTK. The MTK source repository records the
+dry-test evidence in `docs/validation/cpdlc-1.3.2.md`. Simulator, physical CDU
+and live Hoppie/SayIntentions acceptance remain open.
 
 ## Reference implementation
 

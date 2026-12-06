@@ -1,0 +1,42 @@
+test_installed_native_and_adapter_contracts (test_dual_cdu.DualCduFocusedTests.test_installed_native_and_adapter_contracts) ... 
+  test_installed_native_and_adapter_contracts (test_dual_cdu.DualCduFocusedTests.test_installed_native_and_adapter_contracts) (baseline='zibo-4.05.35', scenario='callsign_bootstrap') ... FAIL
+  test_installed_native_and_adapter_contracts (test_dual_cdu.DualCduFocusedTests.test_installed_native_and_adapter_contracts) (baseline='levelup-v2.s1.50', scenario='callsign_bootstrap') ... FAIL
+
+======================================================================
+FAIL: test_installed_native_and_adapter_contracts (test_dual_cdu.DualCduFocusedTests.test_installed_native_and_adapter_contracts) (baseline='zibo-4.05.35', scenario='callsign_bootstrap')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/wahltho/Documents/Projects/X-Plane-Zibo-LevelUp-737NG-CPDLC/tests/test_dual_cdu.py", line 247, in _run_fixture
+    self.assertEqual(0, result.returncode, msg=result.stdout + result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : /Users/wahltho/dev/xlua2/build/luajit-upgrade-mac/luajit-c6ffc141a876/work/arm64/src/luajit: ...ne-Zibo-LevelUp-737NG-CPDLC/tests/dual_cdu_scenarios.lua:6: disabled contradiction is retired before re-enable: expected FOREIGN123, got NEXT123
+stack traceback:
+	[C]: in function 'assert'
+	...ne-Zibo-LevelUp-737NG-CPDLC/tests/dual_cdu_scenarios.lua:6: in function 'equal'
+	...ne-Zibo-LevelUp-737NG-CPDLC/tests/dual_cdu_scenarios.lua:315: in function <...ne-Zibo-LevelUp-737NG-CPDLC/tests/dual_cdu_scenarios.lua:184>
+	...ne-Zibo-LevelUp-737NG-CPDLC/tests/dual_cdu_scenarios.lua:994: in function <...ne-Zibo-LevelUp-737NG-CPDLC/tests/dual_cdu_scenarios.lua:3>
+	stdin:2: in main chunk
+	[C]: at 0x01009bc85c
+
+
+======================================================================
+FAIL: test_installed_native_and_adapter_contracts (test_dual_cdu.DualCduFocusedTests.test_installed_native_and_adapter_contracts) (baseline='levelup-v2.s1.50', scenario='callsign_bootstrap')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/wahltho/Documents/Projects/X-Plane-Zibo-LevelUp-737NG-CPDLC/tests/test_dual_cdu.py", line 247, in _run_fixture
+    self.assertEqual(0, result.returncode, msg=result.stdout + result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : /Users/wahltho/dev/xlua2/build/luajit-upgrade-mac/luajit-c6ffc141a876/work/arm64/src/luajit: ...ne-Zibo-LevelUp-737NG-CPDLC/tests/dual_cdu_scenarios.lua:6: disabled contradiction is retired before re-enable: expected FOREIGN123, got NEXT123
+stack traceback:
+	[C]: in function 'assert'
+	...ne-Zibo-LevelUp-737NG-CPDLC/tests/dual_cdu_scenarios.lua:6: in function 'equal'
+	...ne-Zibo-LevelUp-737NG-CPDLC/tests/dual_cdu_scenarios.lua:315: in function <...ne-Zibo-LevelUp-737NG-CPDLC/tests/dual_cdu_scenarios.lua:184>
+	...ne-Zibo-LevelUp-737NG-CPDLC/tests/dual_cdu_scenarios.lua:994: in function <...ne-Zibo-LevelUp-737NG-CPDLC/tests/dual_cdu_scenarios.lua:3>
+	stdin:2: in main chunk
+	[C]: at 0x01007d085c
+
+
+----------------------------------------------------------------------
+Ran 1 test in 17.063s
+
+FAILED (failures=2)

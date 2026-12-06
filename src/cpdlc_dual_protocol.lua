@@ -116,6 +116,9 @@ local function control(message, sender)
 	local phase = H.atc_logon_state
 	if logon then
 		if phase ~= 1 and phase ~= 2 then return true, false end
+		local owner = D.logon
+		if not owner or not owner.published or owner.generation ~= D.generation
+			or station(owner.to) ~= sender then return true, false end
 		H.atc_logon_state = 4
 		H.atc_logon_timer = 2
 		return true, true

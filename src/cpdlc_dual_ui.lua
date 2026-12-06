@@ -442,6 +442,17 @@ function D.selection_tick()
 		local ctx = D.contexts[seat]
 		local selecting = (ctx.env.dlnk_selected or 0) > 0
 		ctx.fn.selection()
+		if selecting and ctx.env.dlnk_selected == 0 and not ctx.verify then
+			local e = ctx.env
+			local editor = e.page_dl_cpdlc_req_ver == 1 and "page_dl_cpdlc_req"
+				or (e.page_dl_atc_req_verify == 1 and "page_dl_atc_request")
+				or (e.page_atc_req_ver == 1 and "page_atc_request")
+			if editor then
+				e.page_dl_cpdlc_req_ver, e.page_dl_atc_req_verify, e.page_atc_req_ver = 0, 0, 0
+				e[editor], e.act_page = 1, 1
+				local_message(ctx, "REVERIFY")
+			end
+		end
 		if selecting and response_page(ctx.env) then D.bind_cursor(ctx) end
 	end
 	return true
@@ -539,6 +550,8 @@ function D.lsk(seat, key)
 	end
 	local before_index = e.atc_msg_log_cur
 	local before_sequence = H.atc_send_buf_n
+	local own_verify_edit = e.page_atc_req_ver == 1 and key == "4L" and verify_current(ctx)
+	local before_due_text = e.req_ver_due_txt
 	local ui_snapshot
 	if sending and not local_weather then
 		if not D.begin_manual(2) then local_message(ctx, "ATC BUSY") return true end
@@ -567,7 +580,8 @@ function D.lsk(seat, key)
 		if e.page_atc_req_ver == 1 then e.page_atc_req_ver = 0 e.page_atc_request = 1 e.act_page = 1 end
 		if e.page_dl_atc_req_verify == 1 then e.page_dl_atc_req_verify = 0 e.page_dl_atc_request = 1 e.act_page = 1 end
 	end
-	if verify_kind(e) and old_kind ~= verify_kind(e) then snapshot(ctx) end
+	if verify_kind(e) and (old_kind ~= verify_kind(e)
+		or (own_verify_edit and before_due_text ~= e.req_ver_due_txt)) then snapshot(ctx) end
 	if not verify_kind(e) then ctx.verify = nil end
 	if e.atc_msg_log_del ~= 0 and not ctx.confirm_generation then ctx.confirm_generation = D.store_generation end
 	H.display_update = 1
@@ -580,7 +594,7 @@ function D.navigation(seat, direction)
 	if not own_page(ctx) then return false end
 	draw(ctx)
 	local e = ctx.env
-	e.act_page = math.max(1, math.min((e.act_page or 1) + direction, e.max_page or 1))
+	e.act_page = ((e.act_page or 1) - 1 + direction) % (e.max_page or 1) + 1
 	H.display_update = 1
 	return true
 end

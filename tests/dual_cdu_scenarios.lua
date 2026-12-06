@@ -14,7 +14,7 @@ return function(spec)
         setfenv(chunk, env)
         return chunk()
     end
-    local function fresh(mode, cmu, absent_ref)
+    local function fresh(mode, cmu, absent_ref, unbooted)
         local refs, values, writes = {}, {}, {}
         local H = {}
         setmetatable(H, {
@@ -51,9 +51,19 @@ return function(spec)
             HBDR_ready = 1, HBDR_comm_ready = 1, HBDR_mode = 0, HBDR_poll_queue_clear = 0,
             simDR_zulu_hours = 12, simDR_zulu_minutes = 34, simDR_zulu_seconds = 0,
             simDR_altitude_pilot = 35000,
+            simDR_payload_weight = 0, B738DR_def_app_rnp = 0, B738DR_def_dme_update = 0,
         }
         for name, value in pairs(numeric) do reference(name, "number", value) end
         reference("simDR_on_ground", "table", {[0] = 1, [1] = 1, [2] = 1})
+        reference("simDR_fuel_tank_weight_kg", "table", {[0] = 0, [1] = 0, [2] = 0})
+        for _, name in ipairs({"B738DR_nearest_apt_dist", "B738DR_nearest_apt_lat", "B738DR_nearest_apt_lon"}) do
+            reference(name, "table", {})
+        end
+        H.is_timer_scheduled = function() return false end
+        H.run_after_time = function(fn, delay)
+            equal(type(fn), "function", "native timer callback")
+            equal(delay, 3.5, "native INIT timer")
+        end
         for _, name in ipairs({"HBDR_send_queue", "HBDR_poll_queue", "HBDR_callsign",
             "HBDR_send_callsign", "HBDR_poll_message_from", "HBDR_poll_message_origin",
             "HBDR_poll_message_type", "HBDR_poll_message_packet", "HBDR_poll_send_message_to",
@@ -88,7 +98,8 @@ return function(spec)
         H.atc_logon_timer, H.atc_logoff_timer = 0, 0
         H.atc_flt_num, H.flt_num_x, H.cpdlc_flt_num = "TEST123", "TEST123", "TEST123"
         H.tail_num = "N12345"
-        H.HBDR_send_callsign, H.HBDR_callsign, H.hbdr_callsign_old = "TEST123", "TEST123", "TEST123"
+        if refs.HBDR_send_callsign then H.HBDR_send_callsign = "TEST123" end
+        H.HBDR_callsign, H.hbdr_callsign_old = "TEST123", "TEST123"
         H.rte12_act, H.rte12_sel, H.rte12_sel_fo = 0, 0, 0
         H.ref_icao, H.des_icao, H.ref_icao7, H.des_icao7 = "EDDF", "EGLL", "EDDM", "LFPG"
         H.ref_gate, H.offset, H.legs_delete = "A1", 1, 0
@@ -101,8 +112,10 @@ return function(spec)
         load_into(spec.native, "native-functions-with-installed-hooks", H)
         for index, source in ipairs(spec.modules) do load_into(source, "module-" .. index, H) end
         assert(type(H.cpdlc_dual) == "table", "Installed dual runtime missing")
-        assert(H.cpdlc_dual.boot(), H.cpdlc_dual.boot_error)
-        H.cpdlc_dual.observe()
+        if not unbooted then
+            assert(H.cpdlc_dual.boot(), H.cpdlc_dual.boot_error)
+            H.cpdlc_dual.observe()
+        end
         return H, H.cpdlc_dual, values, writes
     end
     local function open(H, seat, page, index)
@@ -177,6 +190,481 @@ return function(spec)
         return b
     end
     local cases = {}
+
+    function cases.native_lifecycle()
+        for _, config in ipairs({{0, 0}, {1, 1}, {2, 1}, {2, 2}}) do
+            local H, D, values = fresh(config[1], config[2], nil, true)
+            H.HBDR_ready, H.HBDR_comm_ready = 0, 0
+            H.HBDR_callsign, H.HBDR_send_callsign, H.hbdr_callsign_old = "", "", ""
+            H.B738_init2() -- Actual stock body and installed entry hook, before first boot.
+            equal(H.atc_logon_state, 0, "native cold logon state")
+            equal(H.atc_flt_num, "--------", "native cold flight ID")
+            assert(D.boot(), D.boot_error)
+            tick(H)
+            equal(H.HBDR_send_callsign, "", "no placeholder bootstrap")
+            for seat = 0, 1 do
+                local e = open(H, seat, "page_dl_menu")
+                render(H, seat)
+                contains(frame(values, seat), "DLNK", "cold CDU render")
+                e.atc_req_spd = seat == 0 and "250" or "280"
+                e.cpdlc_patch_aoc_target = seat == 0 and "CAPT" or "FO"
+            end
+            H.flt_num_x, H.HBDR_ready = "COLD123", 1
+            tick(H)
+            equal(H.HBDR_send_callsign, "COLD123", "native cold comm bootstrap")
+            equal(#D.queue, 0, "bootstrap is not a network SEND")
+            H.HBDR_callsign, H.HBDR_comm_ready = "COLD123", 1
+            H.atc_logon, H.atc_logon_state = "EDYY", 5
+            uplink(H, "CLIMB TO FL370", "WU")
+            local id, count = D.message_id(1), H.atc_msg_n
+            for seat = 0, 1 do open(H, seat, "page_atc_uplink", 1) end
+            D.contexts[0].verify = {dirty = false}
+            D.contexts[1].verify = {dirty = false}
+            H.B738_init2() -- Same namespace reset after both contexts were used.
+            equal(H.atc_msg_n, count, "native reset retains historical store")
+            equal(D.message_id(1), id, "retained store keeps stable identity")
+            equal(H.atc_logon_state, 0, "native reset terminates old session")
+            equal(#D.queue, 0, "native reset purges pending sends")
+            for seat = 0, 1 do
+                local ctx = D.contexts[seat]
+                assert(ctx.selected_id == nil and ctx.verify == nil, "reset clears both view bindings")
+                equal(ctx.env.atc_req_spd, "---", "reset clears both speed drafts")
+                equal(ctx.env.cpdlc_patch_aoc_target, "", "reset clears both AOC drafts")
+                for _, page in ipairs(D.native_pages) do equal(ctx.env[page], 0, "reset page " .. page) end
+                open(H, seat, "page_dl_menu")
+                render(H, seat)
+                contains(frame(values, seat), "DLNK", "post-reset CDU render")
+            end
+            H.B738_init2()
+            tick(H)
+            equal(H.atc_logon_state, 0, "repeated reset remains logged off")
+            equal(H.atc_msg_n, count, "repeated reset does not delete history")
+        end
+    end
+
+    function cases.reconnect_lifecycle()
+        for _, profile in ipairs({"biuti", "yal"}) do
+            local H, D = fresh(2, 2)
+            local b = bridge(H, profile)
+            assert(H.send_cpdlc_direct("FIRST", 0, 0, "EDYY"))
+            assert(H.send_cpdlc_direct("SECOND", 0, 0, "EDYY"))
+            D.flush()
+            local first = mailbox(H)
+            H.HBDR_ready, H.HBDR_comm_ready = 0, 0
+            tick(H, 0.1)
+            equal(mailbox(H), first, "disconnect preserves owned mailbox")
+            equal(#D.queue, 1, "disconnect preserves unpublished FIFO")
+            for seat = 0, 1 do
+                open(H, seat, "page_atc_req_alt")
+                press(H, seat, "1L", seat == 0 and "370" or "390")
+            end
+            H.HBDR_ready = 1
+            H.HBDR_callsign, H.HBDR_send_callsign = "", ""
+            tick(H)
+            equal(H.HBDR_send_callsign, "TEST123", "reconnect republishes owned identity before comm")
+            equal(mailbox(H), first, "reconnect does not overwrite mailbox")
+            H.HBDR_callsign, H.HBDR_comm_ready = "TEST123", 1
+            assert(b.take())
+            b.finish(true)
+            tick(H)
+            contains(H.HBDR_poll_send_message_packet, "SECOND", "reconnect drains FIFO in order")
+            equal(#b.sent, 1, "publisher did not replay first envelope")
+            assert(b.take())
+            b.finish(true)
+            tick(H)
+            equal(mailbox(H), "||", "reconnect drains exactly once")
+            equal(#D.queue, 0, "reconnect FIFO empty")
+            H.HBDR_ready, H.HBDR_comm_ready = 0, 0
+            H.atc_flt_num, H.flt_num_x = "NEW456", "NEW456"
+            tick(H)
+            H.HBDR_ready = 1
+            tick(H)
+            equal(H.HBDR_send_callsign, "NEW456", "empty-mailbox new identity bootstraps offline")
+            equal(#D.queue, 0, "new identity does not resurrect old FIFO")
+            H.HBDR_callsign, H.HBDR_comm_ready = "NEW456", 1
+            tick(H)
+            equal(mailbox(H), "||", "comm recovery has no unsolicited send")
+        end
+    end
+
+    function cases.logon_attempt_lifecycle()
+        for seat = 0, 1 do
+            local H, D = fresh(2, 2)
+            H.atc_logon_state, H.atc_logon_timer = 1, 2
+            assert(H.send_cpdlc_direct("REQUEST LOGON", 0, 0, "EDYY"))
+            D.flush()
+            clear_mailbox(H) -- External takeover; no delivery acknowledgement is invented.
+            tick(H, 2.1)
+            equal(H.atc_logon_state, 2, "first logon genuinely entered progress")
+            H.HBDR_comm_ready = 0
+            tick(H, 121)
+            equal(H.atc_logon_state, 3, "first logon times out while disconnected")
+            assert(D.logoff_retry, "native timeout schedules unavailable LOGOFF")
+            tick(H, 2.1)
+            equal(H.atc_logon_state, 0, "first attempt returns to idle")
+            local retry = D.logoff_retry
+            H.HBDR_comm_ready = 1
+            open(H, seat, "page_atc_logon")
+            local generation, send = D.generation, H.send_cpdlc_direct
+            H.send_cpdlc_direct = function(...)
+                local ok = send(...)
+                H.HBDR_comm_ready = 0 -- Admission succeeded, commit must roll back.
+                return ok
+            end
+            press(H, seat, "6R")
+            equal(H.atc_logon_state, 0, "failed commit restores idle state")
+            equal(D.generation, generation, "failed commit cannot replace attempt")
+            equal(D.logoff_retry, retry, "failed commit retains old retry owner")
+            equal(#D.queue, 0, "failed commit publishes no new attempt")
+            H.send_cpdlc_direct, H.HBDR_comm_ready = send, 1
+            press(H, seat, "6R") -- Same facility/callsign, before another automatic tick.
+            equal(H.atc_logon_state, 1, "same-facility second attempt admitted")
+            assert(D.logoff_retry == nil, "old LOGOFF retry must not survive new attempt")
+            tick(H)
+            contains(H.HBDR_poll_send_message_packet, "/REQUEST LOGON", "new attempt publishes logon")
+            clear_mailbox(H)
+            tick(H)
+            equal(mailbox(H), "||", "old timeout cannot LOGOFF the new attempt")
+            assert(retry ~= D.logoff_retry, "old retry owner retired")
+        end
+        local H, D = fresh(2, 2)
+        H.atc_logon_state, H.HBDR_comm_ready = 0, 0
+        equal(H.send_cpdlc_direct("LOGOFF", 0, 0, "EDYY"), false, "automatic old LOGOFF cannot send offline")
+        assert(D.logoff_retry, "direct-path prior retry exists")
+        H.HBDR_comm_ready = 1
+        assert(H.send_cpdlc_direct("LOGOFF", 0, 0, "EDYY")) -- Already queued, but unpublished.
+        H.atc_logon_state, H.atc_logon_timer = 1, 2
+        assert(H.send_cpdlc_direct("REQUEST LOGON", 0, 0, "EDYY"))
+        equal(#D.queue, 1, "direct logon replaces old unpublished control work")
+        assert(D.logoff_retry == nil, "direct logon retires old retry")
+        D.flush()
+        contains(H.HBDR_poll_send_message_packet, "/REQUEST LOGON", "direct new logon is not purged")
+        for _, manual in ipairs({false, true}) do
+            H, D = fresh(2, 2)
+            H.atc_logon_state = 0
+            assert(H.send_telex("KEEP AOC", "DISPATCH"))
+            assert(H.server_add_req(1, "EDDF", "EGLL", "----", 0))
+            local generation = D.generation
+            if manual then
+                open(H, 1, "page_atc_logon")
+                press(H, 1, "6R")
+            else
+                H.atc_logon_state, H.atc_logon_timer = 1, 2
+                assert(H.send_cpdlc_direct("REQUEST LOGON", 0, 0, "EDYY"))
+            end
+            equal(D.generation, generation, "same-identity logon preserves transport generation")
+            equal(#D.queue, 2, "new logon preserves independent AOC queue")
+            equal(H.server_req_n, 1, "new logon preserves network-weather queue")
+            D.flush()
+            equal(H.HBDR_poll_send_message_packet, "KEEP AOC", "AOC remains ahead of new logon")
+        end
+        for _, kind in ipairs({"cpdlc", "telex"}) do
+            H, D = fresh(2, 2)
+            if kind == "cpdlc" then
+                uplink(H, "CLIMB TO FL370", "WU")
+                open(H, 1, "page_atc_uplink", 1)
+                press(H, 1, "5R")
+            else
+                H.atc_resp_state, H.atc_resp_state_timer = 4, 2
+                assert(H.send_telex("ACTIVE AOC", "DISPATCH"))
+            end
+            local owner = assert(D.response, "actual response owner exists")
+            equal(owner.envelope.type, kind, "actual envelope ownership")
+            H.atc_logon_state, H.atc_logon_timer = 1, 2
+            assert(H.send_cpdlc_direct("REQUEST LOGON", 0, 0, "EDYY"))
+            if kind == "cpdlc" then
+                assert(D.response == nil, "new attempt cancels preceding CPDLC response")
+                equal(#D.queue, 1, "canceled CPDLC response cannot follow new logon")
+            else
+                equal(D.response, owner, "new attempt preserves independent active AOC response")
+                equal(#D.queue, 2, "active AOC envelope stays ahead of new logon")
+            end
+        end
+    end
+
+    function cases.logon_accept_admission()
+        for seat = 0, 1 do
+          for _, phase in ipairs({1, 2}) do
+            local H, D = fresh(2, 2)
+            H.atc_logon_state = 0
+            H.HBDR_poll_send_message_to, H.HBDR_poll_send_message_type,
+                H.HBDR_poll_send_message_packet = "HELD", "telex", "EXTERNAL"
+            open(H, seat, "page_atc_logon")
+            press(H, seat, "6R")
+            local owner = assert(D.logon)
+            equal(owner.published, nil, "logon really remains unpublished")
+            equal(H.parse_cpdlc("/data2/700//N/LOGON ACCEPTED", "EDYY", 0), false,
+                "unpublished attempt cannot accept delayed previous-session control")
+            equal(H.atc_logon_state, 1, "unpublished logon remains sending")
+            equal(D.logon, owner, "rejected old control retains actual logon owner")
+            clear_mailbox(H)
+            tick(H)
+            assert(owner.published, "accepted logon eventually publishes")
+            if phase == 2 then tick(H, 2.1) end
+            equal(H.atc_logon_state, phase, "actual published native phase")
+            D.logon = nil
+            equal(H.parse_cpdlc("/data2/703//N/LOGON ACCEPTED", "EDYY", 0), false, "missing attempt owner rejected")
+            D.logon, owner.generation = owner, D.generation - 1
+            equal(H.parse_cpdlc("/data2/704//N/LOGON ACCEPTED", "EDYY", 0), false, "old generation owner rejected")
+            owner.generation, owner.to = D.generation, "OTHER"
+            equal(H.parse_cpdlc("/data2/705//N/LOGON ACCEPTED", "EDYY", 0), false, "wrong owner target rejected")
+            owner.to = "EDYY"
+            equal(H.parse_cpdlc("/data2/701//N/LOGON ACCEPTED", "OTHER", 0), false, "wrong station cannot accept")
+            equal(H.parse_cpdlc("/data2/702//N/LOGON ACCEPTED", "EDYY", 0), true, "published owner accepts facility response")
+            tick(H, 2.1)
+            equal(H.atc_logon_state, 5, "published accepted attempt establishes")
+          end
+        end
+    end
+
+    function cases.verify_edit_lifecycle()
+        for seat = 0, 1 do
+            for _, value in ipairs({"DUE TO TRAFFIC", ">DELETE"}) do
+                local H, D, values = fresh(2, 2)
+                local e = open(H, seat, "page_atc_request")
+                e.atc_req_spd = "250"
+                e.req_ver_due_txt = "ORIGINAL NOTE"
+                D.contexts[seat].fn.add_req_msg(1)
+                press(H, seat, "6R")
+                local snapshot = D.contexts[seat].verify
+                press(H, seat, "4L")
+                equal(D.contexts[seat].verify, snapshot, "empty edit cannot approve a new snapshot")
+                press(H, seat, "4L", "ORIGINAL NOTE")
+                equal(D.contexts[seat].verify, snapshot, "identical edit cannot approve a new snapshot")
+                press(H, seat, "4L", value)
+                local ctx = D.contexts[seat]
+                assert(ctx.verify and not ctx.verify.dirty, "successful own VERIFY edit must refresh snapshot")
+                render(H, seat)
+                local expected = value == ">DELETE" and "" or value
+                equal(e.req_ver_due_txt, expected, "native free-text edit contract")
+                assert(not string.find(frame(values, seat), "ORIGINAL NOTE", 1, true), "old note not frozen")
+                if expected ~= "" then contains(frame(values, seat), expected, "new note visible") end
+                local sequence = H.atc_send_buf_n
+                press(H, seat, "5R")
+                equal(H.atc_send_buf_n, sequence % 2000 + 1, "edited VERIFY admits exactly one request")
+                tick(H)
+                equal(H.HBDR_poll_send_message_to, "EDYY", "edited request reaches correct facility")
+                equal(H.HBDR_poll_send_message_type, "cpdlc", "edited request is CPDLC")
+                contains(H.HBDR_poll_send_message_packet, "/REQUEST SPEED @250@", "DELETE still publishes the base request")
+                if expected ~= "" then contains(H.HBDR_poll_send_message_packet, expected, "verified note sent") end
+                assert(not string.find(H.HBDR_poll_send_message_packet, "ORIGINAL NOTE", 1, true), "old note cannot send")
+                equal(e.entry, "", "only successful own scratchpad consumed")
+            end
+            for _, mutation in ipairs({"destination", "facility reference", "draft ABA"}) do
+                local H, D = fresh(2, 2)
+                local e = open(H, seat, "page_atc_request")
+                e.atc_req_spd = "250"
+                D.contexts[seat].fn.add_req_msg(1)
+                press(H, seat, "6R")
+                if mutation == "destination" then H.des_icao = "LFPG"
+                elseif mutation == "facility reference" then H.atc_ref_icao = "LFPG"
+                else e.atc_req_spd = "260" e.atc_req_spd = "250" end
+                press(H, seat, "4L", "DUE TO TRAFFIC")
+                assert(D.contexts[seat].verify.dirty, "own edit cannot launder " .. mutation)
+                local sequence = H.atc_send_buf_n
+                press(H, seat, "5R")
+                equal(H.atc_send_buf_n, sequence, "externally stale VERIFY still cannot send")
+            end
+        end
+    end
+
+    function cases.verify_restore_lifecycle()
+        for seat = 0, 1 do
+            for _, variant in ipairs({{"page_dl_cpdlc_req", "page_dl_cpdlc_req_ver", 33, "5R"},
+                {"page_dl_atc_request", "page_dl_atc_req_verify", 22, "6R"}}) do
+                local H, D = fresh(1, 1)
+                local e = open(H, seat, variant[1])
+                if variant[3] == 33 then
+                    press(H, seat, "1L", "35000")
+                    press(H, seat, "5R")
+                else
+                    press(H, seat, "2L")
+                    press(H, seat, "2L", "250")
+                    press(H, seat, "6R")
+                end
+                equal(e[variant[2]], 1, "native verify before leaving datalink")
+                D.observe()
+                e.dl_last, e.dl_last_act_page = variant[3], 1
+                if seat == 0 then H.reset_fmc_pages() else H.reset_fmc_pages_fo() end
+                e.page_menu, e.dlnk_selected = 1, 0.1
+                H.dlnk_sel()
+                equal(e[variant[2]], 0, "unverified restored page redirects to editor")
+                equal(e[variant[1]], 1, "correct request editor restored")
+                equal(e.act_page, 1, "restored editor starts at page one")
+                equal(e.atc_req_spd, variant[3] == 33 and "---" or "250", "restore retains local draft")
+                equal(D.contexts[1 - seat].env[variant[1]], 0, "restore cannot navigate opposite CDU")
+                if variant[3] == 33 then press(H, seat, "5R")
+                else press(H, seat, "2L") press(H, seat, "6R") end
+                equal(e[variant[2]], 1, "restored editor can VERIFY again")
+                assert(D.contexts[seat].verify and not D.contexts[seat].verify.dirty, "new actual verification is current")
+                local sequence = H.atc_send_buf_n
+                press(H, seat, variant[4])
+                assert(H.atc_send_buf_n ~= sequence, "restored draft can SEND after actual re-verification")
+            end
+        end
+    end
+
+    function cases.pagination_wrap()
+        for seat = 0, 1 do
+            local H, D = fresh(2, 2)
+            local e = open(H, seat, "page_atc_logon")
+            press(H, seat, "prev_page")
+            equal(e.act_page, 2, "PREV from first wraps to last")
+            press(H, seat, "next_page")
+            equal(e.act_page, 1, "NEXT from last wraps to first")
+            equal(D.contexts[1 - seat].env.act_page, 1, "wrap cannot move opposite CDU")
+            e = open(H, seat, "page_dl_menu")
+            press(H, seat, "prev_page")
+            equal(e.act_page, 1, "one-page PREV stays one")
+            press(H, seat, "next_page")
+            equal(e.act_page, 1, "one-page NEXT stays one")
+            for index = 1, 11 do uplink(H, "PAGE ROW " .. index, "N", index) end
+            e = open(H, seat, "page_atc_log")
+            e.act_page = 3
+            for index = 1, 10 do assert(H.del_msg_log(1)) end
+            press(H, seat, "next_page")
+            equal(e.act_page, 1, "shrunken store clamps before navigation")
+        end
+    end
+
+    -- HoppieBridge v2.2 loopCallback consumes identity before polling. A
+    -- successful first poll, not merely a callsign write, makes comm ready.
+    function cases.callsign_bootstrap()
+        local function consume_identity(H, poll_ok)
+            if H.HBDR_send_callsign ~= "" then
+                H.HBDR_callsign, H.HBDR_send_callsign = H.HBDR_send_callsign, ""
+            end
+            if H.HBDR_callsign == "" or not poll_ok then H.HBDR_comm_ready = 0
+            else H.HBDR_comm_ready = 1 end
+        end
+        for seat = 0, 1 do
+            local H, D, _, writes = fresh(2, 2)
+            H.atc_logon_state = 0
+            H.HBDR_comm_ready, H.HBDR_callsign, H.HBDR_send_callsign = 0, "", ""
+            H.hbdr_callsign_old = ""
+            local e = open(H, seat, "page_atc_logon")
+            local sequence, count = H.atc_send_buf_n, H.atc_msg_n
+            press(H, seat, "6R")
+            equal(H.atc_logon_state, 0, "cold SEND cannot create a session without comm readiness")
+            equal(H.atc_send_buf_n, sequence, "cold refusal preserves sequence")
+            equal(H.atc_msg_n, count, "cold refusal preserves store")
+            equal(mailbox(H), "||", "cold refusal cannot publish a packet")
+            tick(H)
+            equal(H.HBDR_send_callsign, "TEST123", "cold bridge receives callsign before comm readiness")
+            consume_identity(H, false)
+            equal(H.HBDR_callsign, "TEST123", "bridge consumes identity without readiness")
+            local before = #writes
+            tick(H)
+            for index = before + 1, #writes do
+                assert(writes[index][1] ~= "HBDR_send_callsign", "acknowledged callsign is not rewritten")
+            end
+            equal(D.can_submit(1), false, "identity alone does not bypass failed/unfinished network poll")
+            consume_identity(H, true)
+            press(H, seat, "6R")
+            equal(H.atc_logon_state, 1, "same native LOGON succeeds after real readiness")
+            tick(H)
+            equal(H.HBDR_poll_send_message_to, "EDYY", "LOGON keeps facility target")
+            contains(H.HBDR_poll_send_message_packet, "/REQUEST LOGON", "original LOGON packet")
+            equal(H.HBDR_send_callsign, "TEST123", "packet retains admitted flight ID")
+
+            H, D = fresh(2, 2)
+            H.HBDR_comm_ready, H.HBDR_callsign, H.HBDR_send_callsign = 0, "", ""
+            H.atc_flt_num, H.flt_num_x = "--------", "FALL123"
+            tick(H)
+            equal(H.HBDR_send_callsign, "FALL123", "native flight-number fallback bootstraps bridge")
+            consume_identity(H, true)
+            H.atc_flt_num = "EXPLICIT7"
+            tick(H)
+            equal(H.HBDR_send_callsign, "EXPLICIT7", "explicit ATC flight ID wins fallback")
+            consume_identity(H, true)
+            -- A bridge reload clears both refs while the native old-value
+            -- cache is unchanged. No artificial FMC flight-ID edit is needed.
+            H.HBDR_comm_ready, H.HBDR_callsign, H.HBDR_send_callsign = 0, "", ""
+            tick(H)
+            equal(H.HBDR_send_callsign, "EXPLICIT7", "bridge reload recovers same cached flight ID")
+            consume_identity(H, true)
+            open(H, seat, "page_dl_misc")
+            press(H, seat, "4R")
+            press(H, seat, "1L", "DISPATCH")
+            press(H, seat, "2L", "AFTER RELOAD")
+            press(H, seat, "6R")
+            press(H, seat, "6R")
+            tick(H)
+            equal(H.HBDR_poll_send_message_type, "telex", "AOC still uses telex, not CPDLC")
+            equal(H.HBDR_poll_send_message_to, "DISPATCH", "AOC explicit recipient preserved")
+            equal(H.HBDR_poll_send_message_packet, "AFTER RELOAD", "AOC original verified text")
+            equal(H.HBDR_send_callsign, "EXPLICIT7", "AOC shares recovered identity")
+        end
+        for _, invalid in ipairs({"", "--------", "BAD ID", "BAD*ID", "BAD\nID"}) do
+            local H = fresh(2, 2)
+            H.atc_flt_num, H.flt_num_x = invalid, "--------"
+            H.HBDR_comm_ready, H.HBDR_callsign, H.HBDR_send_callsign = 0, "", ""
+            tick(H)
+            equal(H.HBDR_send_callsign, "", "invalid/blank flight ID cannot bootstrap")
+            equal(mailbox(H), "||", "invalid identity cannot publish packet")
+        end
+        for _, ref in ipairs({"HBDR_ready", "HBDR_send_callsign"}) do
+            local H = fresh(2, 2, ref)
+            H.HBDR_comm_ready, H.HBDR_callsign = 0, ""
+            if ref == "HBDR_ready" then H.HBDR_send_callsign = "" end
+            -- The shared owner must tolerate missing providers; the unmodified
+            -- stock tick separately assumes its HBDR_ready dataref exists.
+            H.cpdlc_dual.flush()
+            equal(H[ref], nil, "missing bridge ref must not be manufactured")
+        end
+        local H, D = fresh(2, 2)
+        H.HBDR_ready, H.HBDR_comm_ready, H.HBDR_callsign, H.HBDR_send_callsign = 0, 0, "", ""
+        tick(H)
+        equal(H.HBDR_send_callsign, "", "disabled bridge cannot be written")
+        H.HBDR_ready = 1
+        tick(H)
+        equal(H.HBDR_send_callsign, "TEST123", "bridge enable bootstraps without flight-ID edit")
+        consume_identity(H, true)
+        H.HBDR_send_callsign = "FOREIGN123"
+        tick(H)
+        equal(H.HBDR_send_callsign, "TEST123", "idle pending foreign identity cannot relabel current flight")
+        H.HBDR_send_callsign = ""
+        H.HBDR_poll_send_message_to = "UNKNOWN"
+        H.HBDR_callsign, H.HBDR_comm_ready = "", 0
+        tick(H)
+        equal(H.HBDR_send_callsign, "", "unknown partial mailbox identity cannot be adopted")
+        equal(mailbox(H), "UNKNOWN||", "unknown partial mailbox untouched")
+        clear_mailbox(H)
+        tick(H)
+        equal(H.HBDR_send_callsign, "TEST123", "identity publication resumes after unknown mailbox clears")
+        equal(D.submit({{to = "EDYY", type = "cpdlc", packet = "/data2/1//N/TEST"}}), false,
+            "bootstrap does not grant message readiness")
+        consume_identity(H, true)
+        assert(D.submit({{to = "EDYY", type = "cpdlc", packet = "/data2/1//N/TEST"}}))
+        D.flush()
+        H.atc_flt_num = "NEXT123"
+        H.HBDR_send_callsign = "FOREIGN123"
+        H.HBDR_poll_send_message_type = "" -- Demonstrably owned partial takeover.
+        tick(H)
+        equal(H.HBDR_send_callsign, "TEST123", "owned partial tuple keeps original identity")
+        H.HBDR_poll_send_message_to = "FOREIGN" -- Published pointer is not ownership proof.
+        H.HBDR_send_callsign = "FOREIGN123"
+        tick(H)
+        equal(H.HBDR_send_callsign, "FOREIGN123", "conflicting tuple identity remains untouched")
+        H.HBDR_poll_send_message_to = ""
+        tick(H)
+        equal(H.HBDR_send_callsign, "FOREIGN123", "cleared contradiction cannot re-adopt unknown partial tuple")
+        clear_mailbox(H)
+        tick(H)
+        equal(H.HBDR_send_callsign, "NEXT123", "idle takeover adopts current valid identity")
+        assert(D.submit({{to = "EDYY", type = "cpdlc", packet = "/data2/2//N/NEXT"}}))
+        D.flush()
+        H.HBDR_ready = 0
+        H.HBDR_poll_send_message_to, H.HBDR_send_callsign = "FOREIGN", "FOREIGN123"
+        tick(H)
+        equal(H.HBDR_send_callsign, "FOREIGN123", "disabled bridge cannot publish identity")
+        H.HBDR_poll_send_message_to, H.HBDR_ready = "", 1
+        tick(H)
+        equal(H.HBDR_send_callsign, "FOREIGN123", "disabled contradiction is retired before re-enable")
+        clear_mailbox(H)
+        tick(H)
+        equal(H.HBDR_send_callsign, "NEXT123", "full clear recovers after disabled contradiction")
+    end
 
     -- A: real native hook/phase, publisher and per-CDU entry/route boundaries.
     function cases.ui_routing()

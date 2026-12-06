@@ -65,7 +65,7 @@ class PublishedV130UpdateTests(unittest.TestCase):
                 self.assertLess(updated.index(b'raw_table("cpdlc_dual")'),
                                 updated.index(b"-- BEGIN CPDLC PATCH DUAL NATIVE MODULE"))
                 after = load_json(state_path)
-                self.assertEqual("1.3.1", after["packageVersion"])
+                self.assertEqual("1.3.2", after["packageVersion"])
                 self.assertEqual(before["backupRelativePath"], after["backupRelativePath"])
                 self.assertEqual(before["files"][0]["originalSha256"], after["files"][0]["originalSha256"])
                 self.assertEqual(original, backup.read_bytes())
@@ -77,13 +77,20 @@ class PublishedV130UpdateTests(unittest.TestCase):
                 self.assertEqual(original + extra, active.read_bytes())
 
     def test_modified_published_block_stays_blocked(self):
-        with tempfile.TemporaryDirectory(prefix="cpdlc-v130-blocked-", dir=os.environ.get("CPDLC_TEST_TMP")) as name:
-            aircraft = Path(name)
-            active = aircraft / FMS
-            active.parent.mkdir(parents=True)
-            shutil.copy2(Path(os.environ["ZIBO_40535_ROOT"]) / FMS, active)
-            self.run_installer(self.old_installer, aircraft, "install")
-            active.write_bytes(active.read_bytes().replace(b"D.queue_limit = 32", b"D.queue_limit = 33"))
-            before = {p.relative_to(aircraft): p.read_bytes() for p in aircraft.rglob("*") if p.is_file()}
-            self.run_installer(ROOT / "z_Install.py", aircraft, "install", success=False)
-            self.assertEqual(before, {p.relative_to(aircraft): p.read_bytes() for p in aircraft.rglob("*") if p.is_file()})
+        for marker in (b"-- BEGIN CPDLC PATCH DUAL SHARED MODULE",
+                       b"-- BEGIN CPDLC PATCH DUAL UI MODULE",
+                       b"-- BEGIN CPDLC PATCH DUAL PROTOCOL MODULE"):
+            with self.subTest(module=marker.decode()), tempfile.TemporaryDirectory(
+                prefix="cpdlc-v130-blocked-", dir=os.environ.get("CPDLC_TEST_TMP")
+            ) as name:
+                aircraft = Path(name)
+                active = aircraft / FMS
+                active.parent.mkdir(parents=True)
+                shutil.copy2(Path(os.environ["ZIBO_40535_ROOT"]) / FMS, active)
+                self.run_installer(self.old_installer, aircraft, "install")
+                source = active.read_bytes()
+                self.assertEqual(1, source.count(marker))
+                active.write_bytes(source.replace(marker, marker + b"\r\n-- changed owned block"))
+                before = {p.relative_to(aircraft): p.read_bytes() for p in aircraft.rglob("*") if p.is_file()}
+                self.run_installer(ROOT / "z_Install.py", aircraft, "install", success=False)
+                self.assertEqual(before, {p.relative_to(aircraft): p.read_bytes() for p in aircraft.rglob("*") if p.is_file()})

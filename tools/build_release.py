@@ -19,6 +19,7 @@ PACKAGE_FILES = (
     "INSTALLATION.md",
     "LICENSE",
     "README.md",
+    "RELEASE_NOTES.md",
     "RUNTIME_TEST_PLAN.md",
     "SOURCE.md",
     "package-manifest.json",

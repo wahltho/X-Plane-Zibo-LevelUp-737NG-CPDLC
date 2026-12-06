@@ -1,0 +1,9 @@
+test_modified_published_block_stays_blocked (test_v130_update.PublishedV130UpdateTests.test_modified_published_block_stays_blocked) ... ok
+test_published_update_retains_original_backup_and_unrelated_edits (test_v130_update.PublishedV130UpdateTests.test_published_update_retains_original_backup_and_unrelated_edits) ... ok
+test_modified_published_block_stays_blocked (test_v131_update.FrozenV131UpdateTests.test_modified_published_block_stays_blocked) ... ok
+test_published_update_retains_original_backup_and_unrelated_edits (test_v131_update.FrozenV131UpdateTests.test_published_update_retains_original_backup_and_unrelated_edits) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 260.290s
+
+OK

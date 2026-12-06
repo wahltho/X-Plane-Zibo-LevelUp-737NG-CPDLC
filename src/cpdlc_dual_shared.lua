@@ -175,9 +175,35 @@ local function empty_mailbox()
 		and H.HBDR_poll_send_message_packet == ""
 end
 
+local function sync_callsign()
+	local value = callsign()
+	if not empty_mailbox() then
+		local item = D.published
+		if not item then return end
+		-- A cleared component is a partial takeover, but a conflicting component
+		-- belongs to an unknown writer. Never relabel that writer's envelope.
+		for key, expected in pairs({HBDR_poll_send_message_to = item.to,
+			HBDR_poll_send_message_type = item.type, HBDR_poll_send_message_packet = item.packet}) do
+			if H[key] ~= "" and H[key] ~= expected then
+				D.published = nil
+				return
+			end
+		end
+		value = item.callsign
+	end
+	if H.HBDR_ready == nil or H.HBDR_ready == 0 or H.HBDR_send_callsign == nil then return end
+	if not valid_callsign(value) then return end
+	local pending = H.HBDR_send_callsign
+	if pending ~= value and (pending ~= "" or H.HBDR_callsign ~= value) then
+		-- Identity bootstraps the bridge; comm_ready is only a message-send gate.
+		H.HBDR_send_callsign = value
+	end
+end
+
 function D.flush()
 	if manual then return false end
 	reconcile_identity()
+	sync_callsign()
 	if not empty_mailbox() then return false end
 	D.published = nil
 	if not ready() then return false end
@@ -237,6 +263,21 @@ local function send_row(index, target)
 	return true
 end
 
+local function retire_logon_attempt(keep)
+	-- A new CPDLC attempt does not replace independent AOC/weather ownership.
+	for position = #D.queue, 1, -1 do
+		local item = D.queue[position]
+		if item.type == "cpdlc" and item ~= keep then
+			local index = indexes[item.message_id]
+			if index then H.atc_msg_status[index], H.atc_msg_timer[index] = 12, 0 end
+			table.remove(D.queue, position)
+		end
+	end
+	D.logoff_retry = nil
+	if response and response.envelope.type == "cpdlc" then D.cancel_response() end
+	dirty_contexts()
+end
+
 local function send_direct(text, rsp, up, target)
 	reconcile_identity()
 	if not cpdlc_enabled() or type(text) ~= "string" or text == ""
@@ -267,6 +308,7 @@ local function send_direct(text, rsp, up, target)
 	end
 	H.atc_send_buf, H.atc_send_buf_n = value, down % 2000 + 1
 	if up == 0 and text == "REQUEST LOGON" then
+		if not manual then retire_logon_attempt(accepted[1]) end
 		accepted[1].logon_timer = H.atc_logon_timer or 2
 		D.logon = accepted[1]
 	end
@@ -629,6 +671,8 @@ function D.end_manual()
 		response, D.response = owner, owner
 		D.logon = logon
 		if owner then owner.generation = D.generation end
+	elseif D.logon and D.logon ~= frame.logon then
+		retire_logon_attempt(D.logon)
 	end
 	for _, item in ipairs(frame.batch) do item.generation = D.generation D.queue[#D.queue + 1] = item end
 	last_identity = identity()
@@ -664,7 +708,8 @@ function D.before_tick()
 		local index = indexes[item.message_id]
 		if index then parked_timers[item.message_id] = H.atc_msg_timer[index] H.atc_msg_timer[index] = 0 end
 	end
-	-- Prevent the native publisher from replacing an occupied envelope's callsign.
+	-- The shared publisher handles bootstrap/recovery as well as occupied mailboxes.
+	-- Suppress the native writer even for invalid identities and unknown tuples.
 	H.hbdr_callsign_old = callsign()
 	D.flush()
 	parked_logon = nil
@@ -686,10 +731,7 @@ function D.after_tick()
 		local index = indexes[id]
 		if index then H.atc_msg_timer[index] = timer end
 	end
-	if D.published and not empty_mailbox() then
-		H.HBDR_send_callsign = D.published.callsign
-		H.hbdr_callsign_old = D.published.callsign
-	end
+	sync_callsign()
 	if response then
 		if not valid_response(response) then D.cancel_response()
 		elseif response.envelope.published then

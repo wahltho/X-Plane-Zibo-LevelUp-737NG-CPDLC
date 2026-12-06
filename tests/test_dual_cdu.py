@@ -1,8 +1,9 @@
 """Focused definitions only: execute after the combined Production freeze/review.
 
 Uses installed manifest payloads, not a second invocation of the UI generator.
-Only temporary, in-memory aircraft copies are patched. Full simulator startup,
-landing, route EXEC/ERASE and external delivery remain outside this fixture.
+Only temporary, in-memory aircraft copies are patched. The actual native FMC
+initializer is exercised; full flight_start/physics, landing and external
+delivery remain outside this fixture.
 """
 
 from __future__ import annotations
@@ -28,9 +29,10 @@ BASELINES = (
     ("levelup-v2.s1.50", "LEVELUP_V2S150_ROOT"),
 )
 SCENARIOS = (
-    "ui_routing", "draft_verify", "response_contract", "store_lifecycle",
+    "callsign_bootstrap", "ui_routing", "draft_verify", "response_contract", "store_lifecycle",
     "transport_takeover", "admission_lifecycle", "parser_reset", "aoc_delete", "protocol_realism",
-    "intentional_response",
+    "intentional_response", "native_lifecycle", "reconnect_lifecycle", "logon_attempt_lifecycle",
+    "logon_accept_admission", "verify_edit_lifecycle", "verify_restore_lifecycle", "pagination_wrap",
 )
 FUNCTION = re.compile(r"^function\s+([A-Za-z_]\w*)\s*\([^\r\n]*\)\s*$")
 ASSIGNMENT = re.compile(r"^([A-Za-z_]\w*)\s*=\s*(.*?)\s*$")
@@ -56,7 +58,7 @@ def _without_comment(line: str) -> str:
     return line
 
 
-def _initializers(stock: list[str]) -> str:
+def _initializers(stock: list[str], *, locals_only: bool = False) -> str:
     """Only literal column-zero startup assignments, never SDK binding calls."""
     result = []
     long_comment = False
@@ -69,9 +71,14 @@ def _initializers(stock: list[str]) -> str:
         if line.lstrip().startswith("--[["):
             long_comment = "]]" not in line
             continue
-        match = ASSIGNMENT.fullmatch(_without_comment(line).rstrip())
+        candidate = _without_comment(line).rstrip()
+        if locals_only:
+            if not candidate.startswith("local "):
+                continue
+            candidate = candidate.removeprefix("local ")
+        match = ASSIGNMENT.fullmatch(candidate)
         if match and LITERAL.fullmatch(match[2]):
-            result.append(f"{match[1]} = {match[2]}")
+            result.append(("local " if locals_only else "") + f"{match[1]} = {match[2]}")
     if not result:
         raise AssertionError("No stock startup literal initializers extracted")
     return "\n".join(result)
@@ -109,6 +116,21 @@ def _functions(lines: list[str]) -> dict[str, str]:
             index += 1
             continue
         start = index
+        if match[1] == "B738_init2":
+            # Companion I40 adds column-zero do/end blocks inside INIT. Its
+            # known next declaration bounds the complete initializer instead.
+            following = next((stop for stop in range(start + 1, len(lines))
+                              if lines[stop] == "function B738_init3()"), None)
+            if following is None:
+                raise AssertionError("B738_init2: missing B738_init3 boundary")
+            index = following - 1
+            while index > start and not lines[index].strip():
+                index -= 1
+            if lines[index] != "end":
+                raise AssertionError("B738_init2: unexpected trailing source")
+            result[match[1]] = "\n".join(lines[start:index + 1])
+            index = following
+            continue
         for index in range(start + 1, len(lines)):
             if lines[index] == "end":
                 break
@@ -157,6 +179,8 @@ def _fixture(stock: bytes, installed: bytes) -> dict[str, object]:
         "add_fmc_msg", "delete_fmc_msg", "del_other_fmc_msg", "del_key_inop",
         "add_req_msg", "del_req_msg", "server_req", "server_add_req",
         "atc_atis_req", "acars_atis_req", "acars_metar_req", "acars_metar_sim_req", "dlnk_sel",
+        "B738_init2", "str_to_pos_irs_icao", "calc_mac", "calc_zfw_mac",
+        "null_fix_data", "gpu_test_reset",
     }
     for seat in (1, 2):
         for suffix in (*[f"{row}{side}" for side in "LR" for row in range(1, 7)],
@@ -171,7 +195,18 @@ def _fixture(stock: bytes, installed: bytes) -> dict[str, object]:
     missing = needed - functions.keys()
     if missing:
         raise AssertionError(f"Missing native fixture functions: {sorted(missing)}")
-    native = "\n\n".join(functions[name] for name in sorted(needed))
+    # Preserve native lexical arrays (notably FIX data) in the same chunk as
+    # their consumers; a separate prefix chunk cannot retain these upvalues.
+    companion = ""
+    begin = "-- BEGIN CUSTOM I40 VI source publication lifetime"
+    end = "-- END CUSTOM I40 VI source publication lifetime"
+    if begin in lines:
+        if lines.count(begin) != 1 or lines.count(end) != 1 or lines.index(end) <= lines.index(begin):
+            raise AssertionError("Ambiguous I40 companion dependency")
+        # Retain the actual lexical owner used by the companion INIT; no stub.
+        companion = "\n".join(lines[lines.index(begin):lines.index(end) + 1]) + "\n"
+    native = _initializers(stock_lines, locals_only=True) + "\n" + companion + "\n\n".join(
+        functions[name] for name in sorted(needed))
     for seat in (1, 2):
         for row in range(1, 7):
             for side in "LR":

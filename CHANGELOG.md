@@ -1,5 +1,31 @@
 # Changelog
 
+## 1.3.2 (Experimental Beta)
+
+- Publish a valid FMC callsign before waiting for HoppieBridge communication
+  readiness, resolving the cold-start NO COMM / waiting-for-callsign cycle.
+  Recover identity after bridge reset without changing the flight number.
+- Preserve real SEND readiness, FIFO envelope identities, Captain/FO drafts,
+  and unknown occupied bridge mailboxes. No SayIntentions-specific transport
+  or credentials are substituted.
+- Recognize the exact released 1.3.0/1.3.1 shared blocks by normalized hash
+  for standalone in-place update/removal. Drift and ambiguous markers fail closed.
+- Retire stale unpublished CPDLC controls when a new logon is admitted, without
+  discarding independent AOC or weather work. Ignore LOGON ACCEPTED until the
+  current attempt has actually been published.
+- Refresh a valid request verification after its own free-text edit or DELETE,
+  without approving stale external changes. Restore abandoned verification
+  pages through their request editor and preserve native NEXT/PREV wraparound.
+- Extend dual-CDU regression checks through native FMC initialization, fresh
+  XLua namespaces, bridge reconnects and all 48 native datalink page renderers.
+  These are interpreter dry tests, not simulator or live-provider acceptance.
+- Qualify the actual MTK lifecycle on Zibo 4.05.35 and LevelUp S1.51C,
+  including updates from both published 1.3.0 and 1.3.1, repeat, Repair,
+  Restore, Uninstall, rollback and Undo with companion modules. Keep the
+  existing catalog and ownership contract; LevelUp S1.50 remains blocked in MTK.
+- Include the 1.3.1 XLua startup correction. This is an Experimental Beta;
+  simulator, physical CDU and live Hoppie/SayIntentions acceptance remain open.
+
 ## 1.3.1 (Experimental test release)
 
 - Register the shared CPDLC table with XLua before creating it. Without this,

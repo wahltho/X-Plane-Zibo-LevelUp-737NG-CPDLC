@@ -1,0 +1,27 @@
+test_candidate_reapplied_to_mtk_companion_sources (tests.test_xlua_startup.XLuaStartupTests.test_candidate_reapplied_to_mtk_companion_sources) ... ok
+test_modified_published_block_stays_blocked (tests.test_v130_update.PublishedV130UpdateTests.test_modified_published_block_stays_blocked) ... ok
+test_published_update_retains_original_backup_and_unrelated_edits (tests.test_v130_update.PublishedV130UpdateTests.test_published_update_retains_original_backup_and_unrelated_edits) ... ok
+test_modified_published_block_stays_blocked (tests.test_v131_update.FrozenV131UpdateTests.test_modified_published_block_stays_blocked) ... ok
+test_published_update_retains_original_backup_and_unrelated_edits (tests.test_v131_update.FrozenV131UpdateTests.test_published_update_retains_original_backup_and_unrelated_edits) ... ok
+test_ambiguous_original_block_is_rejected (tests.test_installer.TextPatchUnitTests.test_ambiguous_original_block_is_rejected) ... ok
+test_line_endings_and_final_newline_are_preserved (tests.test_installer.TextPatchUnitTests.test_line_endings_and_final_newline_are_preserved) ... ok
+test_lua54_compiler_is_not_selected (tests.test_installer.TextPatchUnitTests.test_lua54_compiler_is_not_selected) ... ok
+test_overlapping_exact_matches_remain_ambiguous (tests.test_installer.TextPatchUnitTests.test_overlapping_exact_matches_remain_ambiguous) ... ok
+test_remove_preserves_unowned_content (tests.test_installer.TextPatchUnitTests.test_remove_preserves_unowned_content) ... ok
+test_check_install_verify_and_uninstall (tests.test_installer.InstallerIntegrationTests.test_check_install_verify_and_uninstall) ... ok
+test_manifest_payload_integrity_and_target_closure (tests.test_package.PackageContractTests.test_manifest_payload_integrity_and_target_closure) ... ok
+test_repository_does_not_ship_complete_aircraft_targets (tests.test_package.PackageContractTests.test_repository_does_not_ship_complete_aircraft_targets) ... ok
+test_bad_metadata_rejected_even_for_current_or_absent_block (tests.test_marked_migration.HashedMarkedMigrationTests.test_bad_metadata_rejected_even_for_current_or_absent_block) ... ok
+test_known_in_place_migration_does_not_need_fresh_install_anchor (tests.test_marked_migration.HashedMarkedMigrationTests.test_known_in_place_migration_does_not_need_fresh_install_anchor) ... ok
+test_known_predecessor_replaced_in_place_and_repeat (tests.test_marked_migration.HashedMarkedMigrationTests.test_known_predecessor_replaced_in_place_and_repeat) ... ok
+test_remove_known_old_or_new_preserves_neighbors (tests.test_marked_migration.HashedMarkedMigrationTests.test_remove_known_old_or_new_preserves_neighbors) ... ok
+test_unknown_partial_and_mixed_blocks_rejected_without_mutation (tests.test_marked_migration.HashedMarkedMigrationTests.test_unknown_partial_and_mixed_blocks_rejected_without_mutation) ... ok
+test_known_in_place_migration_does_not_need_fresh_install_anchor (tests.test_marked_migration.MarkedMigrationTests.test_known_in_place_migration_does_not_need_fresh_install_anchor) ... ok
+test_known_predecessor_replaced_in_place_and_repeat (tests.test_marked_migration.MarkedMigrationTests.test_known_predecessor_replaced_in_place_and_repeat) ... ok
+test_remove_known_old_or_new_preserves_neighbors (tests.test_marked_migration.MarkedMigrationTests.test_remove_known_old_or_new_preserves_neighbors) ... ok
+test_unknown_partial_and_mixed_blocks_rejected_without_mutation (tests.test_marked_migration.MarkedMigrationTests.test_unknown_partial_and_mixed_blocks_rejected_without_mutation) ... ok
+
+----------------------------------------------------------------------
+Ran 22 tests in 370.507s
+
+OK

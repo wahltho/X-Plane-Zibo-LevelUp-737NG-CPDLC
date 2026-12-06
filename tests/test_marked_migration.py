@@ -1,4 +1,5 @@
 """Exact predecessor replacement must preserve ordering and reject ambiguity."""
+import hashlib
 import unittest
 from patchlib import PatchError, apply_marked_block_insertion, remove_marked_block_insertion
 
@@ -39,3 +40,16 @@ class MarkedMigrationTests(unittest.TestCase):
         for block in (self.old, self.new):
             self.assertEqual(b"before\nafter\n", remove_marked_block_insertion(
                 ("before\n" + block + "\nafter\n").encode(), self.spec))
+
+
+class HashedMarkedMigrationTests(MarkedMigrationTests):
+    spec = {key: value for key, value in MarkedMigrationTests.spec.items() if key != "legacyLines"}
+    spec["predecessorBlockSha256"] = [hashlib.sha256((MarkedMigrationTests.old + "\n").encode()).hexdigest()]
+
+    def test_bad_metadata_rejected_even_for_current_or_absent_block(self):
+        for value in (None, "0" * 64, [None], ["x" * 64], ["0" * 63], ["A" * 64]):
+            for block in (self.new, "anchor"):
+                for operation in (apply_marked_block_insertion, remove_marked_block_insertion):
+                    with self.subTest(value=value, operation=operation.__name__):
+                        with self.assertRaises(PatchError):
+                            operation(block.encode(), dict(self.spec, predecessorBlockSha256=value))

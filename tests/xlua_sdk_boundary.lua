@@ -1,5 +1,12 @@
 -- Only the X-Plane C boundary is replaced. init.lua and FMS run unchanged.
 local numbers, strings, arrays, kinds = {}, {}, {}, {}
+kinds["sim/flightmodel/weight/m_fuel"] = "array[9]"
+kinds["sim/flightmodel2/gear/on_ground"] = "array[10]"
+for _, key in ipairs({"callsign", "send_callsign", "send_queue", "poll_queue",
+    "poll_message_from", "poll_message_origin", "poll_message_type", "poll_message_packet",
+    "send_message_to", "send_message_type", "send_message_packet"}) do
+    kinds["hoppiebridge/" .. key] = "string"
+end
 function XLuaFindDataRef(name) return name end
 function XLuaGetDataRefType(ref)
     if ref == "zibomod/Aircraft_Path" then return "string" end
