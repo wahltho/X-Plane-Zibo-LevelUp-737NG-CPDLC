@@ -682,7 +682,7 @@
   ],
   "packageId": "wahltho.zibo-40535.cpdlc",
   "packageType": "compatibilityPackage",
-  "packageVersion": "1.3.3",
+  "packageVersion": "1.3.4",
   "payloads": [
     {
       "path": "patches/B738.a_fms.lua.json",
@@ -988,12 +988,12 @@
   "productManifests": {
     "levelup-737ng": {
       "path": "package-manifest.levelup.json",
-      "sha256": "89cb7ac750bdce04e75394cbdb734aaf5ad8d619ec9bca6770dd62fb3d3a04b1",
-      "size": 54352
+      "sha256": "11e2cc327a683caffad5116b36daaf01658c2ba2b57eb96ac2a21613417664d7",
+      "size": 56523
     },
     "zibo-737ng": {
       "path": "package-manifest.zibo.json",
-      "sha256": "56868e47ac9107de2d3c2358853eec4eaf324ab63f9d100c9cd5165e9fa61ffc",
+      "sha256": "d2ac92bdbadc90d1faa1d576933162d7ad55e26be1e5699a0e4f853bd2da64a0",
       "size": 50738
     }
   },

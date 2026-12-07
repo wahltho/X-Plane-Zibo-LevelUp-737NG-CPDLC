@@ -26,9 +26,9 @@ def files(root):
 class UpperDuLifecycleTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        names = ("ZIBO_40535_ROOT", "LEVELUP_V2S150_ROOT", "LEVELUP_V2S151C_ROOT")
+        names = ("ZIBO_40535_ROOT", "LEVELUP_V2S151C_ROOT")
         if any(not os.environ.get(name) for name in names):
-            raise unittest.SkipTest("Set original Zibo .35, LevelUp .50A and .51C roots")
+            raise unittest.SkipTest("Set original Zibo .35 and LevelUp .51C roots")
         cls.roots = [Path(os.environ[name]) for name in names]
         cls.archive = ROOT / "dist/X-Plane-Zibo-LevelUp-737NG-CPDLC-v1.3.2.zip"
         if hashlib.sha256(cls.archive.read_bytes()).hexdigest() != "86781529cca2f551d9762ae5314a6626117e11ebe7704028006e75175f4c535e":
@@ -41,7 +41,8 @@ class UpperDuLifecycleTests(unittest.TestCase):
 
     def copy(self, source, root):
         paths = [FMS] + [path.name for path in source.glob("*.acf")]
-        paths += [relative for relative in installer.ATC_IMAGES if (source / relative).is_file()]
+        paths += [relative for relative in installer.ATC_IMAGES + installer.ACARS_IMAGES
+                  if (source / relative).is_file()]
         for relative in paths:
             destination = root / relative
             destination.parent.mkdir(parents=True, exist_ok=True)
@@ -58,8 +59,9 @@ class UpperDuLifecycleTests(unittest.TestCase):
     def assert_cues(self, root, count):
         for name in ACFS:
             lines = (root / name).read_text().splitlines()
-            self.assertEqual(count, sum(line.strip() == "IMAGE EICAS/atc_message" for line in lines), name)
-            self.assertEqual(count, sum(line.strip() == "SHOW_EQUAL 1.000000 laminar/B738/atc_message" for line in lines), name)
+            for signal in ("atc", "acars"):
+                self.assertEqual(count, sum(line.strip() == f"IMAGE EICAS/{signal}_message" for line in lines), name)
+                self.assertEqual(count, sum(line.strip() == f"SHOW_EQUAL 1.000000 laminar/B738/{signal}_message" for line in lines), name)
 
     def test_published_update_then_uninstall_exact_originals(self):
         for source in self.roots:
@@ -77,7 +79,7 @@ class UpperDuLifecycleTests(unittest.TestCase):
                 self.run_cli(root, "install")
                 state = json.loads(state_path.read_bytes())
                 self.assertEqual(previous["backupRelativePath"], state["backupRelativePath"])
-                self.assertEqual("1.3.3", state["packageVersion"])
+                self.assertEqual("1.3.4", state["packageVersion"])
                 current_lua = (root / FMS).read_bytes()
                 manifest = installer._load_manifest(root)
                 targets = installer._targets_by_path(manifest)[FMS]
@@ -124,7 +126,7 @@ class UpperDuLifecycleTests(unittest.TestCase):
             for kind in ("foreign", "modified", "duplicate"):
                 with self.subTest(prior=prior, kind=kind), tempfile.TemporaryDirectory(prefix="cpdlc-atc-denied-") as name:
                     root = Path(name)
-                    self.copy(self.roots[2], root)
+                    self.copy(self.roots[-1], root)
                     if prior:
                         self.run_cli(root, "install", previous=True)
                     if kind != "foreign":
@@ -143,7 +145,7 @@ class UpperDuLifecycleTests(unittest.TestCase):
     def test_additive_target_update_rolls_back_after_midwrite_failure(self):
         with tempfile.TemporaryDirectory(prefix="cpdlc-atc-rollback-") as name:
             root = Path(name).resolve()
-            self.copy(self.roots[2], root)
+            self.copy(self.roots[-1], root)
             self.run_cli(root, "install", previous=True)
             before = files(root)
             manifest = installer._load_manifest(root)
@@ -167,7 +169,7 @@ class UpperDuLifecycleTests(unittest.TestCase):
         for relative in (ACFS[2], installer.ATC_IMAGES[1]):
             with self.subTest(relative=relative), tempfile.TemporaryDirectory(prefix="cpdlc-atc-missing-") as name:
                 root = Path(name)
-                self.copy(self.roots[2], root)
+                self.copy(self.roots[-1], root)
                 (root / relative).unlink()
                 before = files(root)
                 self.run_cli(root, "install", success=False)
@@ -176,7 +178,7 @@ class UpperDuLifecycleTests(unittest.TestCase):
     def test_candidate_receipt_cannot_omit_an_installed_acf(self):
         with tempfile.TemporaryDirectory(prefix="cpdlc-atc-receipt-") as name:
             root = Path(name)
-            self.copy(self.roots[2], root)
+            self.copy(self.roots[-1], root)
             self.run_cli(root, "install")
             path = root / ".zibo-cpdlc-patch/state.json"
             state = json.loads(path.read_bytes())
@@ -190,7 +192,7 @@ class UpperDuLifecycleTests(unittest.TestCase):
     def test_current_installer_uninstalls_untouched_published_132(self):
         with tempfile.TemporaryDirectory(prefix="cpdlc-atc-old-uninstall-") as name:
             root = Path(name)
-            self.copy(self.roots[2], root)
+            self.copy(self.roots[-1], root)
             original = files(root)
             self.run_cli(root, "install", previous=True)
             self.run_cli(root, "uninstall")
@@ -199,7 +201,7 @@ class UpperDuLifecycleTests(unittest.TestCase):
     def test_additive_target_update_rolls_back_on_receipt_publication_failure(self):
         with tempfile.TemporaryDirectory(prefix="cpdlc-atc-receipt-fault-") as name:
             root = Path(name).resolve()
-            self.copy(self.roots[2], root)
+            self.copy(self.roots[-1], root)
             self.run_cli(root, "install", previous=True)
             before = files(root)
             manifest = installer._load_manifest(root)
@@ -218,7 +220,7 @@ class UpperDuLifecycleTests(unittest.TestCase):
     def test_corrupt_declared_product_manifest_has_no_fallback(self):
         with tempfile.TemporaryDirectory(prefix="cpdlc-atc-route-") as name:
             root = Path(name)
-            self.copy(self.roots[2], root)
+            self.copy(self.roots[-1], root)
             original = installer.load_json
 
             def corrupt(path):

@@ -27,7 +27,11 @@ ACF_PAYLOAD = "patches/LevelUp.upper-du-atc.json"
 ATC_NAME = "gen_rotary CPDLC PATCH ATC MSG"
 ATC_IMAGE = "IMAGE EICAS/atc_message"
 ATC_IMAGES = tuple(f"cockpit_3d/generic/EICAS/{name}.png" for name in ("atc_message", "atc_message-1"))
-PACKAGE_VERSION = "1.3.3"
+ACARS_PAYLOAD = "patches/LevelUp.upper-du-acars.json"
+ACARS_NAME = "gen_rotary CPDLC PATCH ACARS MSG"
+ACARS_IMAGE = "IMAGE EICAS/acars_message"
+ACARS_IMAGES = tuple(f"cockpit_3d/generic/EICAS/{name}.png" for name in ("acars_message", "acars_message-1"))
+PACKAGE_VERSION = "1.3.4"
 
 BASELINES = (
     ("zibo-4.05.35", "Zibo B737-800X", "4.05.35", "ZIBO_40535_ROOT"),
@@ -225,13 +229,32 @@ def make_levelup_acf_patch(zibo_lines: list[str], levelup_lines: list[str]) -> d
 
 
 def verify_atc_images(root: Path, reference_root: Path) -> None:
-    for relative in ATC_IMAGES:
+    for relative in ATC_IMAGES + ACARS_IMAGES:
         data = (root / relative).read_bytes()
         if (len(data) < 33 or data[:8] != b"\x89PNG\r\n\x1a\n"
                 or data[12:16] != b"IHDR" or struct.unpack(">II", data[16:24]) != (64, 16)):
-            raise RuntimeError(f"{root}: invalid native ATC texture: {relative}")
+            raise RuntimeError(f"{root}: invalid native message texture: {relative}")
         if data != (reference_root / relative).read_bytes():
-            raise RuntimeError(f"{root}: ATC texture differs from Zibo reference: {relative}")
+            raise RuntimeError(f"{root}: message texture differs from Zibo reference: {relative}")
+
+
+def make_levelup_acars_patch(zibo_lines: list[str], levelup_lines: list[str]) -> dict[str, Any]:
+    native = _block(zibo_lines, "gen_rotary ACARS MSG", 21, "Zibo Upper DU ACARS")
+    if native[-1] != "  CLICK_DY 0" or native[2] != "  " + ACARS_IMAGE:
+        raise RuntimeError("Zibo native ACARS instrument boundary changed")
+    native[0] = ACARS_NAME
+    end = _block(levelup_lines, "PANEL_3D_END", 1, "LevelUp native panel end")
+    index = levelup_lines.index(end[0])
+    old = levelup_lines[index - 1:index + 1]
+    if old != ["END_GROUP", "PANEL_3D_END"]:
+        raise RuntimeError("LevelUp final panel group boundary changed")
+    # A separate top-level sibling keeps the published ATC replacement intact.
+    # Both exact replacements remain idempotent and independently reversible.
+    return {"format": "exact-text-replacements-v1", "replacements": [{
+        "name": "CPDLC LevelUp native Upper DU ACARS MSG",
+        "oldLines": old,
+        "newLines": old[:1] + native + [""] + old[1:],
+    }]}
 
 
 def make_product_manifest(manifest: dict[str, Any], product: str,
@@ -252,7 +275,10 @@ def make_product_manifest(manifest: dict[str, Any], product: str,
         module["targets"] = copy.deepcopy(targets)
     if product == "levelup-737ng":
         selected["additiveTargets"] = list(LEVELUP_ACFS)
-        selected["scope"]["included"].append("native Upper DU ATC MSG instrument in all five LevelUp ACF variants")
+        description = "native Upper DU ATC MSG and ACARS MSG instruments in all five LevelUp ACF variants"
+        selected["scope"]["included"] = [s for s in selected["scope"]["included"]
+            if not s.startswith("native Upper DU ")]
+        selected["scope"]["included"].append(description)
     return selected
 
 
@@ -348,6 +374,7 @@ def main() -> int:
     zibo_acf, _, _ = split_text_bytes((args.zibo_root / "b738.acf").read_bytes())
     levelup_acf, _, _ = split_text_bytes((args.levelup_v2s150_root / LEVELUP_ACFS[0]).read_bytes())
     acf_spec = make_levelup_acf_patch(zibo_acf, levelup_acf)
+    acars_spec = make_levelup_acars_patch(zibo_acf, levelup_acf)
     acf_baseline_files = []
     for root in [*roots.values()] + ([args.levelup_v2s151_root] if args.levelup_v2s151_root else []):
         verify_atc_images(root, args.zibo_root)
@@ -355,13 +382,15 @@ def main() -> int:
         for relative in LEVELUP_ACFS:
             source = (root / relative).read_bytes()
             result = apply_operation(source, "exact-text-replacements-v1", acf_spec)
+            result = apply_operation(result, "exact-text-replacements-v1", acars_spec)
             if root == args.levelup_v2s150_root:
                 acf_baseline_files.append({
                     "relativePath": relative, "sourceSha256": sha256_bytes(source),
                     "resultSha256": sha256_bytes(result),
                 })
-        print(f"{root.name}: five ACF boundaries and existing ATC PNG pair verified")
+        print(f"{root.name}: five ACF boundaries and existing ATC/ACARS PNG pairs verified")
     write_json(repository / ACF_PAYLOAD, acf_spec)
+    write_json(repository / ACARS_PAYLOAD, acars_spec)
     reference = (roots["zibo-4.05.35"] / FMS_RELATIVE).read_bytes()
     reference_lines, _, _ = split_text_bytes(reference)
     spec = make_fms_patch(reference_lines)
@@ -435,13 +464,17 @@ def main() -> int:
     acf_entry = {"path": ACF_PAYLOAD, "sha256": sha256_bytes(acf_data), "size": len(acf_data)}
     acf_targets = [{"operation": "exact-text-replacements-v1", "payload": ACF_PAYLOAD,
                     "relativePath": relative, "sourceSha256": []} for relative in LEVELUP_ACFS]
+    acars_data = (repository / ACARS_PAYLOAD).read_bytes()
+    acars_entry = {"path": ACARS_PAYLOAD, "sha256": sha256_bytes(acars_data), "size": len(acars_data)}
+    acf_targets += [{"operation": "exact-text-replacements-v1", "payload": ACARS_PAYLOAD,
+                     "relativePath": relative, "sourceSha256": []} for relative in LEVELUP_ACFS]
     levelup_baseline = copy.deepcopy(baselines[1])
     levelup_baseline["files"] += acf_baseline_files
     manifest["productManifests"] = {}
     for product, path, product_baselines, product_payloads, product_targets in (
             ("zibo-737ng", "package-manifest.zibo.json", [baselines[0]], payload_entries, targets),
             ("levelup-737ng", "package-manifest.levelup.json", [levelup_baseline],
-             payload_entries + [acf_entry], targets + acf_targets)):
+             payload_entries + [acf_entry, acars_entry], targets + acf_targets)):
         write_json(repository / path, make_product_manifest(
             manifest, product, product_baselines, product_payloads, product_targets))
         data = (repository / path).read_bytes()
@@ -460,7 +493,7 @@ def main() -> int:
     ownership["policy"]["targetPaths"] = [FMS_RELATIVE, *LEVELUP_ACFS]
     ownership["policy"]["signatures"] = [
         {"relativePath": relative, "text": signature}
-        for relative in LEVELUP_ACFS for signature in (ATC_NAME, ATC_IMAGE)
+        for relative in LEVELUP_ACFS for signature in (ATC_NAME, ATC_IMAGE, ACARS_NAME, ACARS_IMAGE)
     ]
     write_json(ownership_path, ownership)
     return 0

@@ -94,3 +94,15 @@ fallback as proof that an arbitrary modified script is safe. Repeat the
 response and WEATHER cases with Intentional Fixes installed. These simulator
 checks are still pending; local Lua tests cover the corresponding source and
 failure boundaries only.
+
+## LevelUp Upper DU ATC and ACARS (1.3.4)
+
+Runtime acceptance remains open. On each of the five S1.51C variants, exercise
+none, ATC only, ACARS only, and both indications. Obtain a real SIM weather/AOC
+reply for ACARS and a real CPDLC uplink for ATC. Check each label at the native
+position, both day/night images, its bus/power behavior and display rheostat.
+Read the ACARS reply from Captain and FO, including more than one unread reply;
+only the last unread reply clears ACARS. Acknowledge an ATC uplink independently;
+OPEN/STANDBY requiring a final response must keep ATC indicated. Switch CDU pages,
+power cycle and reload the aircraft. Confirm native Zibo indications are unchanged.
+Dry Lua/ACF tests do not establish simulator or live-provider acceptance.

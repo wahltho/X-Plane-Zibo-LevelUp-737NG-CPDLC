@@ -681,7 +681,7 @@
   ],
   "packageId": "wahltho.zibo-40535.cpdlc",
   "packageType": "compatibilityPackage",
-  "packageVersion": "1.3.3",
+  "packageVersion": "1.3.4",
   "payloads": [
     {
       "path": "patches/B738.a_fms.lua.json",

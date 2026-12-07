@@ -16,13 +16,13 @@ this fallback does not make an otherwise modified aircraft a supported one.
 
 For an existing standalone 1.1.0, 1.2.0, candidate 1.2.1, 1.3.0, 1.3.1 or 1.3.2
 installation, run `check` and `install` from the newer unpacked package.
-Version 1.3.3 is an Experimental Beta; simulator, physical CDU and live
+Version 1.3.4 (unreleased candidate) is an Experimental Beta; simulator, physical CDU and live
 Hoppie/SayIntentions acceptance remain pending. Use a separate aircraft copy.
 
 For Maintenance Toolkit installations, use MTK 0.33.0 or newer, refresh to
-catalog 2.0.11 or newer and select `CPDLC FANS PAGES (Experimental Beta)` in
+catalog 2.0.12 or newer and select `CPDLC FANS PAGES (Experimental Beta)` in
 the patch selection. These versions support Zibo 4.05.35 and LevelUp S1.51C
-with Zibomod 4.05.35, including the product-specific manifests in 1.3.3.
+with Zibomod 4.05.35, including the product-specific manifests introduced in 1.3.3.
 The module is optional and off by default. Normal patch Update resolves the
 Experimental Beta for an already selected CPDLC module.
 There is no separate channel switch for this patch. LevelUp S1.50 remains

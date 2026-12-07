@@ -1,0 +1,38 @@
+{
+  "format": "exact-text-replacements-v1",
+  "replacements": [
+    {
+      "name": "CPDLC LevelUp native Upper DU ACARS MSG",
+      "newLines": [
+        "END_GROUP",
+        "gen_rotary CPDLC PATCH ACARS MSG",
+        "  POS 1357.000000 -60.000000",
+        "  IMAGE EICAS/acars_message",
+        "  DATAREF ",
+        "  SHOW_EQUAL 1.000000 laminar/B738/acars_message",
+        "  LOCKED",
+        "  LIGHT_MODE GLASS_AUTO",
+        "  LIGHT_RHEOSTAT 4",
+        "  BUS_SRC 3",
+        "  KEY_FRAME 0.000000 0.000000 1.000000",
+        "  KEY_FRAME 1.000000 14.000000",
+        "  DIGITS 1",
+        "  ROTARY_TYPE NO_CLICK",
+        "  CLICK_RADIUS 10.000000",
+        "  CLICK_RADIUS_DY 0.000000",
+        "  OFFSET 0.000000",
+        "  STEP1 1.000000",
+        "  STEP2 1.000000",
+        "  CURSOR DEFAULT",
+        "  CLICK_DX 0",
+        "  CLICK_DY 0",
+        "",
+        "PANEL_3D_END"
+      ],
+      "oldLines": [
+        "END_GROUP",
+        "PANEL_3D_END"
+      ]
+    }
+  ]
+}

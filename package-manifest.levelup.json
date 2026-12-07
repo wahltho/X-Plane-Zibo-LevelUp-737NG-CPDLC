@@ -323,6 +323,11 @@
           "path": "patches/LevelUp.upper-du-atc.json",
           "sha256": "3463d9c755fb52d749df7979db12ed7738691e1173e4c1a249318802ed32cf12",
           "size": 2358
+        },
+        {
+          "path": "patches/LevelUp.upper-du-acars.json",
+          "sha256": "8db95f5588b1a6185f85488fe1a2a40b0fccf53db790e86f04c6eba07506d8a7",
+          "size": 992
         }
       ],
       "policy": "optional",
@@ -717,13 +722,43 @@
           "payload": "patches/LevelUp.upper-du-atc.json",
           "relativePath": "737_9ENG.acf",
           "sourceSha256": []
+        },
+        {
+          "operation": "exact-text-replacements-v1",
+          "payload": "patches/LevelUp.upper-du-acars.json",
+          "relativePath": "737_60NG.acf",
+          "sourceSha256": []
+        },
+        {
+          "operation": "exact-text-replacements-v1",
+          "payload": "patches/LevelUp.upper-du-acars.json",
+          "relativePath": "737_70NG.acf",
+          "sourceSha256": []
+        },
+        {
+          "operation": "exact-text-replacements-v1",
+          "payload": "patches/LevelUp.upper-du-acars.json",
+          "relativePath": "737_80NG.acf",
+          "sourceSha256": []
+        },
+        {
+          "operation": "exact-text-replacements-v1",
+          "payload": "patches/LevelUp.upper-du-acars.json",
+          "relativePath": "737_90NG.acf",
+          "sourceSha256": []
+        },
+        {
+          "operation": "exact-text-replacements-v1",
+          "payload": "patches/LevelUp.upper-du-acars.json",
+          "relativePath": "737_9ENG.acf",
+          "sourceSha256": []
         }
       ]
     }
   ],
   "packageId": "wahltho.zibo-40535.cpdlc",
   "packageType": "compatibilityPackage",
-  "packageVersion": "1.3.3",
+  "packageVersion": "1.3.4",
   "payloads": [
     {
       "path": "patches/B738.a_fms.lua.json",
@@ -1029,6 +1064,11 @@
       "path": "patches/LevelUp.upper-du-atc.json",
       "sha256": "3463d9c755fb52d749df7979db12ed7738691e1173e4c1a249318802ed32cf12",
       "size": 2358
+    },
+    {
+      "path": "patches/LevelUp.upper-du-acars.json",
+      "sha256": "8db95f5588b1a6185f85488fe1a2a40b0fccf53db790e86f04c6eba07506d8a7",
+      "size": 992
     }
   ],
   "repositoryUrl": "https://github.com/wahltho/X-Plane-Zibo-LevelUp-737NG-CPDLC",
@@ -1047,7 +1087,7 @@
       "loadable PROCEED DIRECT TO clearances on the CMU/DLK message page (=LOAD / LOAD>), fixed ident parsing and armed intercept course for the stock LOAD",
       "AOC free text with explicit Hoppie station, four message lines, VERIFY and direct telex transmission independent of ATC logon",
       "known baseline reporting plus structural validation of every owned patch block",
-      "native Upper DU ATC MSG instrument in all five LevelUp ACF variants"
+      "native Upper DU ATC MSG and ACARS MSG instruments in all five LevelUp ACF variants"
     ],
     "notIncluded": [
       "changes to the Hoppie transport plugin, the tablet or zibomod.xpl",
@@ -1066,27 +1106,27 @@
         },
         {
           "relativePath": "737_60NG.acf",
-          "resultSha256": "4017b64921b4eb83c6f4ea96e29a2bbeea08db0eb4d8327f5a9474c85b525dec",
+          "resultSha256": "b50ec655ebafb21731b888be944655b265c9233fb7d9ed75287d8b15d4069758",
           "sourceSha256": "670cf299de16faf15fc152e7c8affa0d9f60f2c6c0e047f59849bb5e8a0ba1e3"
         },
         {
           "relativePath": "737_70NG.acf",
-          "resultSha256": "e0f47340dffc5d3b5188a7da25e7e02c89f2a3025e1dc769b2691c1860e8a8f1",
+          "resultSha256": "7b39850deb6f761ae794d0968e1e55d133ed561262042a41eec40f2c46b908b0",
           "sourceSha256": "29e5a8898eff46cb586824904c7fc0ed5912b342ee4348589057e11ad7f984f3"
         },
         {
           "relativePath": "737_80NG.acf",
-          "resultSha256": "40d0b849d7f686ad3ec515f23087f58ccd260f344c4cfac59d91fb3ab7f41684",
+          "resultSha256": "8cb07d9972b1752ecae3c9768f467c63395466316821d9499841961c982d45be",
           "sourceSha256": "3da45b7638a245242cdc8d7e0f8b65f92b0f82275b14714eac95005e6c099abf"
         },
         {
           "relativePath": "737_90NG.acf",
-          "resultSha256": "62c149acfc2174180185c2a2f676ef5259bdaac4872d3dcab74cd8a2a8fab510",
+          "resultSha256": "022dee475a5e370bef192e5bf541d81dda5d9abab8578002a7f070d89f106e42",
           "sourceSha256": "086b18b7996c895b1d6a7e170301bf0e96751fc0b01f0e24386caa7e2982a8d1"
         },
         {
           "relativePath": "737_9ENG.acf",
-          "resultSha256": "8bd9178229c4c204a72b054fac9b3a94dc49c5ba1479ecb475421ca5e387dca7",
+          "resultSha256": "83da213e4d73f3bb71f4cd042365a08a7299d6953fa60ea8e07c0257eadef104",
           "sourceSha256": "7f2b53652a9e42070e6167f05809513a4b1e018e8c76ef16caa4d0ab00d50e1f"
         }
       ],
@@ -1422,6 +1462,31 @@
     {
       "operation": "exact-text-replacements-v1",
       "payload": "patches/LevelUp.upper-du-atc.json",
+      "relativePath": "737_9ENG.acf"
+    },
+    {
+      "operation": "exact-text-replacements-v1",
+      "payload": "patches/LevelUp.upper-du-acars.json",
+      "relativePath": "737_60NG.acf"
+    },
+    {
+      "operation": "exact-text-replacements-v1",
+      "payload": "patches/LevelUp.upper-du-acars.json",
+      "relativePath": "737_70NG.acf"
+    },
+    {
+      "operation": "exact-text-replacements-v1",
+      "payload": "patches/LevelUp.upper-du-acars.json",
+      "relativePath": "737_80NG.acf"
+    },
+    {
+      "operation": "exact-text-replacements-v1",
+      "payload": "patches/LevelUp.upper-du-acars.json",
+      "relativePath": "737_90NG.acf"
+    },
+    {
+      "operation": "exact-text-replacements-v1",
+      "payload": "patches/LevelUp.upper-du-acars.json",
       "relativePath": "737_9ENG.acf"
     }
   ]

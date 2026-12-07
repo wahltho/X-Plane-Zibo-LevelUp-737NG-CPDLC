@@ -33,7 +33,7 @@ SCENARIOS = (
     "transport_takeover", "admission_lifecycle", "parser_reset", "aoc_delete", "protocol_realism",
     "intentional_response", "native_lifecycle", "reconnect_lifecycle", "logon_attempt_lifecycle",
     "logon_accept_admission", "verify_edit_lifecycle", "verify_restore_lifecycle", "pagination_wrap",
-    "preview_frame_isolation",
+    "preview_frame_isolation", "message_annunciators",
 )
 FUNCTION = re.compile(r"^function\s+([A-Za-z_]\w*)\s*\([^\r\n]*\)\s*$")
 ASSIGNMENT = re.compile(r"^([A-Za-z_]\w*)\s*=\s*(.*?)\s*$")
@@ -172,7 +172,7 @@ def _fixture(stock: bytes, installed: bytes) -> dict[str, object]:
         "spaces_before", "spaces_after", "txt_trunc", "null_fmc_disp", "B738_fmc_ident",
         "reset_fmc_pages", "reset_fmc_pages_fo", "B738_fmc_disp_capt",
         "B738_fmc_disp_fo", "B738_fmc_display", "B738_fmc_display2",
-        "B738_atc_comm", "B738_emergency", "parse_cpdlc", "parse_atis",
+        "B738_atc_comm", "B738_read_atis", "B738_emergency", "parse_cpdlc", "parse_atis",
         "atc_abort_msgs", "atc_msg_shift", "msg_label", "change_cpdlc_msgs",
         "send_cpdlc", "send_cpdlc_direct", "send_cpdlc_to", "send_telex",
         "send_ivao_atis", "send_vatsim_atis", "send_metar", "terminate_cpdlc",

@@ -33,7 +33,9 @@ return function(spec)
         H._G = H
         -- This focused proxy already keeps plain tables; the full-start test
         -- executes XLua's real raw_table/namespace implementation.
-        H.raw_table = function(key) equal(key, "cpdlc_dual", "raw table registration") end
+        H.raw_table = function(key)
+            assert(key == "cpdlc_dual" or key == "apt_word", "unexpected raw table registration: " .. key)
+        end
         local function reference(name, kind, value)
             assert(spec.refs[name], "Fixture used a dataref not declared in stock: " .. name)
             if name == absent_ref then return end
@@ -46,7 +48,7 @@ return function(spec)
         local numeric = {
             B738DR_cpdlc = mode or 2, B738DR_cmu = cmu or 2, B738DR_fmc_type = 1,
             B738DR_com3_data = 1, B738DR_online_network = 0, B738DR_fms_key = 0,
-            B738DR_atc_message = 0, B738DR_ding_dong = 0,
+            B738DR_atc_message = 0, B738DR_acars_message = 0, B738DR_ding_dong = 0,
             B738DR_fmc_message_warn = 0, B738DR_fmc_message_warn2 = 0,
             HBDR_ready = 1, HBDR_comm_ready = 1, HBDR_mode = 0, HBDR_poll_queue_clear = 0,
             simDR_zulu_hours = 12, simDR_zulu_minutes = 34, simDR_zulu_seconds = 0,
@@ -1465,6 +1467,43 @@ return function(spec)
                 assert(D.response_attributes[id] == nil)
             end
         end
+    end
+
+    function cases.message_annunciators()
+        local H, D, values = fresh()
+        H.sim_metar_msg_n, H.acars_atis_status = 0, 0
+        local function check(atc, acars, label)
+            H.B738_read_atis()
+            tick(H)
+            equal(values.B738DR_atc_message, atc, label .. " ATC")
+            equal(values.B738DR_acars_message, acars, label .. " ACARS")
+        end
+        check(0, 0, "empty mailboxes")
+        H.acars_msg_n = 2
+        H.acars_msg_txt = {"EDDF METAR TEST", "EDDM METAR TEST"}
+        H.acars_msg_from = {"METAR", "METAR"}
+        H.acars_msg_sent = {"12:33", "12:33"}
+        H.acars_msg_vwd = {"     ", "     "}
+        check(0, 1, "weather only")
+        H.atc_logon, H.atc_logon_state = "EDYY", 5
+        uplink(H, "CLIMB TO FL370", "WU")
+        check(1, 1, "both pending")
+        open(H, 0, "page_dl_rcvd_msgs")
+        press(H, 0, "1L", "")
+        equal(H.acars_msg_vwd[1], "12:34", "Captain native key marks weather read")
+        check(1, 1, "one weather message remains unread")
+        open(H, 1, "page_dl_rcvd_msgs")
+        press(H, 1, "2L", "")
+        equal(H.acars_msg_vwd[2], "12:34", "FO native key marks weather read")
+        check(1, 0, "weather read leaves ATC pending")
+        H.atc_msg_status[1] = 3
+        check(1, 0, "STANDBY still needs final response")
+        H.del_msg_log(1)
+        check(0, 0, "ATC cleared independently")
+        H.acars_msg_n, H.acars_msg_vwd = 1, {"     "}
+        check(0, 1, "new weather reply reactivates ACARS")
+        H.acars_msg_n = 0
+        check(0, 0, "empty weather store clears ACARS")
     end
 
     assert(cases[spec.scenario], "Unknown focused scenario " .. tostring(spec.scenario))()

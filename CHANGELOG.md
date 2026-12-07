@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.3.4 (Experimental Beta candidate — unreleased)
+
+- Complete the LevelUp Upper DU indications with a native ACARS consumer in all
+  five variants, separate from ATC MSG and driven by `laminar/B738/acars_message`.
+- Preserve the 1.3.3 ATC payload and all 60 Lua payloads unchanged. Use existing
+  aircraft textures; ship no complete aircraft files or artwork.
+- Extend bounded ownership and catalog 2.0.12 detection to ACARS. Keep MTK 0.33.0
+  as the minimum; S1.50 remains blocked.
+- Keep simulator, electrical/dimming, physical CDU and live-provider acceptance
+  open. No publication or deployment is part of this source correction.
+
 ## 1.3.3 (Experimental Beta — 2026-12-07)
 
 - Add the native Zibo .35 Upper DU ATC MSG instrument to all five LevelUp ACFs;

@@ -32,6 +32,7 @@ STATE_DIRECTORY = ".zibo-cpdlc-patch"
 STATE_FILENAME = "state.json"
 LEVELUP_ACFS = tuple(f"737_{variant}NG.acf" for variant in ("60", "70", "80", "90", "9E"))
 ATC_IMAGES = ("cockpit_3d/generic/EICAS/atc_message.png", "cockpit_3d/generic/EICAS/atc_message-1.png")
+ACARS_IMAGES = ("cockpit_3d/generic/EICAS/acars_message.png", "cockpit_3d/generic/EICAS/acars_message-1.png")
 
 
 def _safe_relative_path(value: str) -> Path:
@@ -186,8 +187,9 @@ def _apply_pipeline(data: bytes, targets: list[dict[str, Any]]) -> bytes:
         data = apply_operation(data, target["operation"], payload)
     if targets[0]["relativePath"] in LEVELUP_ACFS:
         lines = data.decode("utf-8").splitlines()
-        if sum(line.strip() == "IMAGE EICAS/atc_message" for line in lines) != 1:
-            raise PatchError("LevelUp ACF must contain exactly one ATC message instrument")
+        for image in ("atc_message", "acars_message"):
+            if sum(line.strip() == "IMAGE EICAS/" + image for line in lines) != 1:
+                raise PatchError(f"LevelUp ACF must contain exactly one {image} instrument")
     return data
 
 
@@ -202,7 +204,7 @@ def _transform_targets(
     aircraft_root: Path, manifest: dict[str, Any], baseline: dict[str, Any] | None
 ) -> dict[str, bytes]:
     if any(target["relativePath"] in LEVELUP_ACFS for target in manifest["targets"]):
-        for relative in ATC_IMAGES:
+        for relative in ATC_IMAGES + ACARS_IMAGES:
             if not (aircraft_root / relative).is_file():
                 raise PatchError(f"Required original LevelUp image is missing: {relative}")
     transformed: dict[str, bytes] = {}
