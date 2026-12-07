@@ -52,6 +52,8 @@ return function(spec)
             simDR_zulu_hours = 12, simDR_zulu_minutes = 34, simDR_zulu_seconds = 0,
             simDR_altitude_pilot = 35000,
             simDR_payload_weight = 0, B738DR_def_app_rnp = 0, B738DR_def_dme_update = 0,
+            B738DR_b737_variant = 2, B738DR_wings_variant = 0, B738DR_73x = 0,
+            B738DR_vnav_common = 0, B738DR_vnav_baro_comp = 0,
         }
         for name, value in pairs(numeric) do reference(name, "number", value) end
         reference("simDR_on_ground", "table", {[0] = 1, [1] = 1, [2] = 1})
@@ -702,6 +704,132 @@ return function(spec)
                 equal(getfenv(H.B738_fmc_display), H, "Captain publisher original environment")
                 equal(getfenv(H.B738_fmc_display2), H, "FO publisher original environment")
                 equal(getfenv(D.contexts[1].fn.fmc_atc_free_txt), D.contexts[1].env, "transitive native renderer env")
+            end
+        end
+    end
+
+    -- Shared native work-frame boundaries, including partial opposite-seat pages.
+    function cases.preview_frame_isolation()
+        local suffixes = {"l", "s", "m", "c", "g", "x", "inv", "si", "lx", "gx"}
+        local function scratch(H)
+            local result = {}
+            for row = 0, 6 do
+                for _, suffix in ipairs(suffixes) do
+                    local key = "line" .. row .. "_" .. suffix
+                    if type(H[key]) == "string" then result[#result + 1] = key .. "=" .. H[key] end
+                end
+            end
+            return table.concat(result, "\n")
+        end
+        for _, config in ipairs({{1, 1}, {1, 2}, {2, 1}, {2, 2}}) do
+            for _, seat in ipairs({1, 0}) do
+                local H, D, values = fresh(config[1], config[2])
+                H.ident_str, H.engine_1k = "737-800", "26K"
+                H.airac_navdata, H.airac_navdata_active = "TEST NAV DATA", "CURRENT"
+                local other = 1 - seat
+                if other == 0 then H.reset_fmc_pages() H.page_ident = 1
+                else H.reset_fmc_pages_fo() H.page_ident2 = 1 end
+                render(H, other)
+                local expected = frame(values, other)
+                local function unchanged(label)
+                    render(H, other)
+                    equal(frame(values, other), expected, label .. " preserves every opposite native IDENT layer")
+                end
+                open(H, seat, "page_atc_free_txt")
+                press(H, seat, "1L", "ISOLATED FO/CPT TEXT")
+                unchanged("key preview")
+                press(H, seat, "next_page")
+                unchanged("NEXT preview")
+                press(H, seat, "prev_page")
+                unchanged("PREV preview")
+                local e = open(H, seat, "page_atc_request")
+                e.atc_req_alt, e.atc_req_alt_due = "FL370", 2
+                e.atc_req_spd, e.atc_req_spd_due = "250", 1
+                e.atc_req_off, e.atc_req_off_id, e.atc_req_off_due = "R10", "FIX01", 1
+                e.atc_req_rte_id = "FIX02"
+                for kind = 0, 3 do D.contexts[seat].fn.add_req_msg(kind) end
+                press(H, seat, "6R")
+                equal(e.page_atc_req_ver, 1, "real request VERIFY transition")
+                assert(D.contexts[seat].verify, "VERIFY snapshot retained")
+                assert(D.contexts[seat].verify.maximum > 1, "real native request needs multiple VERIFY pages")
+                unchanged("VERIFY snapshot")
+                render(H, seat)
+                contains(frame(values, seat), "REQUEST CLIMB TO FL370", "first captured VERIFY page is not blank")
+                press(H, seat, "next_page")
+                render(H, seat)
+                contains(frame(values, seat), "FIX02", "next captured VERIFY page retains final route target")
+                unchanged("multipage VERIFY publication")
+                open(H, seat, "page_atc_free_txt")
+                H.null_fmc_disp()
+                for row = 0, 6 do
+                    for _, suffix in ipairs(suffixes) do
+                        local key = "line" .. row .. "_" .. suffix
+                        if type(H[key]) == "string" then H[key] = "CALLER " .. key end
+                    end
+                end
+                local before = scratch(H)
+                local own, opposite = frame(values, seat), frame(values, other)
+                D.navigation(seat, 1)
+                equal(scratch(H), before, "preview restores every caller work-frame field")
+                H.display_update = 0
+                assert(D.render(seat))
+                equal(scratch(H), before, "skipped publication restores caller work frame")
+                equal(frame(values, seat), own, "skipped publication preserves own output")
+                equal(frame(values, other), opposite, "skipped publication preserves opposite output")
+                H.display_update = 1
+                assert(D.render(seat))
+                contains(frame(values, seat), "FREE TEXT", "successful original publisher uses intended frame")
+                equal(scratch(H), before, "successful publication restores caller work frame")
+                equal(frame(values, other), opposite, "successful publication preserves opposite output")
+                local enabled = seat == 0 and "fmc_enable" or "fmc2_enable"
+                H[enabled] = 0
+                assert(D.render(seat))
+                equal(scratch(H), before, "disabled-CDU publication restores caller work frame")
+                equal(frame(values, other), opposite, "disabled-CDU publication preserves opposite output")
+                local prefix = "B738DR_fmc" .. (seat + 1) .. "_Line"
+                for key, value in pairs(values) do
+                    if string.sub(key, 1, #prefix) == prefix then
+                        assert(string.match(value, "^%s*$"), "disabled-CDU output must be blank: " .. key)
+                    end
+                end
+                H[enabled] = 1
+                assert(D.render(seat))
+                own = frame(values, seat)
+                local ctx = D.contexts[seat]
+                local native, rendering = ctx.fn.render, ctx.rendering
+                ctx.fn.render = function() H.line3_inv = "PARTIAL ERROR FRAME" error("expected preview failure") end
+                local ok, err = pcall(D.navigation, seat, 1)
+                assert(not ok and string.find(err, "expected preview failure", 1, true), "render error must propagate")
+                equal(scratch(H), before, "render error restores caller work frame")
+                equal(ctx.rendering, rendering, "render error restores rendering context")
+                equal(frame(values, seat), own, "render error cannot publish own output")
+                equal(frame(values, other), opposite, "render error cannot publish opposite output")
+                ctx.fn.render = native
+                local publisher = seat == 0 and "B738_fmc_display" or "B738_fmc_display2"
+                local publish = H[publisher]
+                H[publisher] = function() H.line4_si = "PUBLISH ERROR" error("expected publisher failure") end
+                ok, err = pcall(D.render, seat)
+                assert(not ok and string.find(err, "expected publisher failure", 1, true), "publisher error must propagate")
+                equal(scratch(H), before, "publisher error restores caller work frame")
+                equal(frame(values, other), opposite, "publisher error cannot publish opposite output")
+                H[publisher] = publish
+                e = open(H, seat, "page_atc_request")
+                e.atc_req_spd = "250"
+                ctx.fn.add_req_msg(1)
+                local snapshotting = ctx.snapshotting
+                ctx.fn.render = function()
+                    if ctx.snapshotting then H.line2_lx = "SNAPSHOT ERROR" error("expected snapshot failure") end
+                    return native()
+                end
+                ok, err = pcall(press, H, seat, "6R")
+                assert(not ok and string.find(err, "expected snapshot failure", 1, true), "snapshot error must propagate")
+                equal(scratch(H), before, "snapshot error restores caller work frame")
+                equal(ctx.snapshotting, snapshotting, "snapshot error restores snapshot guard")
+                equal(ctx.rendering, rendering, "snapshot error restores rendering guard")
+                equal(frame(values, other), opposite, "snapshot error cannot publish opposite output")
+                ctx.fn.render = native
+                H.null_fmc_disp()
+                unchanged("post-error native render")
             end
         end
     end

@@ -51,6 +51,11 @@ class PublishedV130UpdateTests(unittest.TestCase):
                 active.parent.mkdir(parents=True)
                 original = (Path(os.environ[variable]) / FMS).read_bytes()
                 active.write_bytes(original)
+                upstream = Path(os.environ[variable])
+                for source in list(upstream.glob("*.acf")) + list((upstream / "cockpit_3d/generic/EICAS").glob("atc_message*.png")):
+                    destination = aircraft / source.relative_to(upstream)
+                    destination.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(source, destination)
                 self.run_installer(self.old_installer, aircraft, "install")
                 state_path = aircraft / ".zibo-cpdlc-patch/state.json"
                 before = load_json(state_path)
@@ -65,7 +70,7 @@ class PublishedV130UpdateTests(unittest.TestCase):
                 self.assertLess(updated.index(b'raw_table("cpdlc_dual")'),
                                 updated.index(b"-- BEGIN CPDLC PATCH DUAL NATIVE MODULE"))
                 after = load_json(state_path)
-                self.assertEqual("1.3.2", after["packageVersion"])
+                self.assertEqual("1.3.3", after["packageVersion"])
                 self.assertEqual(before["backupRelativePath"], after["backupRelativePath"])
                 self.assertEqual(before["files"][0]["originalSha256"], after["files"][0]["originalSha256"])
                 self.assertEqual(original, backup.read_bytes())
@@ -87,6 +92,7 @@ class PublishedV130UpdateTests(unittest.TestCase):
                 active = aircraft / FMS
                 active.parent.mkdir(parents=True)
                 shutil.copy2(Path(os.environ["ZIBO_40535_ROOT"]) / FMS, active)
+                shutil.copy2(Path(os.environ["ZIBO_40535_ROOT"]) / "b738.acf", aircraft / "b738.acf")
                 self.run_installer(self.old_installer, aircraft, "install")
                 source = active.read_bytes()
                 self.assertEqual(1, source.count(marker))

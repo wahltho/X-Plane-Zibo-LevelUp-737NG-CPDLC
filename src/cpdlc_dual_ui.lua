@@ -146,7 +146,21 @@ local function capture_frame()
 	end
 	return result
 end
+local function restore_frame(frame)
+	H.null_fmc_disp()
+	for name, value in pairs(frame) do H[name] = value end
+end
+local function with_frame(ctx, callback)
+	local previous = capture_frame()
+	local rendering, snapshotting = ctx.rendering, ctx.snapshotting
+	local ok, result = pcall(callback)
+	restore_frame(previous)
+	ctx.rendering, ctx.snapshotting = rendering, snapshotting
+	if not ok then error(result, 0) end
+	return result
+end
 local function snapshot(ctx)
+	return with_frame(ctx, function()
 	local kind = verify_kind(ctx.env)
 	if not kind then ctx.verify = nil return end
 	ctx.verify = nil
@@ -156,13 +170,13 @@ local function snapshot(ctx)
 	local frames, maximum = {}, ctx.env.max_page
 	for page = 1, maximum do
 		ctx.env.act_page = page
-		draw(ctx)
-		frames[page] = capture_frame()
+		frames[page] = draw(ctx)
 	end
 	ctx.snapshotting = false
 	ctx.env.act_page = previous
 	ctx.verify = {kind = kind, payload = payload(ctx, kind), binding = binding(), frames = frames, maximum = maximum,
 		route = route_binding(), selected = ctx.selected_id, revision = ctx.revision, dirty = false}
+	end)
 end
 local function verify_current(ctx)
 	local s = ctx.verify
@@ -230,6 +244,7 @@ local function draw_frame(ctx)
 	end
 end
 draw = function(ctx)
+	return with_frame(ctx, function()
 	D.resolve_cursor(ctx)
 	local e = ctx.env
 	e.act_page_buf = math.max(1, e.act_page or 1)
@@ -242,6 +257,8 @@ draw = function(ctx)
 	end
 	e.act_page = math.max(1, math.min(e.act_page_buf, maximum))
 	e.max_page = maximum
+	return capture_frame()
+	end)
 end
 
 local function make_context(seat)
@@ -431,9 +448,11 @@ function D.render(seat)
 	if not D.boot() then return false end
 	local ctx = D.contexts[seat]
 	if not own_page(ctx) then return false end
-	draw(ctx)
-	if seat == 0 then H.B738_fmc_display() else H.B738_fmc_display2() end
-	return true
+	return with_frame(ctx, function()
+		restore_frame(draw(ctx))
+		if seat == 0 then H.B738_fmc_display() else H.B738_fmc_display2() end
+		return true
+	end)
 end
 
 function D.selection_tick()

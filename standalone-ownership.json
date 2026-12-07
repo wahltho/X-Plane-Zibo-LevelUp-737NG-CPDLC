@@ -263,7 +263,48 @@
     "recoveryInstruction": "Before switching to MTK, use the restore or uninstall procedure documented by this patch, preserving other patches. Then rescan. Instructions: https://github.com/wahltho/X-Plane-Zibo-LevelUp-737NG-CPDLC#readme.",
     "repositoryUrl": "https://github.com/wahltho/X-Plane-Zibo-LevelUp-737NG-CPDLC",
     "resultFiles": [],
-    "signatures": [],
+    "signatures": [
+      {
+        "relativePath": "737_60NG.acf",
+        "text": "gen_rotary CPDLC PATCH ATC MSG"
+      },
+      {
+        "relativePath": "737_60NG.acf",
+        "text": "IMAGE EICAS/atc_message"
+      },
+      {
+        "relativePath": "737_70NG.acf",
+        "text": "gen_rotary CPDLC PATCH ATC MSG"
+      },
+      {
+        "relativePath": "737_70NG.acf",
+        "text": "IMAGE EICAS/atc_message"
+      },
+      {
+        "relativePath": "737_80NG.acf",
+        "text": "gen_rotary CPDLC PATCH ATC MSG"
+      },
+      {
+        "relativePath": "737_80NG.acf",
+        "text": "IMAGE EICAS/atc_message"
+      },
+      {
+        "relativePath": "737_90NG.acf",
+        "text": "gen_rotary CPDLC PATCH ATC MSG"
+      },
+      {
+        "relativePath": "737_90NG.acf",
+        "text": "IMAGE EICAS/atc_message"
+      },
+      {
+        "relativePath": "737_9ENG.acf",
+        "text": "gen_rotary CPDLC PATCH ATC MSG"
+      },
+      {
+        "relativePath": "737_9ENG.acf",
+        "text": "IMAGE EICAS/atc_message"
+      }
+    ],
     "standaloneEvidencePaths": [
       ".zibo-cpdlc-patch/state.json",
       ".patch-ownership/wahltho.zibo-40535.cpdlc/receipt.json",
@@ -275,7 +316,12 @@
       "levelup-737ng"
     ],
     "targetPaths": [
-      "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua"
+      "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua",
+      "737_60NG.acf",
+      "737_70NG.acf",
+      "737_80NG.acf",
+      "737_90NG.acf",
+      "737_9ENG.acf"
     ]
   },
   "schemaVersion": 1

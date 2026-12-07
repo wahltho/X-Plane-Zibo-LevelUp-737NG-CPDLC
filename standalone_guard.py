@@ -230,7 +230,7 @@ def check_mtk(root, targets, package_id):
 
 
 class Guard:
-    def __init__(self, root, package, targets=None):
+    def __init__(self, root, package, targets=None, additive_targets=()):
         absolute = Path(root).expanduser().absolute()
         safe(Path(absolute.anchor), absolute.relative_to(absolute.anchor).as_posix())
         self.root = absolute.resolve(strict=True)
@@ -247,6 +247,9 @@ class Guard:
             raise OwnershipError("Unsupported native receipt format")
         self.package_id = self.policy["packageId"]
         self.targets = list(targets or self.policy["targetPaths"])
+        self.additive_targets = set(additive_targets)
+        if not self.additive_targets <= set(self.targets):
+            raise OwnershipError("Additive targets differ from the declared target set")
         if any(not any(covered(p, t) for p in self.policy["targetPaths"]) for t in self.targets):
             raise OwnershipError("Installer targets differ from the ownership policy")
         self.state_relative = self.contract.get("nativeState", {}).get("path")
@@ -363,8 +366,12 @@ class Guard:
                 if has_patch(data, self.policy, relative) and digest(data) not in allowed:
                     raise OwnershipError("The original backup already contains this patch: " + relative)
         inventory = {f["relativePath"] for f in records}
-        if any(data is not None and relative not in inventory for relative, data in self.expected.items()):
-            raise OwnershipError("Standalone state omits a present target")
+        for relative, data in self.expected.items():
+            if data is not None and relative not in inventory:
+                introduced_here = relative in self.written and not has_patch(
+                    self.written[relative][0], self.policy, relative)
+                if relative not in self.additive_targets or (has_patch(data, self.policy, relative) and not introduced_here):
+                    raise OwnershipError("Standalone state omits a present target")
 
     def recheck(self):
         if self.locked and read(self.root, self.lock_relative) != self.lock_bytes:
@@ -404,6 +411,11 @@ class Guard:
                         marker_fingerprints(data, self.policy, relative)
                     self._verify()
                     if self.state is not None:
+                        inventory = {record["relativePath"] for record in self.records()}
+                        if any(relative not in inventory and relative in self.written
+                               and has_patch(read(self.root, relative), self.policy, relative)
+                               for relative in self.additive_targets):
+                            raise OwnershipError("Newly installed targets are missing from the saved receipt")
                         for record in self.records():
                             relative = record["relativePath"]
                             if relative in self.written and digest(read(self.root, relative)) != record["installedSha256"]:
@@ -670,6 +682,6 @@ def native_operation(function):
         targets = [t["relativePath"] for t in manifest.get("targets", [])]
         if "target" in manifest:
             targets = [manifest["target"]["relativePath"]]
-        with Guard(root, package, targets or None):
+        with Guard(root, package, targets or None, manifest.get("additiveTargets", ())):
             return function(root, manifest, *args, **kwargs)
     return wrapped

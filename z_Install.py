@@ -30,6 +30,8 @@ PACKAGE_ROOT = Path(__file__).resolve().parent
 MANIFEST_PATH = PACKAGE_ROOT / "package-manifest.json"
 STATE_DIRECTORY = ".zibo-cpdlc-patch"
 STATE_FILENAME = "state.json"
+LEVELUP_ACFS = tuple(f"737_{variant}NG.acf" for variant in ("60", "70", "80", "90", "9E"))
+ATC_IMAGES = ("cockpit_3d/generic/EICAS/atc_message.png", "cockpit_3d/generic/EICAS/atc_message-1.png")
 
 
 def _safe_relative_path(value: str) -> Path:
@@ -39,8 +41,32 @@ def _safe_relative_path(value: str) -> Path:
     return Path(*posix.parts)
 
 
-def _load_manifest() -> dict[str, Any]:
+def _load_manifest(aircraft_root: Path | None = None) -> dict[str, Any]:
     manifest = load_json(MANIFEST_PATH)
+    if manifest.get("schemaVersion") == 6:
+        if aircraft_root is None:
+            raise PatchError("An aircraft root is required to select the product manifest")
+        levelup = [name for name in LEVELUP_ACFS if (aircraft_root / name).is_file()]
+        zibo = any((aircraft_root / name).is_file() for name in ("b738.acf", "b738_4k.acf"))
+        if levelup and zibo or not levelup and not zibo:
+            raise PatchError("Aircraft product is missing or ambiguous")
+        if levelup and len(levelup) != len(LEVELUP_ACFS):
+            raise PatchError("The LevelUp installation must contain all five ACF variants")
+        product = "levelup-737ng" if levelup else "zibo-737ng"
+        routes = manifest.get("productManifests", {})
+        if set(routes) != set(manifest.get("supportedProducts", [])):
+            raise PatchError("Product manifest routes do not match supported products")
+        route = routes[product]
+        path = PACKAGE_ROOT / _safe_relative_path(route["path"])
+        if path == MANIFEST_PATH or path.stat().st_size != route["size"] or sha256_path(path) != route["sha256"]:
+            raise PatchError("Product manifest integrity check failed")
+        selected = load_json(path)
+        for field in ("packageId", "packageVersion", "repositoryUrl"):
+            if selected.get(field) != manifest.get(field):
+                raise PatchError(f"Product manifest identity mismatch: {field}")
+        if selected.get("supportedProducts") != [product] or "productManifests" in selected:
+            raise PatchError("Product manifest applicability is invalid")
+        manifest = selected
     if manifest.get("schemaVersion") != 3:
         raise PatchError("Unsupported package manifest schema")
     if manifest.get("packageId") != "wahltho.zibo-40535.cpdlc":
@@ -158,6 +184,10 @@ def _apply_pipeline(data: bytes, targets: list[dict[str, Any]]) -> bytes:
     for target in targets:
         payload = load_json(PACKAGE_ROOT / _safe_relative_path(target["payload"]))
         data = apply_operation(data, target["operation"], payload)
+    if targets[0]["relativePath"] in LEVELUP_ACFS:
+        lines = data.decode("utf-8").splitlines()
+        if sum(line.strip() == "IMAGE EICAS/atc_message" for line in lines) != 1:
+            raise PatchError("LevelUp ACF must contain exactly one ATC message instrument")
     return data
 
 
@@ -171,6 +201,10 @@ def _remove_pipeline(data: bytes, targets: list[dict[str, Any]]) -> bytes:
 def _transform_targets(
     aircraft_root: Path, manifest: dict[str, Any], baseline: dict[str, Any] | None
 ) -> dict[str, bytes]:
+    if any(target["relativePath"] in LEVELUP_ACFS for target in manifest["targets"]):
+        for relative in ATC_IMAGES:
+            if not (aircraft_root / relative).is_file():
+                raise PatchError(f"Required original LevelUp image is missing: {relative}")
     transformed: dict[str, bytes] = {}
     baseline_files = _baseline_file_map(baseline) if baseline is not None else None
     for relative, targets in _targets_by_path(manifest).items():
@@ -207,6 +241,9 @@ def _write_json_atomic(path: Path, value: dict[str, Any]) -> None:
 def _verify_state(aircraft_root: Path, state: dict[str, Any], manifest: dict[str, Any]) -> None:
     if state.get("packageId") != manifest["packageId"]:
         raise PatchError("Installed state belongs to a different package")
+    state_paths = [item["relativePath"] for item in state.get("files", [])]
+    if len(set(state_paths)) != len(state_paths) or set(state_paths) != set(_targets_by_path(manifest)):
+        raise PatchError("Installed state target set does not match the product manifest")
     for item in state.get("files", []):
         path = aircraft_root / _safe_relative_path(item["relativePath"])
         if not path.is_file():
@@ -338,8 +375,13 @@ def _update_installation(
     transformed = _transform_targets(aircraft_root, manifest, None)
     state_paths = {item["relativePath"] for item in state.get("files", [])}
     target_paths = {target["relativePath"] for target in _unique_targets(manifest)}
-    if state_paths != target_paths:
+    added_paths = target_paths - state_paths
+    if not state_paths or not state_paths <= target_paths or not added_paths <= set(LEVELUP_ACFS):
         raise PatchError("Installed state target set does not match the update package")
+    backup_root = aircraft_root / _safe_relative_path(state["backupRelativePath"])
+    for relative in added_paths:
+        if (backup_root / relative).exists():
+            raise PatchError(f"New target backup is already occupied: {relative}")
 
     state_root = aircraft_root / STATE_DIRECTORY
     previous_version = state.get("packageVersion", "<unknown>")
@@ -365,6 +407,16 @@ def _update_installation(
         updated_state["installedAtUtc"] = datetime.now(timezone.utc).isoformat()
         for item in updated_state["files"]:
             item["installedSha256"] = sha256_bytes(transformed[item["relativePath"]])
+        for relative in sorted(added_paths):
+            current = aircraft_root / relative
+            backup = backup_root / relative
+            owned_mkdir(backup.parent, parents=True, exist_ok=True)
+            owned_copy(current, backup)
+            updated_state["files"].append({
+                "relativePath": relative,
+                "originalSha256": sha256_path(current),
+                "installedSha256": sha256_bytes(transformed[relative]),
+            })
 
         try:
             for relative in sorted(target_paths):
@@ -410,7 +462,12 @@ def command_uninstall(aircraft_root: Path, manifest: dict[str, Any]) -> int:
     _validate_state_identity(state, manifest)
     if state.get("packageVersion") == manifest["packageVersion"]:
         _verify_state(aircraft_root, state, manifest)
-    transformed = _remove_targets(aircraft_root, manifest)
+    installed_manifest = dict(manifest)
+    state_paths = {item["relativePath"] for item in state["files"]}
+    if not state_paths <= set(_targets_by_path(manifest)):
+        raise PatchError("Installed state contains unknown targets")
+    installed_manifest["targets"] = [target for target in manifest["targets"] if target["relativePath"] in state_paths]
+    transformed = _remove_targets(aircraft_root, installed_manifest)
 
     state_root = aircraft_root / STATE_DIRECTORY
     with tempfile.TemporaryDirectory(prefix="cpdlc-restore-", dir=state_root) as name:
@@ -458,7 +515,7 @@ def main() -> int:
     aircraft_root = arguments.aircraft_root.expanduser().resolve()
     if not aircraft_root.is_dir():
         raise PatchError(f"Aircraft root is not a directory: {aircraft_root}")
-    manifest = _load_manifest()
+    manifest = _load_manifest(aircraft_root)
     actions = {
         "check": command_check,
         "install": command_install,

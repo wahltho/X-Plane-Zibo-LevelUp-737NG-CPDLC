@@ -14,17 +14,17 @@ its local source. Do not edit the hashes or disable the check. Keep the log
 and use the project support channel. Existing handlers remain in control;
 this fallback does not make an otherwise modified aircraft a supported one.
 
-For an existing standalone 1.1.0, 1.2.0, candidate 1.2.1, 1.3.0 or 1.3.1
+For an existing standalone 1.1.0, 1.2.0, candidate 1.2.1, 1.3.0, 1.3.1 or 1.3.2
 installation, run `check` and `install` from the newer unpacked package.
-Version 1.3.2 is an Experimental Beta; simulator, physical CDU and live
+Version 1.3.3 is an Experimental Beta; simulator, physical CDU and live
 Hoppie/SayIntentions acceptance remain pending. Use a separate aircraft copy.
 
-For Maintenance Toolkit installations, refresh the catalog and select
-`CPDLC FANS PAGES (Experimental Beta)` in the patch selection. Catalog 2.0.10
-supports Zibo 4.05.35 and LevelUp S1.51C with Zibomod 4.05.35. The module is
-optional and off by default. Once 1.3.2 is available through the Experimental
-Beta release feed, normal patch Update resolves it for an already selected
-CPDLC module. No new MTK app or catalog release is needed for this update.
+For Maintenance Toolkit installations, use MTK 0.33.0 or newer, refresh to
+catalog 2.0.11 or newer and select `CPDLC FANS PAGES (Experimental Beta)` in
+the patch selection. These versions support Zibo 4.05.35 and LevelUp S1.51C
+with Zibomod 4.05.35, including the product-specific manifests in 1.3.3.
+The module is optional and off by default. Normal patch Update resolves the
+Experimental Beta for an already selected CPDLC module.
 There is no separate channel switch for this patch. LevelUp S1.50 remains
 blocked in MTK; the standalone source baseline does not grant MTK approval.
 Do not use the standalone installer on an MTK-owned file.

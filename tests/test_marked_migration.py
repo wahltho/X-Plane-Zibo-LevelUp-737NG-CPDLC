@@ -1,6 +1,9 @@
 """Exact predecessor replacement must preserve ordering and reject ambiguity."""
 import hashlib
+import json
+from pathlib import Path
 import unittest
+import zipfile
 from patchlib import PatchError, apply_marked_block_insertion, remove_marked_block_insertion
 
 
@@ -53,3 +56,37 @@ class HashedMarkedMigrationTests(MarkedMigrationTests):
                     with self.subTest(value=value, operation=operation.__name__):
                         with self.assertRaises(PatchError):
                             operation(block.encode(), dict(self.spec, predecessorBlockSha256=value))
+
+
+class PublishedUiMigrationTests(unittest.TestCase):
+    def test_exact_published_132_ui_updates_but_drift_and_duplicates_do_not(self):
+        root = Path(__file__).resolve().parents[1]
+        archive = root / "dist/X-Plane-Zibo-LevelUp-737NG-CPDLC-v1.3.2.zip"
+        self.assertEqual("86781529cca2f551d9762ae5314a6626117e11ebe7704028006e75175f4c535e",
+                         hashlib.sha256(archive.read_bytes()).hexdigest())
+        relative = "patches/B738.a_fms.lua.dual-ui.json"
+        with zipfile.ZipFile(archive) as bundle:
+            member = next(name for name in bundle.namelist()
+                          if name.endswith("/" + relative) and "/modules/" not in name)
+            old = json.loads(bundle.read(member))
+        current = json.loads((root / relative).read_bytes())
+
+        def block(spec):
+            return "\n".join([spec["beginMarker"], *spec["contentLines"], spec["endMarker"]]) + "\n"
+
+        old_block, new_block = block(old), block(current)
+        self.assertIn(hashlib.sha256(old_block.encode()).hexdigest(), current["predecessorBlockSha256"])
+        for eol in ("\n", "\r\n"):
+            before = ("unrelated before\n" + old_block + "unrelated after\n").replace("\n", eol).encode()
+            wanted = ("unrelated before\n" + new_block + "unrelated after\n").replace("\n", eol).encode()
+            updated = apply_marked_block_insertion(before, current)
+            self.assertEqual(wanted, updated)
+            self.assertEqual(updated, apply_marked_block_insertion(updated, current))
+            self.assertEqual(remove_marked_block_insertion(before, current),
+                             remove_marked_block_insertion(updated, current))
+            for bad in (old_block.replace("local H =", "local H_CHANGED =", 1),
+                        old_block + old_block, old_block.replace(old["endMarker"], "", 1)):
+                for operation in (apply_marked_block_insertion, remove_marked_block_insertion):
+                    with self.subTest(eol=repr(eol), operation=operation.__name__, bad=bad[:60]):
+                        with self.assertRaises(PatchError):
+                            operation(bad.replace("\n", eol).encode(), current)

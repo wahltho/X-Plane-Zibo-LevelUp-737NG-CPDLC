@@ -13,7 +13,11 @@ REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 DIST_ROOT = REPOSITORY_ROOT / "dist"
 _MANIFEST = json.loads((REPOSITORY_ROOT / "package-manifest.json").read_text(encoding="utf-8"))
 MODULE_ID = "cpdlc"
-MODULE_PAYLOADS = tuple(item["path"] for item in _MANIFEST["payloads"])
+PRODUCT_MANIFESTS = tuple(route["path"] for route in _MANIFEST.get("productManifests", {}).values())
+_PRODUCTS = [json.loads((REPOSITORY_ROOT / path).read_text(encoding="utf-8")) for path in PRODUCT_MANIFESTS]
+MODULE_PAYLOADS = tuple(dict.fromkeys(
+    item["path"] for manifest in [_MANIFEST, *_PRODUCTS] for item in manifest["payloads"]
+))
 PACKAGE_FILES = (
     "CHANGELOG.md",
     "INSTALLATION.md",
@@ -27,7 +31,7 @@ PACKAGE_FILES = (
     "z_Install.py",
     "standalone_guard.py",
     "standalone-ownership.json",
-) + MODULE_PAYLOADS
+) + PRODUCT_MANIFESTS + MODULE_PAYLOADS
 
 
 def main() -> int:

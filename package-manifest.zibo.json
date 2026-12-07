@@ -1,0 +1,1330 @@
+{
+  "aircraftFamilies": [
+    "Zibo B737-800X for X-Plane 12"
+  ],
+  "aircraftFamily": "Zibo B737-800X for X-Plane 12",
+  "modules": [
+    {
+      "conflictsWith": [],
+      "defaultEnabled": false,
+      "description": "FANS 1/A CPDLC pages and fixes for the stock FMS datalink, including AOC free text to an explicit Hoppie station.",
+      "displayName": "CPDLC FANS PAGES",
+      "installationOrder": 60,
+      "moduleId": "cpdlc",
+      "payloads": [
+        {
+          "path": "patches/B738.a_fms.lua.json",
+          "sha256": "122c4125d8ee31e680701fbcb88927ca49e5e73be60d6a85dbcd7338d60cbbbf",
+          "size": 6539
+        },
+        {
+          "path": "patches/B738.a_fms.lua.hook-1L.json",
+          "sha256": "7aef152b1d53026221d1ee62695f3958f39eecc061d6fcae70a3b5737d1b940a",
+          "size": 580
+        },
+        {
+          "path": "patches/B738.a_fms.lua.hook-2L.json",
+          "sha256": "77fdac2d0b2affc90ad58954941bd10ac2341ab28bb5b16e9fbbe3d8cfc6bcaf",
+          "size": 568
+        },
+        {
+          "path": "patches/B738.a_fms.lua.hook-3L.json",
+          "sha256": "1cc34256a2bb15af54ee908a74d758b0f866bf08d85be6a21c3f2007b88a3bf7",
+          "size": 568
+        },
+        {
+          "path": "patches/B738.a_fms.lua.hook-4L.json",
+          "sha256": "6380fe07a61cf46654a6af00ecd24c9eff8e86bcda60366aa5f051b497701010",
+          "size": 568
+        },
+        {
+          "path": "patches/B738.a_fms.lua.hook-5L.json",
+          "sha256": "b7e26e4830929357e6cbfa6f625039b3949591c00a47e831debfa1e8d12fb9ab",
+          "size": 568
+        },
+        {
+          "path": "patches/B738.a_fms.lua.hook-6L.json",
+          "sha256": "f30d6e1765a484a0c3c6f84727c538fa13d754512e1e7d54455635def1b57f18",
+          "size": 568
+        },
+        {
+          "path": "patches/B738.a_fms.lua.hook-1R.json",
+          "sha256": "de1001db6619003b6349f6924b85651a95eb9bbb8b19835cbf775c6790116d5e",
+          "size": 568
+        },
+        {
+          "path": "patches/B738.a_fms.lua.hook-2R.json",
+          "sha256": "f7b9b7cbbdfe0691a744cf650b50e990961f42e448a0c6be452f40a74721ac03",
+          "size": 568
+        },
+        {
+          "path": "patches/B738.a_fms.lua.hook-3R.json",
+          "sha256": "62ae6f59f1b3b90c4627316bdeafbc1403faec41904bc299f2401191de36ed20",
+          "size": 568
+        },
+        {
+          "path": "patches/B738.a_fms.lua.hook-4R.json",
+          "sha256": "2f77ef0416f3e1152de201e80ad8caeff73afaa0b7fe99486ee712971ab5d071",
+          "size": 568
+        },
+        {
+          "path": "patches/B738.a_fms.lua.hook-5R.json",
+          "sha256": "85fd40d3aa97865ea2aeedec593c76c30bcbbda33834057c4b42f42fc9bc7dba",
+          "size": 568
+        },
+        {
+          "path": "patches/B738.a_fms.lua.hook-6R.json",
+          "sha256": "1dc7ac083566d18ab1133661bb323e7e619540a97c92d1981a9bb5a2ea7a2e9d",
+          "size": 568
+        },
+        {
+          "path": "patches/B738.a_fms.lua.hook-dlnk.json",
+          "sha256": "91488db3f70a901c68502834d5e33ca2b60c4cf207d7d55b2e176afca3e835af",
+          "size": 518
+        },
+        {
+          "path": "patches/B738.a_fms.lua.module.json",
+          "sha256": "197d21e6637dabbda0771782b47a45a8acc935d9fe5df47003573a0729ecf961",
+          "size": 104789
+        },
+        {
+          "path": "patches/B738.a_fms.lua.aoc-free-text-module.json",
+          "sha256": "3b95450f0b0bf650674385c36029d9752fc4218faab3330c54992a1553f36b30",
+          "size": 7767
+        },
+        {
+          "path": "patches/B738.a_fms.lua.atc-entry-module.json",
+          "sha256": "c1d35d02d9918e3c91cda0780c0b3f1543e37ff793c3d7a70b41f3485d52d8e4",
+          "size": 1627
+        },
+        {
+          "path": "patches/B738.a_fms.lua.dual-shared.json",
+          "sha256": "6c8808a295463cb79ceda8b0b741293a522e6282a8cfcd3f9a4db5c0b35f68db",
+          "size": 40793
+        },
+        {
+          "path": "patches/B738.a_fms.lua.dual-native.json",
+          "sha256": "92a351935980675eab974495e44f15d17074a8607f6ac4aa54d5bd34110826b6",
+          "size": 728662
+        },
+        {
+          "path": "patches/B738.a_fms.lua.dual-protocol.json",
+          "sha256": "f4c815b0c73be2394f46795eddec370d71180bf3cfb4c618e139a5fa55c9888d",
+          "size": 8824
+        },
+        {
+          "path": "patches/B738.a_fms.lua.dual-ui.json",
+          "sha256": "5327d62b01b2e3857f2699c4bdde01c83f23931ce64d90a753a322e5164467ba",
+          "size": 33514
+        },
+        {
+          "path": "patches/B738.a_fms.lua.dual-key-1-1L.json",
+          "sha256": "93272ccb6a66fda7e29f3191a7697715846c5c208573a2626f9d2fac69aef892",
+          "size": 488
+        },
+        {
+          "path": "patches/B738.a_fms.lua.dual-key-1-2L.json",
+          "sha256": "9e74160dabb23b9dd8a53a936776173ba17e88c51b436f7cfb3adcb19f8404e1",
+          "size": 476
+        },
+        {
+          "path": "patches/B738.a_fms.lua.dual-key-1-3L.json",
+          "sha256": "4bc66928cd933a22d35dd2c381f68db88a5d90dcc2345cd57089d7c4d70ae51f",
+          "size": 476
+        },
+        {
+          "path": "patches/B738.a_fms.lua.dual-key-1-4L.json",
+          "sha256": "ea219405b5c90e0c6ad063d12158ab162dfaf0447f6e32aa38907fe555f2aa31",
+          "size": 476
+        },
+        {
+          "path": "patches/B738.a_fms.lua.dual-key-1-5L.json",
+          "sha256": "ccde686eacad7189d00a28e301ac5a0f545ff6ab7db3035da980ef1e028b93e6",
+          "size": 476
+        },
+        {
+          "path": "patches/B738.a_fms.lua.dual-key-1-6L.json",
+          "sha256": "e6289f0d0c691f5fbd7f5d9d8ecc66a332608a74ea2c462d662fa170a9dae97b",
+          "size": 476
+        },
+        {
+          "path": "patches/B738.a_fms.lua.dual-key-1-1R.json",
+          "sha256": "569a5c6275720f654dc13d0dee514c821d1454476e66dad3553fb36ab764d988",
+          "size": 476
+        },
+        {
+          "path": "patches/B738.a_fms.lua.dual-key-1-2R.json",
+          "sha256": "5383d717687afbff0b9cef0f3f8b7676968126bc1033bffb8e0793538a1a3578",
+          "size": 476
+        },
+        {
+          "path": "patches/B738.a_fms.lua.dual-key-1-3R.json",
+          "sha256": "3196cacfe9b60d20cc7c09d0c88a299e57f27fc1d95edb3e263a69b777319c1f",
+          "size": 476
+        },
+        {
+          "path": "patches/B738.a_fms.lua.dual-key-1-4R.json",
+          "sha256": "c1b453168de0a6f4a4fe6e5b1294de55d62f4e0ddfe9e1b5217bb6c75fdbf620",
+          "size": 476
+        },
+        {
+          "path": "patches/B738.a_fms.lua.dual-key-1-5R.json",
+          "sha256": "7e789108682e7be0db604352b5712ffdd504570a470453eadc289ba95dd39643",
+          "size": 476
+        },
+        {
+          "path": "patches/B738.a_fms.lua.dual-key-1-6R.json",
+          "sha256": "102ef57e35498719598bdfd352bd4ae32ee70e854ef1c2215e2b186b720c21b3",
+          "size": 476
+        },
+        {
+          "path": "patches/B738.a_fms.lua.dual-nav-1-prev_page.json",
+          "sha256": "b6824c2c6744c81c3cb0ca9359abd0ac709fe419157ce7fd45c4e989721d3afe",
+          "size": 507
+        },
+        {
+          "path": "patches/B738.a_fms.lua.dual-nav-1-next_page.json",
+          "sha256": "eb7660085809428ced42bbeeeb4b4155decbe037004911e0471a88d95236370d",
+          "size": 506
+        },
+        {
+          "path": "patches/B738.a_fms.lua.dual-nav-1-crz.json",
+          "sha256": "91dffb1558f4732470f68d344dae08259627fa543ef7a27d8ec45bc5db338313",
+          "size": 493
+        },
+        {
+          "path": "patches/B738.a_fms.lua.dual-display-0.json",
+          "sha256": "2c111af19707933f91df0ad01a11c1115675422f9566f75c35247c9dfcf6f99b",
+          "size": 347
+        },
+        {
+          "path": "patches/B738.a_fms.lua.dual-reset-0.json",
+          "sha256": "0fe5954a8a2a814c3dd97ea278fcc14d26548f40c4a126d0952889a032a49eb0",
+          "size": 323
+        },
+        {
+          "path": "patches/B738.a_fms.lua.dual-key-2-1L.json",
+          "sha256": "17df85b968b9e9c84ba9f66a5c71b5358569e3ce6ba68f48ebe03fe284ff0fcf",
+          "size": 488
+        },
+        {
+          "path": "patches/B738.a_fms.lua.dual-key-2-2L.json",
+          "sha256": "42725c5a1229d793d3263cba2704f3b30283f20f29e08d295d2746cedb2dc3e4",
+          "size": 476
+        },
+        {
+          "path": "patches/B738.a_fms.lua.dual-key-2-3L.json",
+          "sha256": "ea307dc2e1f754009db26c4df50343fb538c0dd3d81db94520dbb86735339d7f",
+          "size": 476
+        },
+        {
+          "path": "patches/B738.a_fms.lua.dual-key-2-4L.json",
+          "sha256": "30beb81d9477c04e83d5dc6094799902efa4abb03585e680dca581a1e07e4c04",
+          "size": 476
+        },
+        {
+          "path": "patches/B738.a_fms.lua.dual-key-2-5L.json",
+          "sha256": "a6cd0810b23deda881c2b82d8e71e4d2416010a21b93f060467f78178fb8cd68",
+          "size": 476
+        },
+        {
+          "path": "patches/B738.a_fms.lua.dual-key-2-6L.json",
+          "sha256": "a9e546fd514789d464e801af56ae1faf98a1137728b57da098f7e501068bc198",
+          "size": 476
+        },
+        {
+          "path": "patches/B738.a_fms.lua.dual-key-2-1R.json",
+          "sha256": "ac47bc47f938813097afc4d01908d3490a2563e78af954c9c15dc9fa5f43f2f8",
+          "size": 476
+        },
+        {
+          "path": "patches/B738.a_fms.lua.dual-key-2-2R.json",
+          "sha256": "88d557761ee6b90fd0f535329bf362b427636b21726920b69d4ef31fd3754f9d",
+          "size": 476
+        },
+        {
+          "path": "patches/B738.a_fms.lua.dual-key-2-3R.json",
+          "sha256": "8d66bbaf82b29715aea60cf84e70e6613f5e51e91cd79eb4becefb00d408e553",
+          "size": 476
+        },
+        {
+          "path": "patches/B738.a_fms.lua.dual-key-2-4R.json",
+          "sha256": "30974fab7314d1aa1e5184f57b63f84c047643e7cd8ffc437df8c73ab0d4e782",
+          "size": 476
+        },
+        {
+          "path": "patches/B738.a_fms.lua.dual-key-2-5R.json",
+          "sha256": "c4ed0036007f1a18dfc058fc70c4ad933feecb106bc72c07e83751f44e90f5e7",
+          "size": 476
+        },
+        {
+          "path": "patches/B738.a_fms.lua.dual-key-2-6R.json",
+          "sha256": "cba0066f30c737553f0b394848d6501ccb420a89db51a7be00379e5566061a65",
+          "size": 476
+        },
+        {
+          "path": "patches/B738.a_fms.lua.dual-nav-2-prev_page.json",
+          "sha256": "cdb1f9b3f8f4d6674c36e790bfffd38bc828075d94a1c1922949afb22734f1c9",
+          "size": 507
+        },
+        {
+          "path": "patches/B738.a_fms.lua.dual-nav-2-next_page.json",
+          "sha256": "64ffcad43c40d0136031fd7ff20addd85125a0a922b346e0cc330114f65e616d",
+          "size": 506
+        },
+        {
+          "path": "patches/B738.a_fms.lua.dual-nav-2-crz.json",
+          "sha256": "5c359e85fef3f91c95ce115aa13a259a86fb9b848b062975dbec15f3e0b715f0",
+          "size": 493
+        },
+        {
+          "path": "patches/B738.a_fms.lua.dual-display-1.json",
+          "sha256": "2df68f717ef224da316c527067dacd9801cac7f2847fc6d8665d39929036726e",
+          "size": 345
+        },
+        {
+          "path": "patches/B738.a_fms.lua.dual-reset-1.json",
+          "sha256": "d365cd51c91b91ce3f31e10ba7e6fa5bc5f837222dc7fdce42866c3ac31422cc",
+          "size": 326
+        },
+        {
+          "path": "patches/B738.a_fms.lua.dual-init.json",
+          "sha256": "f9a0d65537dbcddfcf1ae3ae52efbfa6a6d94fed03e86f729291a597099137da",
+          "size": 319
+        },
+        {
+          "path": "patches/B738.a_fms.lua.dual-tick-before.json",
+          "sha256": "3184b15fac4daee55ffc507db375bc516886764e4c764ca6a0d0116c505685b6",
+          "size": 390
+        },
+        {
+          "path": "patches/B738.a_fms.lua.dual-tick-after.json",
+          "sha256": "8a95bb8fe31dfbfc6512ffe5e3b7a7405c94103be0db3042082db81f64bf494a",
+          "size": 330
+        },
+        {
+          "path": "patches/B738.a_fms.lua.dual-selection.json",
+          "sha256": "94603f7bd660de9fc0e2d9a46c7f5eb0068ea78681d8580460422c080d585cdf",
+          "size": 344
+        },
+        {
+          "path": "patches/B738.a_fms.lua.dual-corrections.json",
+          "sha256": "df701a5649e7f4b715cac9f0cffd811082f6245e5e65161c9e6ed081da0e6d67",
+          "size": 508
+        }
+      ],
+      "policy": "optional",
+      "requires": [],
+      "targets": [
+        {
+          "operation": "exact-text-replacements-v1",
+          "payload": "patches/B738.a_fms.lua.json",
+          "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua",
+          "sourceSha256": []
+        },
+        {
+          "operation": "insert-marked-block-v1",
+          "payload": "patches/B738.a_fms.lua.hook-1L.json",
+          "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua",
+          "sourceSha256": []
+        },
+        {
+          "operation": "insert-marked-block-v1",
+          "payload": "patches/B738.a_fms.lua.hook-2L.json",
+          "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua",
+          "sourceSha256": []
+        },
+        {
+          "operation": "insert-marked-block-v1",
+          "payload": "patches/B738.a_fms.lua.hook-3L.json",
+          "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua",
+          "sourceSha256": []
+        },
+        {
+          "operation": "insert-marked-block-v1",
+          "payload": "patches/B738.a_fms.lua.hook-4L.json",
+          "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua",
+          "sourceSha256": []
+        },
+        {
+          "operation": "insert-marked-block-v1",
+          "payload": "patches/B738.a_fms.lua.hook-5L.json",
+          "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua",
+          "sourceSha256": []
+        },
+        {
+          "operation": "insert-marked-block-v1",
+          "payload": "patches/B738.a_fms.lua.hook-6L.json",
+          "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua",
+          "sourceSha256": []
+        },
+        {
+          "operation": "insert-marked-block-v1",
+          "payload": "patches/B738.a_fms.lua.hook-1R.json",
+          "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua",
+          "sourceSha256": []
+        },
+        {
+          "operation": "insert-marked-block-v1",
+          "payload": "patches/B738.a_fms.lua.hook-2R.json",
+          "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua",
+          "sourceSha256": []
+        },
+        {
+          "operation": "insert-marked-block-v1",
+          "payload": "patches/B738.a_fms.lua.hook-3R.json",
+          "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua",
+          "sourceSha256": []
+        },
+        {
+          "operation": "insert-marked-block-v1",
+          "payload": "patches/B738.a_fms.lua.hook-4R.json",
+          "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua",
+          "sourceSha256": []
+        },
+        {
+          "operation": "insert-marked-block-v1",
+          "payload": "patches/B738.a_fms.lua.hook-5R.json",
+          "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua",
+          "sourceSha256": []
+        },
+        {
+          "operation": "insert-marked-block-v1",
+          "payload": "patches/B738.a_fms.lua.hook-6R.json",
+          "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua",
+          "sourceSha256": []
+        },
+        {
+          "operation": "insert-marked-block-v1",
+          "payload": "patches/B738.a_fms.lua.hook-dlnk.json",
+          "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua",
+          "sourceSha256": []
+        },
+        {
+          "operation": "insert-marked-block-v1",
+          "payload": "patches/B738.a_fms.lua.module.json",
+          "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua",
+          "sourceSha256": []
+        },
+        {
+          "operation": "insert-marked-block-v1",
+          "payload": "patches/B738.a_fms.lua.aoc-free-text-module.json",
+          "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua",
+          "sourceSha256": []
+        },
+        {
+          "operation": "insert-marked-block-v1",
+          "payload": "patches/B738.a_fms.lua.atc-entry-module.json",
+          "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua",
+          "sourceSha256": []
+        },
+        {
+          "operation": "insert-marked-block-v1",
+          "payload": "patches/B738.a_fms.lua.dual-shared.json",
+          "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua",
+          "sourceSha256": []
+        },
+        {
+          "operation": "insert-marked-block-v1",
+          "payload": "patches/B738.a_fms.lua.dual-native.json",
+          "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua",
+          "sourceSha256": []
+        },
+        {
+          "operation": "insert-marked-block-v1",
+          "payload": "patches/B738.a_fms.lua.dual-protocol.json",
+          "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua",
+          "sourceSha256": []
+        },
+        {
+          "operation": "insert-marked-block-v1",
+          "payload": "patches/B738.a_fms.lua.dual-ui.json",
+          "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua",
+          "sourceSha256": []
+        },
+        {
+          "operation": "insert-marked-block-v1",
+          "payload": "patches/B738.a_fms.lua.dual-key-1-1L.json",
+          "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua",
+          "sourceSha256": []
+        },
+        {
+          "operation": "insert-marked-block-v1",
+          "payload": "patches/B738.a_fms.lua.dual-key-1-2L.json",
+          "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua",
+          "sourceSha256": []
+        },
+        {
+          "operation": "insert-marked-block-v1",
+          "payload": "patches/B738.a_fms.lua.dual-key-1-3L.json",
+          "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua",
+          "sourceSha256": []
+        },
+        {
+          "operation": "insert-marked-block-v1",
+          "payload": "patches/B738.a_fms.lua.dual-key-1-4L.json",
+          "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua",
+          "sourceSha256": []
+        },
+        {
+          "operation": "insert-marked-block-v1",
+          "payload": "patches/B738.a_fms.lua.dual-key-1-5L.json",
+          "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua",
+          "sourceSha256": []
+        },
+        {
+          "operation": "insert-marked-block-v1",
+          "payload": "patches/B738.a_fms.lua.dual-key-1-6L.json",
+          "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua",
+          "sourceSha256": []
+        },
+        {
+          "operation": "insert-marked-block-v1",
+          "payload": "patches/B738.a_fms.lua.dual-key-1-1R.json",
+          "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua",
+          "sourceSha256": []
+        },
+        {
+          "operation": "insert-marked-block-v1",
+          "payload": "patches/B738.a_fms.lua.dual-key-1-2R.json",
+          "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua",
+          "sourceSha256": []
+        },
+        {
+          "operation": "insert-marked-block-v1",
+          "payload": "patches/B738.a_fms.lua.dual-key-1-3R.json",
+          "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua",
+          "sourceSha256": []
+        },
+        {
+          "operation": "insert-marked-block-v1",
+          "payload": "patches/B738.a_fms.lua.dual-key-1-4R.json",
+          "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua",
+          "sourceSha256": []
+        },
+        {
+          "operation": "insert-marked-block-v1",
+          "payload": "patches/B738.a_fms.lua.dual-key-1-5R.json",
+          "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua",
+          "sourceSha256": []
+        },
+        {
+          "operation": "insert-marked-block-v1",
+          "payload": "patches/B738.a_fms.lua.dual-key-1-6R.json",
+          "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua",
+          "sourceSha256": []
+        },
+        {
+          "operation": "insert-marked-block-v1",
+          "payload": "patches/B738.a_fms.lua.dual-nav-1-prev_page.json",
+          "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua",
+          "sourceSha256": []
+        },
+        {
+          "operation": "insert-marked-block-v1",
+          "payload": "patches/B738.a_fms.lua.dual-nav-1-next_page.json",
+          "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua",
+          "sourceSha256": []
+        },
+        {
+          "operation": "insert-marked-block-v1",
+          "payload": "patches/B738.a_fms.lua.dual-nav-1-crz.json",
+          "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua",
+          "sourceSha256": []
+        },
+        {
+          "operation": "insert-marked-block-v1",
+          "payload": "patches/B738.a_fms.lua.dual-display-0.json",
+          "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua",
+          "sourceSha256": []
+        },
+        {
+          "operation": "insert-marked-block-v1",
+          "payload": "patches/B738.a_fms.lua.dual-reset-0.json",
+          "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua",
+          "sourceSha256": []
+        },
+        {
+          "operation": "insert-marked-block-v1",
+          "payload": "patches/B738.a_fms.lua.dual-key-2-1L.json",
+          "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua",
+          "sourceSha256": []
+        },
+        {
+          "operation": "insert-marked-block-v1",
+          "payload": "patches/B738.a_fms.lua.dual-key-2-2L.json",
+          "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua",
+          "sourceSha256": []
+        },
+        {
+          "operation": "insert-marked-block-v1",
+          "payload": "patches/B738.a_fms.lua.dual-key-2-3L.json",
+          "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua",
+          "sourceSha256": []
+        },
+        {
+          "operation": "insert-marked-block-v1",
+          "payload": "patches/B738.a_fms.lua.dual-key-2-4L.json",
+          "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua",
+          "sourceSha256": []
+        },
+        {
+          "operation": "insert-marked-block-v1",
+          "payload": "patches/B738.a_fms.lua.dual-key-2-5L.json",
+          "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua",
+          "sourceSha256": []
+        },
+        {
+          "operation": "insert-marked-block-v1",
+          "payload": "patches/B738.a_fms.lua.dual-key-2-6L.json",
+          "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua",
+          "sourceSha256": []
+        },
+        {
+          "operation": "insert-marked-block-v1",
+          "payload": "patches/B738.a_fms.lua.dual-key-2-1R.json",
+          "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua",
+          "sourceSha256": []
+        },
+        {
+          "operation": "insert-marked-block-v1",
+          "payload": "patches/B738.a_fms.lua.dual-key-2-2R.json",
+          "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua",
+          "sourceSha256": []
+        },
+        {
+          "operation": "insert-marked-block-v1",
+          "payload": "patches/B738.a_fms.lua.dual-key-2-3R.json",
+          "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua",
+          "sourceSha256": []
+        },
+        {
+          "operation": "insert-marked-block-v1",
+          "payload": "patches/B738.a_fms.lua.dual-key-2-4R.json",
+          "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua",
+          "sourceSha256": []
+        },
+        {
+          "operation": "insert-marked-block-v1",
+          "payload": "patches/B738.a_fms.lua.dual-key-2-5R.json",
+          "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua",
+          "sourceSha256": []
+        },
+        {
+          "operation": "insert-marked-block-v1",
+          "payload": "patches/B738.a_fms.lua.dual-key-2-6R.json",
+          "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua",
+          "sourceSha256": []
+        },
+        {
+          "operation": "insert-marked-block-v1",
+          "payload": "patches/B738.a_fms.lua.dual-nav-2-prev_page.json",
+          "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua",
+          "sourceSha256": []
+        },
+        {
+          "operation": "insert-marked-block-v1",
+          "payload": "patches/B738.a_fms.lua.dual-nav-2-next_page.json",
+          "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua",
+          "sourceSha256": []
+        },
+        {
+          "operation": "insert-marked-block-v1",
+          "payload": "patches/B738.a_fms.lua.dual-nav-2-crz.json",
+          "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua",
+          "sourceSha256": []
+        },
+        {
+          "operation": "insert-marked-block-v1",
+          "payload": "patches/B738.a_fms.lua.dual-display-1.json",
+          "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua",
+          "sourceSha256": []
+        },
+        {
+          "operation": "insert-marked-block-v1",
+          "payload": "patches/B738.a_fms.lua.dual-reset-1.json",
+          "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua",
+          "sourceSha256": []
+        },
+        {
+          "operation": "insert-marked-block-v1",
+          "payload": "patches/B738.a_fms.lua.dual-init.json",
+          "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua",
+          "sourceSha256": []
+        },
+        {
+          "operation": "insert-marked-block-v1",
+          "payload": "patches/B738.a_fms.lua.dual-tick-before.json",
+          "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua",
+          "sourceSha256": []
+        },
+        {
+          "operation": "insert-marked-block-v1",
+          "payload": "patches/B738.a_fms.lua.dual-tick-after.json",
+          "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua",
+          "sourceSha256": []
+        },
+        {
+          "operation": "insert-marked-block-v1",
+          "payload": "patches/B738.a_fms.lua.dual-selection.json",
+          "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua",
+          "sourceSha256": []
+        },
+        {
+          "operation": "exact-text-replacements-v1",
+          "payload": "patches/B738.a_fms.lua.dual-corrections.json",
+          "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua",
+          "sourceSha256": []
+        }
+      ]
+    }
+  ],
+  "packageId": "wahltho.zibo-40535.cpdlc",
+  "packageType": "compatibilityPackage",
+  "packageVersion": "1.3.3",
+  "payloads": [
+    {
+      "path": "patches/B738.a_fms.lua.json",
+      "sha256": "122c4125d8ee31e680701fbcb88927ca49e5e73be60d6a85dbcd7338d60cbbbf",
+      "size": 6539
+    },
+    {
+      "path": "patches/B738.a_fms.lua.hook-1L.json",
+      "sha256": "7aef152b1d53026221d1ee62695f3958f39eecc061d6fcae70a3b5737d1b940a",
+      "size": 580
+    },
+    {
+      "path": "patches/B738.a_fms.lua.hook-2L.json",
+      "sha256": "77fdac2d0b2affc90ad58954941bd10ac2341ab28bb5b16e9fbbe3d8cfc6bcaf",
+      "size": 568
+    },
+    {
+      "path": "patches/B738.a_fms.lua.hook-3L.json",
+      "sha256": "1cc34256a2bb15af54ee908a74d758b0f866bf08d85be6a21c3f2007b88a3bf7",
+      "size": 568
+    },
+    {
+      "path": "patches/B738.a_fms.lua.hook-4L.json",
+      "sha256": "6380fe07a61cf46654a6af00ecd24c9eff8e86bcda60366aa5f051b497701010",
+      "size": 568
+    },
+    {
+      "path": "patches/B738.a_fms.lua.hook-5L.json",
+      "sha256": "b7e26e4830929357e6cbfa6f625039b3949591c00a47e831debfa1e8d12fb9ab",
+      "size": 568
+    },
+    {
+      "path": "patches/B738.a_fms.lua.hook-6L.json",
+      "sha256": "f30d6e1765a484a0c3c6f84727c538fa13d754512e1e7d54455635def1b57f18",
+      "size": 568
+    },
+    {
+      "path": "patches/B738.a_fms.lua.hook-1R.json",
+      "sha256": "de1001db6619003b6349f6924b85651a95eb9bbb8b19835cbf775c6790116d5e",
+      "size": 568
+    },
+    {
+      "path": "patches/B738.a_fms.lua.hook-2R.json",
+      "sha256": "f7b9b7cbbdfe0691a744cf650b50e990961f42e448a0c6be452f40a74721ac03",
+      "size": 568
+    },
+    {
+      "path": "patches/B738.a_fms.lua.hook-3R.json",
+      "sha256": "62ae6f59f1b3b90c4627316bdeafbc1403faec41904bc299f2401191de36ed20",
+      "size": 568
+    },
+    {
+      "path": "patches/B738.a_fms.lua.hook-4R.json",
+      "sha256": "2f77ef0416f3e1152de201e80ad8caeff73afaa0b7fe99486ee712971ab5d071",
+      "size": 568
+    },
+    {
+      "path": "patches/B738.a_fms.lua.hook-5R.json",
+      "sha256": "85fd40d3aa97865ea2aeedec593c76c30bcbbda33834057c4b42f42fc9bc7dba",
+      "size": 568
+    },
+    {
+      "path": "patches/B738.a_fms.lua.hook-6R.json",
+      "sha256": "1dc7ac083566d18ab1133661bb323e7e619540a97c92d1981a9bb5a2ea7a2e9d",
+      "size": 568
+    },
+    {
+      "path": "patches/B738.a_fms.lua.hook-dlnk.json",
+      "sha256": "91488db3f70a901c68502834d5e33ca2b60c4cf207d7d55b2e176afca3e835af",
+      "size": 518
+    },
+    {
+      "path": "patches/B738.a_fms.lua.module.json",
+      "sha256": "197d21e6637dabbda0771782b47a45a8acc935d9fe5df47003573a0729ecf961",
+      "size": 104789
+    },
+    {
+      "path": "patches/B738.a_fms.lua.aoc-free-text-module.json",
+      "sha256": "3b95450f0b0bf650674385c36029d9752fc4218faab3330c54992a1553f36b30",
+      "size": 7767
+    },
+    {
+      "path": "patches/B738.a_fms.lua.atc-entry-module.json",
+      "sha256": "c1d35d02d9918e3c91cda0780c0b3f1543e37ff793c3d7a70b41f3485d52d8e4",
+      "size": 1627
+    },
+    {
+      "path": "patches/B738.a_fms.lua.dual-shared.json",
+      "sha256": "6c8808a295463cb79ceda8b0b741293a522e6282a8cfcd3f9a4db5c0b35f68db",
+      "size": 40793
+    },
+    {
+      "path": "patches/B738.a_fms.lua.dual-native.json",
+      "sha256": "92a351935980675eab974495e44f15d17074a8607f6ac4aa54d5bd34110826b6",
+      "size": 728662
+    },
+    {
+      "path": "patches/B738.a_fms.lua.dual-protocol.json",
+      "sha256": "f4c815b0c73be2394f46795eddec370d71180bf3cfb4c618e139a5fa55c9888d",
+      "size": 8824
+    },
+    {
+      "path": "patches/B738.a_fms.lua.dual-ui.json",
+      "sha256": "5327d62b01b2e3857f2699c4bdde01c83f23931ce64d90a753a322e5164467ba",
+      "size": 33514
+    },
+    {
+      "path": "patches/B738.a_fms.lua.dual-key-1-1L.json",
+      "sha256": "93272ccb6a66fda7e29f3191a7697715846c5c208573a2626f9d2fac69aef892",
+      "size": 488
+    },
+    {
+      "path": "patches/B738.a_fms.lua.dual-key-1-2L.json",
+      "sha256": "9e74160dabb23b9dd8a53a936776173ba17e88c51b436f7cfb3adcb19f8404e1",
+      "size": 476
+    },
+    {
+      "path": "patches/B738.a_fms.lua.dual-key-1-3L.json",
+      "sha256": "4bc66928cd933a22d35dd2c381f68db88a5d90dcc2345cd57089d7c4d70ae51f",
+      "size": 476
+    },
+    {
+      "path": "patches/B738.a_fms.lua.dual-key-1-4L.json",
+      "sha256": "ea219405b5c90e0c6ad063d12158ab162dfaf0447f6e32aa38907fe555f2aa31",
+      "size": 476
+    },
+    {
+      "path": "patches/B738.a_fms.lua.dual-key-1-5L.json",
+      "sha256": "ccde686eacad7189d00a28e301ac5a0f545ff6ab7db3035da980ef1e028b93e6",
+      "size": 476
+    },
+    {
+      "path": "patches/B738.a_fms.lua.dual-key-1-6L.json",
+      "sha256": "e6289f0d0c691f5fbd7f5d9d8ecc66a332608a74ea2c462d662fa170a9dae97b",
+      "size": 476
+    },
+    {
+      "path": "patches/B738.a_fms.lua.dual-key-1-1R.json",
+      "sha256": "569a5c6275720f654dc13d0dee514c821d1454476e66dad3553fb36ab764d988",
+      "size": 476
+    },
+    {
+      "path": "patches/B738.a_fms.lua.dual-key-1-2R.json",
+      "sha256": "5383d717687afbff0b9cef0f3f8b7676968126bc1033bffb8e0793538a1a3578",
+      "size": 476
+    },
+    {
+      "path": "patches/B738.a_fms.lua.dual-key-1-3R.json",
+      "sha256": "3196cacfe9b60d20cc7c09d0c88a299e57f27fc1d95edb3e263a69b777319c1f",
+      "size": 476
+    },
+    {
+      "path": "patches/B738.a_fms.lua.dual-key-1-4R.json",
+      "sha256": "c1b453168de0a6f4a4fe6e5b1294de55d62f4e0ddfe9e1b5217bb6c75fdbf620",
+      "size": 476
+    },
+    {
+      "path": "patches/B738.a_fms.lua.dual-key-1-5R.json",
+      "sha256": "7e789108682e7be0db604352b5712ffdd504570a470453eadc289ba95dd39643",
+      "size": 476
+    },
+    {
+      "path": "patches/B738.a_fms.lua.dual-key-1-6R.json",
+      "sha256": "102ef57e35498719598bdfd352bd4ae32ee70e854ef1c2215e2b186b720c21b3",
+      "size": 476
+    },
+    {
+      "path": "patches/B738.a_fms.lua.dual-nav-1-prev_page.json",
+      "sha256": "b6824c2c6744c81c3cb0ca9359abd0ac709fe419157ce7fd45c4e989721d3afe",
+      "size": 507
+    },
+    {
+      "path": "patches/B738.a_fms.lua.dual-nav-1-next_page.json",
+      "sha256": "eb7660085809428ced42bbeeeb4b4155decbe037004911e0471a88d95236370d",
+      "size": 506
+    },
+    {
+      "path": "patches/B738.a_fms.lua.dual-nav-1-crz.json",
+      "sha256": "91dffb1558f4732470f68d344dae08259627fa543ef7a27d8ec45bc5db338313",
+      "size": 493
+    },
+    {
+      "path": "patches/B738.a_fms.lua.dual-display-0.json",
+      "sha256": "2c111af19707933f91df0ad01a11c1115675422f9566f75c35247c9dfcf6f99b",
+      "size": 347
+    },
+    {
+      "path": "patches/B738.a_fms.lua.dual-reset-0.json",
+      "sha256": "0fe5954a8a2a814c3dd97ea278fcc14d26548f40c4a126d0952889a032a49eb0",
+      "size": 323
+    },
+    {
+      "path": "patches/B738.a_fms.lua.dual-key-2-1L.json",
+      "sha256": "17df85b968b9e9c84ba9f66a5c71b5358569e3ce6ba68f48ebe03fe284ff0fcf",
+      "size": 488
+    },
+    {
+      "path": "patches/B738.a_fms.lua.dual-key-2-2L.json",
+      "sha256": "42725c5a1229d793d3263cba2704f3b30283f20f29e08d295d2746cedb2dc3e4",
+      "size": 476
+    },
+    {
+      "path": "patches/B738.a_fms.lua.dual-key-2-3L.json",
+      "sha256": "ea307dc2e1f754009db26c4df50343fb538c0dd3d81db94520dbb86735339d7f",
+      "size": 476
+    },
+    {
+      "path": "patches/B738.a_fms.lua.dual-key-2-4L.json",
+      "sha256": "30beb81d9477c04e83d5dc6094799902efa4abb03585e680dca581a1e07e4c04",
+      "size": 476
+    },
+    {
+      "path": "patches/B738.a_fms.lua.dual-key-2-5L.json",
+      "sha256": "a6cd0810b23deda881c2b82d8e71e4d2416010a21b93f060467f78178fb8cd68",
+      "size": 476
+    },
+    {
+      "path": "patches/B738.a_fms.lua.dual-key-2-6L.json",
+      "sha256": "a9e546fd514789d464e801af56ae1faf98a1137728b57da098f7e501068bc198",
+      "size": 476
+    },
+    {
+      "path": "patches/B738.a_fms.lua.dual-key-2-1R.json",
+      "sha256": "ac47bc47f938813097afc4d01908d3490a2563e78af954c9c15dc9fa5f43f2f8",
+      "size": 476
+    },
+    {
+      "path": "patches/B738.a_fms.lua.dual-key-2-2R.json",
+      "sha256": "88d557761ee6b90fd0f535329bf362b427636b21726920b69d4ef31fd3754f9d",
+      "size": 476
+    },
+    {
+      "path": "patches/B738.a_fms.lua.dual-key-2-3R.json",
+      "sha256": "8d66bbaf82b29715aea60cf84e70e6613f5e51e91cd79eb4becefb00d408e553",
+      "size": 476
+    },
+    {
+      "path": "patches/B738.a_fms.lua.dual-key-2-4R.json",
+      "sha256": "30974fab7314d1aa1e5184f57b63f84c047643e7cd8ffc437df8c73ab0d4e782",
+      "size": 476
+    },
+    {
+      "path": "patches/B738.a_fms.lua.dual-key-2-5R.json",
+      "sha256": "c4ed0036007f1a18dfc058fc70c4ad933feecb106bc72c07e83751f44e90f5e7",
+      "size": 476
+    },
+    {
+      "path": "patches/B738.a_fms.lua.dual-key-2-6R.json",
+      "sha256": "cba0066f30c737553f0b394848d6501ccb420a89db51a7be00379e5566061a65",
+      "size": 476
+    },
+    {
+      "path": "patches/B738.a_fms.lua.dual-nav-2-prev_page.json",
+      "sha256": "cdb1f9b3f8f4d6674c36e790bfffd38bc828075d94a1c1922949afb22734f1c9",
+      "size": 507
+    },
+    {
+      "path": "patches/B738.a_fms.lua.dual-nav-2-next_page.json",
+      "sha256": "64ffcad43c40d0136031fd7ff20addd85125a0a922b346e0cc330114f65e616d",
+      "size": 506
+    },
+    {
+      "path": "patches/B738.a_fms.lua.dual-nav-2-crz.json",
+      "sha256": "5c359e85fef3f91c95ce115aa13a259a86fb9b848b062975dbec15f3e0b715f0",
+      "size": 493
+    },
+    {
+      "path": "patches/B738.a_fms.lua.dual-display-1.json",
+      "sha256": "2df68f717ef224da316c527067dacd9801cac7f2847fc6d8665d39929036726e",
+      "size": 345
+    },
+    {
+      "path": "patches/B738.a_fms.lua.dual-reset-1.json",
+      "sha256": "d365cd51c91b91ce3f31e10ba7e6fa5bc5f837222dc7fdce42866c3ac31422cc",
+      "size": 326
+    },
+    {
+      "path": "patches/B738.a_fms.lua.dual-init.json",
+      "sha256": "f9a0d65537dbcddfcf1ae3ae52efbfa6a6d94fed03e86f729291a597099137da",
+      "size": 319
+    },
+    {
+      "path": "patches/B738.a_fms.lua.dual-tick-before.json",
+      "sha256": "3184b15fac4daee55ffc507db375bc516886764e4c764ca6a0d0116c505685b6",
+      "size": 390
+    },
+    {
+      "path": "patches/B738.a_fms.lua.dual-tick-after.json",
+      "sha256": "8a95bb8fe31dfbfc6512ffe5e3b7a7405c94103be0db3042082db81f64bf494a",
+      "size": 330
+    },
+    {
+      "path": "patches/B738.a_fms.lua.dual-selection.json",
+      "sha256": "94603f7bd660de9fc0e2d9a46c7f5eb0068ea78681d8580460422c080d585cdf",
+      "size": 344
+    },
+    {
+      "path": "patches/B738.a_fms.lua.dual-corrections.json",
+      "sha256": "df701a5649e7f4b715cac9f0cffd811082f6245e5e65161c9e6ed081da0e6d67",
+      "size": 508
+    }
+  ],
+  "repositoryUrl": "https://github.com/wahltho/X-Plane-Zibo-LevelUp-737NG-CPDLC",
+  "restartRequired": true,
+  "schemaVersion": 3,
+  "scope": {
+    "included": [
+      "unknown or empty CPDLC response attribute means no response required (was: response required)",
+      "STANDBY is kept as the message status until the final response and stays selectable until sent",
+      "no automatic ABORTED status for unanswered ATC uplinks; unanswered crew requests still expire",
+      "ATC prompt on the DLNK-APPLICATION MENU when CPDLC is FANS (CDU without ATC key)",
+      "Boeing FANS ATC INDEX layout: EMERGENCY, POS REPORT, REQUEST, WHEN CAN WE, REPORT, FREE TEXT, LOG, LOGON/STATUS, VOICE",
+      "new pages WHEN CAN WE, REPORT, POSITION REPORT, EMERGENCY, VOICE with a shared VERIFY/SEND page (DO-258A downlink texts)",
+      "CMU request page 2 with BLOCK, HEADING, OFFSET, WEATHER DEVIATION and AT PILOTS DISCRETION; DO-258A request texts (CLIMB TO / DESCENT TO / KT / M.xx)",
+      "the same pages reachable from the DLK ATC MENU and the CPDLC REPORTS/REQUESTS menu",
+      "loadable PROCEED DIRECT TO clearances on the CMU/DLK message page (=LOAD / LOAD>), fixed ident parsing and armed intercept course for the stock LOAD",
+      "AOC free text with explicit Hoppie station, four message lines, VERIFY and direct telex transmission independent of ATC logon",
+      "known baseline reporting plus structural validation of every owned patch block"
+    ],
+    "notIncluded": [
+      "changes to the Hoppie transport plugin, the tablet or zibomod.xpl",
+      "ATN B1 message-set restriction: every CMU/DLK layout gets the full page set",
+      "complete Zibo, LevelUp or X-Plane aircraft files"
+    ]
+  },
+  "supportedBaselines": [
+    {
+      "aircraftFamily": "Zibo B737-800X",
+      "files": [
+        {
+          "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua",
+          "resultSha256": "fb8bd6afa9481273aa36aa3f57c46f03c980a274d6dfd1c893a7d6ba26fc7ce6",
+          "sourceSha256": "ff313b0e88c62845ad1c4a2b1f4bd599f57d8799e8d6707bfc10a3369fd63a8e"
+        }
+      ],
+      "id": "zibo-4.05.35",
+      "release": "4.05.35"
+    }
+  ],
+  "supportedProducts": [
+    "zibo-737ng"
+  ],
+  "supportedUpstreamReleases": [],
+  "targets": [
+    {
+      "operation": "exact-text-replacements-v1",
+      "payload": "patches/B738.a_fms.lua.json",
+      "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua"
+    },
+    {
+      "operation": "insert-marked-block-v1",
+      "payload": "patches/B738.a_fms.lua.hook-1L.json",
+      "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua"
+    },
+    {
+      "operation": "insert-marked-block-v1",
+      "payload": "patches/B738.a_fms.lua.hook-2L.json",
+      "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua"
+    },
+    {
+      "operation": "insert-marked-block-v1",
+      "payload": "patches/B738.a_fms.lua.hook-3L.json",
+      "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua"
+    },
+    {
+      "operation": "insert-marked-block-v1",
+      "payload": "patches/B738.a_fms.lua.hook-4L.json",
+      "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua"
+    },
+    {
+      "operation": "insert-marked-block-v1",
+      "payload": "patches/B738.a_fms.lua.hook-5L.json",
+      "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua"
+    },
+    {
+      "operation": "insert-marked-block-v1",
+      "payload": "patches/B738.a_fms.lua.hook-6L.json",
+      "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua"
+    },
+    {
+      "operation": "insert-marked-block-v1",
+      "payload": "patches/B738.a_fms.lua.hook-1R.json",
+      "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua"
+    },
+    {
+      "operation": "insert-marked-block-v1",
+      "payload": "patches/B738.a_fms.lua.hook-2R.json",
+      "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua"
+    },
+    {
+      "operation": "insert-marked-block-v1",
+      "payload": "patches/B738.a_fms.lua.hook-3R.json",
+      "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua"
+    },
+    {
+      "operation": "insert-marked-block-v1",
+      "payload": "patches/B738.a_fms.lua.hook-4R.json",
+      "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua"
+    },
+    {
+      "operation": "insert-marked-block-v1",
+      "payload": "patches/B738.a_fms.lua.hook-5R.json",
+      "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua"
+    },
+    {
+      "operation": "insert-marked-block-v1",
+      "payload": "patches/B738.a_fms.lua.hook-6R.json",
+      "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua"
+    },
+    {
+      "operation": "insert-marked-block-v1",
+      "payload": "patches/B738.a_fms.lua.hook-dlnk.json",
+      "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua"
+    },
+    {
+      "operation": "insert-marked-block-v1",
+      "payload": "patches/B738.a_fms.lua.module.json",
+      "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua"
+    },
+    {
+      "operation": "insert-marked-block-v1",
+      "payload": "patches/B738.a_fms.lua.aoc-free-text-module.json",
+      "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua"
+    },
+    {
+      "operation": "insert-marked-block-v1",
+      "payload": "patches/B738.a_fms.lua.atc-entry-module.json",
+      "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua"
+    },
+    {
+      "operation": "insert-marked-block-v1",
+      "payload": "patches/B738.a_fms.lua.dual-shared.json",
+      "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua"
+    },
+    {
+      "operation": "insert-marked-block-v1",
+      "payload": "patches/B738.a_fms.lua.dual-native.json",
+      "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua"
+    },
+    {
+      "operation": "insert-marked-block-v1",
+      "payload": "patches/B738.a_fms.lua.dual-protocol.json",
+      "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua"
+    },
+    {
+      "operation": "insert-marked-block-v1",
+      "payload": "patches/B738.a_fms.lua.dual-ui.json",
+      "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua"
+    },
+    {
+      "operation": "insert-marked-block-v1",
+      "payload": "patches/B738.a_fms.lua.dual-key-1-1L.json",
+      "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua"
+    },
+    {
+      "operation": "insert-marked-block-v1",
+      "payload": "patches/B738.a_fms.lua.dual-key-1-2L.json",
+      "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua"
+    },
+    {
+      "operation": "insert-marked-block-v1",
+      "payload": "patches/B738.a_fms.lua.dual-key-1-3L.json",
+      "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua"
+    },
+    {
+      "operation": "insert-marked-block-v1",
+      "payload": "patches/B738.a_fms.lua.dual-key-1-4L.json",
+      "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua"
+    },
+    {
+      "operation": "insert-marked-block-v1",
+      "payload": "patches/B738.a_fms.lua.dual-key-1-5L.json",
+      "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua"
+    },
+    {
+      "operation": "insert-marked-block-v1",
+      "payload": "patches/B738.a_fms.lua.dual-key-1-6L.json",
+      "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua"
+    },
+    {
+      "operation": "insert-marked-block-v1",
+      "payload": "patches/B738.a_fms.lua.dual-key-1-1R.json",
+      "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua"
+    },
+    {
+      "operation": "insert-marked-block-v1",
+      "payload": "patches/B738.a_fms.lua.dual-key-1-2R.json",
+      "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua"
+    },
+    {
+      "operation": "insert-marked-block-v1",
+      "payload": "patches/B738.a_fms.lua.dual-key-1-3R.json",
+      "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua"
+    },
+    {
+      "operation": "insert-marked-block-v1",
+      "payload": "patches/B738.a_fms.lua.dual-key-1-4R.json",
+      "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua"
+    },
+    {
+      "operation": "insert-marked-block-v1",
+      "payload": "patches/B738.a_fms.lua.dual-key-1-5R.json",
+      "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua"
+    },
+    {
+      "operation": "insert-marked-block-v1",
+      "payload": "patches/B738.a_fms.lua.dual-key-1-6R.json",
+      "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua"
+    },
+    {
+      "operation": "insert-marked-block-v1",
+      "payload": "patches/B738.a_fms.lua.dual-nav-1-prev_page.json",
+      "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua"
+    },
+    {
+      "operation": "insert-marked-block-v1",
+      "payload": "patches/B738.a_fms.lua.dual-nav-1-next_page.json",
+      "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua"
+    },
+    {
+      "operation": "insert-marked-block-v1",
+      "payload": "patches/B738.a_fms.lua.dual-nav-1-crz.json",
+      "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua"
+    },
+    {
+      "operation": "insert-marked-block-v1",
+      "payload": "patches/B738.a_fms.lua.dual-display-0.json",
+      "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua"
+    },
+    {
+      "operation": "insert-marked-block-v1",
+      "payload": "patches/B738.a_fms.lua.dual-reset-0.json",
+      "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua"
+    },
+    {
+      "operation": "insert-marked-block-v1",
+      "payload": "patches/B738.a_fms.lua.dual-key-2-1L.json",
+      "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua"
+    },
+    {
+      "operation": "insert-marked-block-v1",
+      "payload": "patches/B738.a_fms.lua.dual-key-2-2L.json",
+      "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua"
+    },
+    {
+      "operation": "insert-marked-block-v1",
+      "payload": "patches/B738.a_fms.lua.dual-key-2-3L.json",
+      "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua"
+    },
+    {
+      "operation": "insert-marked-block-v1",
+      "payload": "patches/B738.a_fms.lua.dual-key-2-4L.json",
+      "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua"
+    },
+    {
+      "operation": "insert-marked-block-v1",
+      "payload": "patches/B738.a_fms.lua.dual-key-2-5L.json",
+      "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua"
+    },
+    {
+      "operation": "insert-marked-block-v1",
+      "payload": "patches/B738.a_fms.lua.dual-key-2-6L.json",
+      "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua"
+    },
+    {
+      "operation": "insert-marked-block-v1",
+      "payload": "patches/B738.a_fms.lua.dual-key-2-1R.json",
+      "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua"
+    },
+    {
+      "operation": "insert-marked-block-v1",
+      "payload": "patches/B738.a_fms.lua.dual-key-2-2R.json",
+      "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua"
+    },
+    {
+      "operation": "insert-marked-block-v1",
+      "payload": "patches/B738.a_fms.lua.dual-key-2-3R.json",
+      "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua"
+    },
+    {
+      "operation": "insert-marked-block-v1",
+      "payload": "patches/B738.a_fms.lua.dual-key-2-4R.json",
+      "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua"
+    },
+    {
+      "operation": "insert-marked-block-v1",
+      "payload": "patches/B738.a_fms.lua.dual-key-2-5R.json",
+      "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua"
+    },
+    {
+      "operation": "insert-marked-block-v1",
+      "payload": "patches/B738.a_fms.lua.dual-key-2-6R.json",
+      "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua"
+    },
+    {
+      "operation": "insert-marked-block-v1",
+      "payload": "patches/B738.a_fms.lua.dual-nav-2-prev_page.json",
+      "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua"
+    },
+    {
+      "operation": "insert-marked-block-v1",
+      "payload": "patches/B738.a_fms.lua.dual-nav-2-next_page.json",
+      "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua"
+    },
+    {
+      "operation": "insert-marked-block-v1",
+      "payload": "patches/B738.a_fms.lua.dual-nav-2-crz.json",
+      "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua"
+    },
+    {
+      "operation": "insert-marked-block-v1",
+      "payload": "patches/B738.a_fms.lua.dual-display-1.json",
+      "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua"
+    },
+    {
+      "operation": "insert-marked-block-v1",
+      "payload": "patches/B738.a_fms.lua.dual-reset-1.json",
+      "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua"
+    },
+    {
+      "operation": "insert-marked-block-v1",
+      "payload": "patches/B738.a_fms.lua.dual-init.json",
+      "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua"
+    },
+    {
+      "operation": "insert-marked-block-v1",
+      "payload": "patches/B738.a_fms.lua.dual-tick-before.json",
+      "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua"
+    },
+    {
+      "operation": "insert-marked-block-v1",
+      "payload": "patches/B738.a_fms.lua.dual-tick-after.json",
+      "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua"
+    },
+    {
+      "operation": "insert-marked-block-v1",
+      "payload": "patches/B738.a_fms.lua.dual-selection.json",
+      "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua"
+    },
+    {
+      "operation": "exact-text-replacements-v1",
+      "payload": "patches/B738.a_fms.lua.dual-corrections.json",
+      "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua"
+    }
+  ]
+}

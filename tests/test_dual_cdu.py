@@ -33,6 +33,7 @@ SCENARIOS = (
     "transport_takeover", "admission_lifecycle", "parser_reset", "aoc_delete", "protocol_realism",
     "intentional_response", "native_lifecycle", "reconnect_lifecycle", "logon_attempt_lifecycle",
     "logon_accept_admission", "verify_edit_lifecycle", "verify_restore_lifecycle", "pagination_wrap",
+    "preview_frame_isolation",
 )
 FUNCTION = re.compile(r"^function\s+([A-Za-z_]\w*)\s*\([^\r\n]*\)\s*$")
 ASSIGNMENT = re.compile(r"^([A-Za-z_]\w*)\s*=\s*(.*?)\s*$")
@@ -168,7 +169,7 @@ def _fixture(stock: bytes, installed: bytes) -> dict[str, object]:
         raise AssertionError("Installed native module must configure its local source recipes")
     functions = _functions(native_lines)
     needed = {
-        "spaces_before", "spaces_after", "txt_trunc", "null_fmc_disp",
+        "spaces_before", "spaces_after", "txt_trunc", "null_fmc_disp", "B738_fmc_ident",
         "reset_fmc_pages", "reset_fmc_pages_fo", "B738_fmc_disp_capt",
         "B738_fmc_disp_fo", "B738_fmc_display", "B738_fmc_display2",
         "B738_atc_comm", "B738_emergency", "parse_cpdlc", "parse_atis",

@@ -158,7 +158,10 @@ class InstallerIntegrationTests(unittest.TestCase):
         ]
 
     def copy_baseline(self, upstream: Path, aircraft_root: Path) -> dict[str, str]:
-        for relative in TARGETS:
+        aircraft_files = [path.name for path in upstream.glob("*.acf")]
+        images = ["cockpit_3d/generic/EICAS/atc_message.png", "cockpit_3d/generic/EICAS/atc_message-1.png"]
+        extras = aircraft_files + [relative for relative in images if (upstream / relative).is_file()]
+        for relative in (*TARGETS, *extras):
             source = upstream / relative
             destination = aircraft_root / relative
             destination.parent.mkdir(parents=True, exist_ok=True)
@@ -211,9 +214,9 @@ class InstallerIntegrationTests(unittest.TestCase):
                     )
                 )
                 self.assertEqual("wahltho.zibo-40535.cpdlc", state["packageId"])
-                self.assertEqual("1.3.2", state["packageVersion"])
+                self.assertEqual("1.3.3", state["packageVersion"])
                 self.assertEqual(identifier, state["baselineId"])
-                self.assertEqual(1, len(state["files"]))
+                self.assertEqual(6 if identifier.startswith("levelup") else 1, len(state["files"]))
 
                 fms_bytes = (aircraft_root / TARGETS[0]).read_bytes()
                 fms = fms_bytes.decode("utf-8")
@@ -356,7 +359,7 @@ class InstallerIntegrationTests(unittest.TestCase):
                 check = self.run_installer(aircraft_root, "check")
                 self.assertIn("Ready to update", check.stdout)
                 update = self.run_installer(aircraft_root, "install")
-                self.assertIn(f"{previous_version} to 1.3.2", update.stdout)
+                self.assertIn(f"{previous_version} to 1.3.3", update.stdout)
                 self.run_installer(aircraft_root, "verify")
                 self.run_installer(aircraft_root, "install")
                 current = fms.read_text(encoding="utf-8")
@@ -413,7 +416,7 @@ class InstallerIntegrationTests(unittest.TestCase):
             check = self.run_installer(aircraft_root, "check")
             self.assertIn("Ready to update", check.stdout)
             update = self.run_installer(aircraft_root, "install")
-            self.assertIn("0.0.9 to 1.3.2", update.stdout)
+            self.assertIn("0.0.9 to 1.3.3", update.stdout)
             self.run_installer(aircraft_root, "verify")
             self.run_installer(aircraft_root, "uninstall")
             self.assertEqual(

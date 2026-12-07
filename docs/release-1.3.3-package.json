@@ -1,0 +1,52 @@
+{
+  "status": "PASS - release preparation",
+  "zip": {
+    "path": "X-Plane-Zibo-LevelUp-737NG-CPDLC-v1.3.3.zip",
+    "size": 306218,
+    "sha256": "465fc2b7c392a850b9563b36759429196ed8ed0bb153a47a8b2de2fc4ca2a5aa"
+  },
+  "entries": 136,
+  "candidateOnlyChanges": [
+    "CHANGELOG.md",
+    "INSTALLATION.md",
+    "README.md",
+    "RELEASE_NOTES.md"
+  ],
+  "unchangedNonDocumentEntries": 132,
+  "qualifiedRuntimePayloadCount": 61,
+  "aliasCopiesChecked": 122,
+  "rootSha256": "0b3f9ffa8c0ff1038d3f4234b553876b28035472b2902c0b001957fbe6387d69",
+  "routes": {
+    "levelup-737ng": {
+      "path": "package-manifest.levelup.json",
+      "sha256": "89cb7ac750bdce04e75394cbdb734aaf5ad8d619ec9bca6770dd62fb3d3a04b1",
+      "size": 54352,
+      "targets": 65
+    },
+    "zibo-737ng": {
+      "path": "package-manifest.zibo.json",
+      "sha256": "56868e47ac9107de2d3c2358853eec4eaf324ab63f9d100c9cd5165e9fa61ffc",
+      "size": 50738,
+      "targets": 60
+    }
+  },
+  "deterministicRebuild": true,
+  "extractedCliHelp": true,
+  "catalogSha256": {
+    "qualifiedBeforeCanonicalFormatting": "bcc3ba0c0a1ad5fc09045ab5b6fa9689b06001257de42612788845da6f328f02",
+    "final": "89f48d4364de1fe3f150ac73f7ba31c4c923023c55c611d3413d3291563de851",
+    "currentEqualsNext": true,
+    "structurallyIdenticalToQualifiedCatalog": true,
+    "historicalAircraftCompatibilityUnchanged": true
+  },
+  "preparedOn": "2026-12-07",
+  "newFocusedChecks": {
+    "packageAndAcf": 8,
+    "catalogAuthoring": 3,
+    "catalogCore": 309,
+    "nativeAcfComparisonSkipped": "ZIBO_40535_ROOT not set in this packaging-only rerun; earlier complete-aircraft qualification retained unchanged"
+  },
+  "independentReview": "No open P1/P2; final installation-document delta separately reviewed before publication",
+  "runtimeAcceptance": "Simulator, physical CDU, live Hoppie/SayIntentions and native Upper DU electrical/dimming checks remain open",
+  "deployPerformed": false
+}

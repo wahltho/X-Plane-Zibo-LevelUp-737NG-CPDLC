@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.3.3 (Experimental Beta — 2026-12-07)
+
+- Add the native Zibo .35 Upper DU ATC MSG instrument to all five LevelUp ACFs;
+  use existing stock textures, with no Lua or ACARS consumer changes.
+- Route schema-6 packages to integrity-bound, single-product schema-3 manifests.
+  Zibo retains 60 FMS targets; LevelUp adds five bounded ACF targets.
+- Preserve the shared native work frame across CPDLC key/navigation previews,
+  VERIFY snapshots and same-seat publication, including skipped updates and
+  errors. This prevents partial ATC frames leaking onto the opposite CDU.
+- Retain the other 59 Lua payloads, including the 1.3.2 callsign and transport
+  fixes; restrict ACF ownership to native names/signatures.
+- Require MTK 0.33.0 and catalog 2.0.11 for product routing and the repaired
+  LevelUp copied-install Reset/Undo path. Qualify Standalone and actual MTK
+  lifecycle/migration cases separately; keep S1.50 blocked in MTK.
+- Simulator, physical CDU and live Hoppie/SayIntentions acceptance remain open.
+
 ## 1.3.2 (Experimental Beta)
 
 - Publish a valid FMC callsign before waiting for HoppieBridge communication
