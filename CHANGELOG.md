@@ -1,6 +1,14 @@
 # Changelog
 
-## 1.3.4 (Experimental Beta candidate — unreleased)
+## 1.3.5 (Experimental Beta, 2026-12-08)
+
+- Route LevelUp's native datalink chime through its existing FMS sound output,
+  respecting the FMC beep setting and retaining normal FMC alerts and timers.
+- Preserve all 62 existing payloads and native Zibo routing; add one bounded,
+  reversible LevelUp-only Lua delta. No sound-bank or SND replacement.
+- Require catalog 2.0.13 and MTK 0.33.0; S1.50 remains blocked in MTK.
+
+## 1.3.4 (Experimental Beta, 2026-12-07)
 
 - Complete the LevelUp Upper DU indications with a native ACARS consumer in all
   five variants, separate from ATC MSG and driven by `laminar/B738/acars_message`.

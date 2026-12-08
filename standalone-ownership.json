@@ -14,7 +14,8 @@
           "-- CPDLC PATCH: STANDBY stays available until it has been sent (status 3)",
           "-- CPDLC PATCH: reach the ATC pages without an ATC key",
           "-- CPDLC PATCH: the fix follows DIRECT TO",
-          "-- CPDLC PATCH: unknown or empty response attribute = no response required"
+          "-- CPDLC PATCH: unknown or empty response attribute = no response required",
+          "-- CPDLC PATCH: LevelUp routes datalink chime through its native FMS sound"
         ],
         "blocks": [
           {

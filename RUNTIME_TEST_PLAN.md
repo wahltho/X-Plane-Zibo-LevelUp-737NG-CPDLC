@@ -106,3 +106,15 @@ only the last unread reply clears ACARS. Acknowledge an ATC uplink independently
 OPEN/STANDBY requiring a final response must keep ATC indicated. Switch CDU pages,
 power cycle and reload the aircraft. Confirm native Zibo indications are unchanged.
 Dry Lua/ACF tests do not establish simulator or live-provider acceptance.
+
+## LevelUp notification sound (1.3.5; simulator acceptance open)
+
+On each of the five S1.51C variants, enable the FMC beep setting and request a
+SIM weather reply and, separately, a NETWORK ACARS/weather reply. Verify one
+native LevelUp FMS notification tone on arrival, no continuous/repeated sound
+while ACARS remains unread, and a new tone for the next arrival after the
+native timer has cleared. Verify normal FMC alerts and simultaneous CPDLC/FMC
+notifications, mute via the FMC beep setting, and restore the setting afterward.
+Verify Captain and FO message reading independently of the tone. Compare Zibo
+with its unchanged native datalink sound. Offline output/edge tests do not
+replace this audible check or live-provider acceptance.

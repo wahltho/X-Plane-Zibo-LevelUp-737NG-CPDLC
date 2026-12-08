@@ -33,7 +33,7 @@ SCENARIOS = (
     "transport_takeover", "admission_lifecycle", "parser_reset", "aoc_delete", "protocol_realism",
     "intentional_response", "native_lifecycle", "reconnect_lifecycle", "logon_attempt_lifecycle",
     "logon_accept_admission", "verify_edit_lifecycle", "verify_restore_lifecycle", "pagination_wrap",
-    "preview_frame_isolation", "message_annunciators",
+    "preview_frame_isolation", "message_annunciators", "datalink_sound",
 )
 FUNCTION = re.compile(r"^function\s+([A-Za-z_]\w*)\s*\([^\r\n]*\)\s*$")
 ASSIGNMENT = re.compile(r"^([A-Za-z_]\w*)\s*=\s*(.*?)\s*$")
@@ -172,7 +172,7 @@ def _fixture(stock: bytes, installed: bytes) -> dict[str, object]:
         "spaces_before", "spaces_after", "txt_trunc", "null_fmc_disp", "B738_fmc_ident",
         "reset_fmc_pages", "reset_fmc_pages_fo", "B738_fmc_disp_capt",
         "B738_fmc_disp_fo", "B738_fmc_display", "B738_fmc_display2",
-        "B738_atc_comm", "B738_read_atis", "B738_emergency", "parse_cpdlc", "parse_atis",
+        "B738_fmc_msg", "rst_fms_msg", "del_sim_metar_msg", "B738_atc_comm", "B738_read_atis", "B738_emergency", "parse_cpdlc", "parse_atis",
         "atc_abort_msgs", "atc_msg_shift", "msg_label", "change_cpdlc_msgs",
         "send_cpdlc", "send_cpdlc_direct", "send_cpdlc_to", "send_telex",
         "send_ivao_atis", "send_vatsim_atis", "send_metar", "terminate_cpdlc",
@@ -225,6 +225,7 @@ def _fixture(stock: bytes, installed: bytes) -> dict[str, object]:
         if match:
             refs[match[1]] = match[2]
     return {
+        "sound_route": "levelup" if "math.max(fms_msg_sound, B738DR_ding_dong)" in installed.decode() else "native",
         "prefix": _initializers(stock_lines), "native": native, "modules": modules,
         "refs": refs, "init_hook": _hook(lines, "INIT"),
         "after_tick_hook": _hook(lines, "TICK AFTER"),
@@ -254,6 +255,7 @@ class DualCduFocusedTests(unittest.TestCase):
     def test_installed_native_and_adapter_contracts(self) -> None:
         manifest = load_json(ROOT / "package-manifest.json")
         for identifier, variable in BASELINES:
+            manifest = load_json(ROOT / ("package-manifest.levelup.json" if identifier.startswith("levelup") else "package-manifest.zibo.json"))
             stock = (Path(os.environ[variable]) / TARGET).read_bytes()
             baseline = next(item for item in manifest["supportedBaselines"] if item["id"] == identifier)
             fingerprint = next(item for item in baseline["files"] if item["relativePath"] == TARGET)
@@ -289,7 +291,9 @@ class DualCduFocusedTests(unittest.TestCase):
             self.skipTest("Set CPDLC_GROUP_FIXTURES_DIR to local MTK full-group FMS snapshots")
         manifest = load_json(ROOT / "package-manifest.json")
         for (identifier, variable), product in zip(BASELINES, ("zibo-737ng", "levelup-737ng")):
-            stock = (Path(os.environ[variable]) / TARGET).read_bytes()
+            manifest = load_json(ROOT / ("package-manifest.levelup.json" if product.startswith("levelup") else "package-manifest.zibo.json"))
+            stock_variable = "LEVELUP_V2S151C_ROOT" if product == "levelup-737ng" else variable
+            stock = (Path(os.environ[stock_variable]) / TARGET).read_bytes()
             installed = (Path(directory) / (product + ".lua")).read_bytes()
             # Reapply only this package's blocks for the focused UI fixture;
             # companion bytes stay intact. Whole-start tests use exact captures.
@@ -309,6 +313,7 @@ class DualCduFocusedTests(unittest.TestCase):
             self.assertIsNone(ending)
             installed = "".join(output).encode()
             for target in manifest["targets"]:
+                if target["relativePath"] != TARGET: continue
                 installed = apply_operation(installed, target["operation"], load_json(ROOT / target["payload"]))
             self._run_fixture(product + "-full-group", stock, installed)
 

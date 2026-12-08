@@ -73,14 +73,16 @@ class AcarsContractTests(unittest.TestCase):
 
 
 class Published133AcarsLifecycleTests(unittest.TestCase):
+    predecessor = "1.3.3"
+    predecessor_hash = PUBLISHED_133
     @classmethod
     def setUpClass(cls):
         if not all(os.environ.get(k) for k in ("ZIBO_40535_ROOT", "LEVELUP_V2S151C_ROOT")):
             raise unittest.SkipTest("Set preserved Zibo .35 and LevelUp S1.51C roots")
         cls.roots = [Path(os.environ[k]) for k in ("ZIBO_40535_ROOT", "LEVELUP_V2S151C_ROOT")]
-        archive = ROOT / "dist/X-Plane-Zibo-LevelUp-737NG-CPDLC-v1.3.3.zip"
-        if hashlib.sha256(archive.read_bytes()).hexdigest() != PUBLISHED_133:
-            raise AssertionError("Published 1.3.3 bytes changed")
+        archive = ROOT / f"dist/X-Plane-Zibo-LevelUp-737NG-CPDLC-v{cls.predecessor}.zip"
+        if hashlib.sha256(archive.read_bytes()).hexdigest() != cls.predecessor_hash:
+            raise AssertionError(f"Published {cls.predecessor} bytes changed")
         cls.old = tempfile.TemporaryDirectory(prefix="cpdlc-published-133-")
         with zipfile.ZipFile(archive) as bundle: bundle.extractall(cls.old.name)
         cls.previous = next(Path(cls.old.name).glob("*/z_Install.py"))
@@ -115,10 +117,14 @@ class Published133AcarsLifecycleTests(unittest.TestCase):
                         old_fms = (root / FMS).read_bytes()
                     self.cli(root, "install"); self.cli(root, "verify"); self.cli(root, "install")
                     state = json.loads(state_path.read_bytes())
-                    self.assertEqual("1.3.4", state["packageVersion"])
+                    self.assertEqual("1.3.5", state["packageVersion"])
                     if prior:
                         self.assertEqual(prior["backupRelativePath"], state["backupRelativePath"])
-                        self.assertEqual(old_fms, (root / FMS).read_bytes(), "All Lua remains byte-identical to 1.3.3")
+                        new_fms = (root / FMS).read_bytes()
+                        if (root / installer.LEVELUP_ACFS[0]).exists():
+                            spec = json.loads((ROOT / "patches/LevelUp.datalink-sound.json").read_bytes())
+                            new_fms = remove_operation(new_fms, spec["format"], spec)
+                        self.assertEqual(old_fms, new_fms, "Only the bounded LevelUp sound delta changes Lua")
                     for item in state["files"]:
                         self.assertEqual(originals[item["relativePath"]],
                             (root / state["backupRelativePath"] / item["relativePath"]).read_bytes())
@@ -155,6 +161,12 @@ class Published133AcarsLifecycleTests(unittest.TestCase):
                 self.cli(root, "install", previous=True)
                 self.cli(root, "uninstall")
                 self.assertEqual(original, {p: v[0] for p, v in snapshot(root).items()})
+
+
+class Published134SoundLifecycleTests(Published133AcarsLifecycleTests):
+    """The immediately preceding real public ACARS package, not a local build."""
+    predecessor = "1.3.4"
+    predecessor_hash = "1c4a1e18747a504e0b48b21068753f292bd0476ba1d46b3f46c28ffafe664614"
 
 
 if __name__ == "__main__": unittest.main()

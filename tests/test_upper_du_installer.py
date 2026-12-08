@@ -12,7 +12,7 @@ from unittest.mock import patch
 import zipfile
 
 import z_Install as installer
-from patchlib import PatchError, load_json, remove_marked_block_insertion
+from patchlib import PatchError, load_json, remove_marked_block_insertion, remove_operation
 
 ROOT = Path(__file__).resolve().parents[1]
 FMS = "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua"
@@ -79,7 +79,7 @@ class UpperDuLifecycleTests(unittest.TestCase):
                 self.run_cli(root, "install")
                 state = json.loads(state_path.read_bytes())
                 self.assertEqual(previous["backupRelativePath"], state["backupRelativePath"])
-                self.assertEqual("1.3.4", state["packageVersion"])
+                self.assertEqual("1.3.5", state["packageVersion"])
                 current_lua = (root / FMS).read_bytes()
                 manifest = installer._load_manifest(root)
                 targets = installer._targets_by_path(manifest)[FMS]
@@ -88,11 +88,15 @@ class UpperDuLifecycleTests(unittest.TestCase):
                 ui = next(target for target in targets if target["payload"].endswith(".dual-ui.json"))
                 spec = load_json(ROOT / ui["payload"])
                 self.assertNotEqual(old_lua, current_lua, "Frame isolation intentionally updates the UI")
-                self.assertEqual(installer._apply_pipeline(old_lua, [ui]), current_lua,
-                                 "Only the exact UI payload changes")
+                sound = [t for t in targets if t["payload"].endswith("LevelUp.datalink-sound.json")]
+                self.assertEqual(installer._apply_pipeline(old_lua, [ui, *sound]), current_lua,
+                                 "Only the exact UI and LevelUp sound payloads change")
+                without_sound = current_lua
+                for t in sound:
+                    without_sound = remove_operation(without_sound, t["operation"], load_json(ROOT / t["payload"]))
                 self.assertEqual(remove_marked_block_insertion(old_lua, spec),
-                                 remove_marked_block_insertion(current_lua, spec),
-                                 "Every byte outside the unique UI block is preserved")
+                                 remove_marked_block_insertion(without_sound, spec),
+                                 "Every byte outside the unique UI block and bounded sound replacement is preserved")
                 levelup = (root / ACFS[0]).exists()
                 self.assertEqual(6 if levelup else 1, len(state["files"]))
                 for item in state["files"]:

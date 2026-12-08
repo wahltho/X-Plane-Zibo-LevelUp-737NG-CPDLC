@@ -114,7 +114,9 @@ class CompleteAircraftAcfPayloadTests(unittest.TestCase):
                     self.assertEqual(result, apply_operation(result, spec["format"], spec))
                     if identifier == baseline["id"]:
                         self.assertEqual(fingerprints[relative]["sourceSha256"], sha256_bytes(source))
-                        self.assertEqual(fingerprints[relative]["resultSha256"], sha256_bytes(result))
+                        acars = json.loads((ROOT / "patches/LevelUp.upper-du-acars.json").read_bytes())
+                        complete = apply_operation(result, acars["format"], acars)
+                        self.assertEqual(fingerprints[relative]["resultSha256"], sha256_bytes(complete))
 
 
 if __name__ == "__main__":

@@ -31,7 +31,9 @@ ACARS_PAYLOAD = "patches/LevelUp.upper-du-acars.json"
 ACARS_NAME = "gen_rotary CPDLC PATCH ACARS MSG"
 ACARS_IMAGE = "IMAGE EICAS/acars_message"
 ACARS_IMAGES = tuple(f"cockpit_3d/generic/EICAS/{name}.png" for name in ("acars_message", "acars_message-1"))
-PACKAGE_VERSION = "1.3.4"
+SOUND_PAYLOAD = "patches/LevelUp.datalink-sound.json"
+SOUND_COMMENT = "-- CPDLC PATCH: LevelUp routes datalink chime through its native FMS sound"
+PACKAGE_VERSION = "1.3.5"
 
 BASELINES = (
     ("zibo-4.05.35", "Zibo B737-800X", "4.05.35", "ZIBO_40535_ROOT"),
@@ -257,6 +259,19 @@ def make_levelup_acars_patch(zibo_lines: list[str], levelup_lines: list[str]) ->
     }]}
 
 
+def make_levelup_sound_patch(lines: list[str]) -> dict[str, Any]:
+    old = ["\tif B738DR_fmc_beep_sound == 0 then", "\t\tB738DR_fms_msg_sound = 0",
+           "\telse", "\t\tB738DR_fms_msg_sound = fms_msg_sound", "\tend"]
+    if sum(lines[i:i + len(old)] == old for i in range(len(lines))) != 1:
+        raise RuntimeError("Native FMS sound output is missing or ambiguous")
+    return {"format": "exact-text-replacements-v1", "replacements": [{
+        "name": "CPDLC LevelUp datalink notification sound",
+        "oldLines": old,
+        "newLines": old[:3] + ["\t\t" + SOUND_COMMENT,
+            "\t\tB738DR_fms_msg_sound = math.max(fms_msg_sound, B738DR_ding_dong)"] + old[4:],
+    }]}
+
+
 def make_product_manifest(manifest: dict[str, Any], product: str,
                           baselines: list[dict[str, Any]],
                           payloads: list[dict[str, Any]], targets: list[dict[str, Any]]) -> dict[str, Any]:
@@ -279,6 +294,7 @@ def make_product_manifest(manifest: dict[str, Any], product: str,
         selected["scope"]["included"] = [s for s in selected["scope"]["included"]
             if not s.startswith("native Upper DU ")]
         selected["scope"]["included"].append(description)
+        selected["scope"]["included"].append("LevelUp datalink notifications through the existing native FMS sound event")
     return selected
 
 
@@ -393,6 +409,11 @@ def main() -> int:
     write_json(repository / ACARS_PAYLOAD, acars_spec)
     reference = (roots["zibo-4.05.35"] / FMS_RELATIVE).read_bytes()
     reference_lines, _, _ = split_text_bytes(reference)
+    sound_spec = make_levelup_sound_patch(reference_lines)
+    for root in [args.levelup_v2s150_root] + ([args.levelup_v2s151_root] if args.levelup_v2s151_root else []):
+        if make_levelup_sound_patch(split_text_bytes((root / FMS_RELATIVE).read_bytes())[0]) != sound_spec:
+            raise RuntimeError("LevelUp native sound output differs")
+    write_json(repository / SOUND_PAYLOAD, sound_spec)
     spec = make_fms_patch(reference_lines)
     write_json(repository / "patches/B738.a_fms.lua.json", spec)
     blocks = make_marked_blocks(reference_lines)
@@ -469,12 +490,19 @@ def main() -> int:
     acf_targets += [{"operation": "exact-text-replacements-v1", "payload": ACARS_PAYLOAD,
                      "relativePath": relative, "sourceSha256": []} for relative in LEVELUP_ACFS]
     levelup_baseline = copy.deepcopy(baselines[1])
+    levelup_source = (args.levelup_v2s150_root / FMS_RELATIVE).read_bytes()
+    levelup_baseline["files"][0]["resultSha256"] = sha256_bytes(apply_operation(
+        run_pipeline(levelup_source), "exact-text-replacements-v1", sound_spec))
     levelup_baseline["files"] += acf_baseline_files
+    sound_data = (repository / SOUND_PAYLOAD).read_bytes()
+    sound_entry = {"path": SOUND_PAYLOAD, "sha256": sha256_bytes(sound_data), "size": len(sound_data)}
+    sound_target = {"operation": "exact-text-replacements-v1", "payload": SOUND_PAYLOAD,
+                    "relativePath": FMS_RELATIVE, "sourceSha256": []}
     manifest["productManifests"] = {}
     for product, path, product_baselines, product_payloads, product_targets in (
             ("zibo-737ng", "package-manifest.zibo.json", [baselines[0]], payload_entries, targets),
             ("levelup-737ng", "package-manifest.levelup.json", [levelup_baseline],
-             payload_entries + [acf_entry, acars_entry], targets + acf_targets)):
+             payload_entries + [acf_entry, acars_entry, sound_entry], targets + acf_targets + [sound_target])):
         write_json(repository / path, make_product_manifest(
             manifest, product, product_baselines, product_payloads, product_targets))
         data = (repository / path).read_bytes()
@@ -491,6 +519,9 @@ def main() -> int:
         if marker not in known:
             owned.append({"beginMarker": marker, "endMarker": block["endMarker"].strip()})
     ownership["policy"]["targetPaths"] = [FMS_RELATIVE, *LEVELUP_ACFS]
+    comments = ownership["policy"]["markerNamespaces"][0]["allowedCommentLines"]
+    if SOUND_COMMENT not in comments:
+        comments.append(SOUND_COMMENT)
     ownership["policy"]["signatures"] = [
         {"relativePath": relative, "text": signature}
         for relative in LEVELUP_ACFS for signature in (ATC_NAME, ATC_IMAGE, ACARS_NAME, ACARS_IMAGE)

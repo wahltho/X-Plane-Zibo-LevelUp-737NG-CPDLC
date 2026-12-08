@@ -17,7 +17,7 @@ class PackageContractTests(unittest.TestCase):
         )
         self.assertEqual(6, manifest["schemaVersion"])
         self.assertEqual("compatibilityPackage", manifest["packageType"])
-        self.assertEqual("1.3.4", manifest["packageVersion"])
+        self.assertEqual("1.3.5", manifest["packageVersion"])
         self.assertEqual(
             ["zibo-737ng", "levelup-737ng"],
             manifest["supportedProducts"],
@@ -114,7 +114,7 @@ class PackageContractTests(unittest.TestCase):
             targets = selected["targets"]
             expected = {fms} | (acfs if product == "levelup-737ng" else set())
             self.assertEqual(expected, {target["relativePath"] for target in targets})
-            self.assertEqual(70 if product == "levelup-737ng" else 60, len(targets))
+            self.assertEqual(71 if product == "levelup-737ng" else 60, len(targets))
             self.assertEqual(root["targets"], targets[:60])
             self.assertEqual(root["payloads"], selected["payloads"][:60])
             self.assertEqual(targets, [
@@ -136,7 +136,7 @@ class PackageContractTests(unittest.TestCase):
             if product == "levelup-737ng":
                 self.assertEqual(acfs, set(selected["additiveTargets"]))
                 self.assertEqual(5, len(selected["additiveTargets"]))
-                self.assertEqual({"patches/LevelUp.upper-du-atc.json", "patches/LevelUp.upper-du-acars.json"},
+                self.assertEqual({"patches/LevelUp.upper-du-atc.json", "patches/LevelUp.upper-du-acars.json", "patches/LevelUp.datalink-sound.json"},
                                  {target["payload"] for target in targets[60:]})
             else:
                 self.assertNotIn("additiveTargets", selected)
@@ -151,7 +151,7 @@ class PackageContractTests(unittest.TestCase):
             selected = json.loads((REPOSITORY_ROOT / route["path"]).read_text())
             union.update(item["path"] for item in selected["payloads"])
         self.assertEqual(union, set(MODULE_PAYLOADS))
-        self.assertEqual(62, len(MODULE_PAYLOADS))
+        self.assertEqual(63, len(MODULE_PAYLOADS))
         self.assertEqual(len(PACKAGE_FILES), len(set(PACKAGE_FILES)))
         self.assertFalse(any(path.endswith((".acf", ".png")) for path in PACKAGE_FILES))
         policy = json.loads((REPOSITORY_ROOT / "standalone-ownership.json").read_text())["policy"]

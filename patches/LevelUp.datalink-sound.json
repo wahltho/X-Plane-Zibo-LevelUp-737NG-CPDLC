@@ -1,0 +1,23 @@
+{
+  "format": "exact-text-replacements-v1",
+  "replacements": [
+    {
+      "name": "CPDLC LevelUp datalink notification sound",
+      "newLines": [
+        "\tif B738DR_fmc_beep_sound == 0 then",
+        "\t\tB738DR_fms_msg_sound = 0",
+        "\telse",
+        "\t\t-- CPDLC PATCH: LevelUp routes datalink chime through its native FMS sound",
+        "\t\tB738DR_fms_msg_sound = math.max(fms_msg_sound, B738DR_ding_dong)",
+        "\tend"
+      ],
+      "oldLines": [
+        "\tif B738DR_fmc_beep_sound == 0 then",
+        "\t\tB738DR_fms_msg_sound = 0",
+        "\telse",
+        "\t\tB738DR_fms_msg_sound = fms_msg_sound",
+        "\tend"
+      ]
+    }
+  ]
+}

@@ -57,8 +57,10 @@ class XLuaStartupTests(unittest.TestCase):
             ("levelup-737ng", "LEVELUP_V2S151C_ROOT", CURRENT_SHA),
         )
 
-    def patched(self, source):
-        for target in self.manifest["targets"]:
+    def patched(self, source, product):
+        manifest = load_json(ROOT / ("package-manifest.levelup.json" if product.startswith("levelup") else "package-manifest.zibo.json"))
+        for target in manifest["targets"]:
+            if target["relativePath"] != FMS: continue
             source = apply_operation(source, target["operation"], load_json(ROOT / target["payload"]))
         return source
 
@@ -108,7 +110,7 @@ class XLuaStartupTests(unittest.TestCase):
             base = Path(os.environ[variable])
             source = (base / FMS).read_bytes()
             self.assertEqual(fingerprint, sha(source))
-            installed = self.patched(source)
+            installed = self.patched(source, identifier)
             self.assertEqual(1, installed.count(REGISTRATION))
             for case, data, broken, stock in (
                 ("stock", source, False, True),
@@ -131,7 +133,7 @@ class XLuaStartupTests(unittest.TestCase):
             source = (directory / (identifier + ".lua")).read_bytes()
             receipt = load_json(directory / (identifier + ".json"))
             self.assertEqual(receipt["hash"], sha(source))
-            installed = self.patched(source)
+            installed = self.patched(source, identifier)
             self.assertEqual(source, installed,
                              "Capture must already contain the current MTK-installed package")
             self.assertEqual(1, installed.count(REGISTRATION))
@@ -150,7 +152,7 @@ class XLuaStartupTests(unittest.TestCase):
             source = (directory / (identifier + ".lua")).read_bytes()
             receipt = load_json(directory / (identifier + ".json"))
             self.assertEqual(receipt["hash"], sha(source))
-            installed = self.patched(source)
+            installed = self.patched(source, identifier)
             self.assertEqual(1, installed.count(REGISTRATION))
             for runtime, init in self.initializers(Path(os.environ[variable])):
                 with self.subTest(product=identifier, runtime=runtime):

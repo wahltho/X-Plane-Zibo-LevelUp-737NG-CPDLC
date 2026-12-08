@@ -50,6 +50,7 @@ return function(spec)
             B738DR_com3_data = 1, B738DR_online_network = 0, B738DR_fms_key = 0,
             B738DR_atc_message = 0, B738DR_acars_message = 0, B738DR_ding_dong = 0,
             B738DR_fmc_message_warn = 0, B738DR_fmc_message_warn2 = 0,
+            B738DR_fmc_beep_sound = 1, B738DR_fms_msg_sound = 0,
             HBDR_ready = 1, HBDR_comm_ready = 1, HBDR_mode = 0, HBDR_poll_queue_clear = 0,
             simDR_zulu_hours = 12, simDR_zulu_minutes = 34, simDR_zulu_seconds = 0,
             simDR_altitude_pilot = 35000,
@@ -1467,6 +1468,51 @@ return function(spec)
                 assert(D.response_attributes[id] == nil)
             end
         end
+    end
+
+    function cases.datalink_sound()
+        local H, D, values = fresh()
+        -- Execute complete native output/receive functions. Unrelated FMC
+        -- warning generation stays outside this focused sound experiment.
+        H.fmc_enable, H.fmc2_enable = 0, 0
+        H.sim_metar_msg_n, H.acars_atis_status = 0, 0
+        H.is_timer_scheduled = function() return true end
+        local routed = spec.sound_route == "levelup"
+        local function output(expected, label)
+            H.B738_fmc_msg()
+            equal(values.B738DR_fms_msg_sound, expected, label)
+        end
+        H.fms_msg_sound = 0
+        output(0, "idle")
+        H.sim_metar_msg_n = 1
+        H.sim_metar_msg_timer = {0.01}
+        H.sim_metar_msg_txt, H.sim_metar_msg_from = {"EDDF METAR TEST"}, {"METAR"}
+        H.B738_read_atis()
+        equal(values.B738DR_acars_message, 1, "native weather arrival is unread")
+        equal(values.B738DR_ding_dong, 1, "native weather arrival starts chime")
+        output(routed and 1 or 0, "LevelUp weather reaches actual native FMOD output")
+        for i = 1, 120 do output(routed and 1 or 0, "held input is stable") end
+        H.B738DR_fmc_beep_sound = 0
+        output(0, "beep option mutes datalink")
+        H.B738DR_fmc_beep_sound = 1
+        H.ding_dong_timer = 0
+        tick(H)
+        output(0, "native chime timer clears sound while message remains unread")
+        equal(values.B738DR_acars_message, 1, "sound completion does not acknowledge message")
+        H.fms_msg_sound = 1
+        output(1, "ordinary FMC sound preserved")
+        H.B738DR_ding_dong = 1
+        output(1, "overlapping FMC and datalink use one output")
+        H.rst_fms_msg()
+        output(routed and 1 or 0, "ordinary FMC reset retains active LevelUp datalink")
+        H.ding_dong_timer = 0
+        tick(H)
+        output(0, "both timers clear")
+        H.atc_logon, H.atc_logon_state = "EDYY", 5
+        uplink(H, "CLIMB TO FL370", "WU")
+        output(1, "response-required CPDLC reaches native sound")
+        H.B738DR_fmc_beep_sound = 0
+        output(0, "beep option mutes both inputs")
     end
 
     function cases.message_annunciators()
