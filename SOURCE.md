@@ -3,15 +3,16 @@
 ## Target baselines
 
 The deltas were derived from locally preserved, untouched stock aircraft
-files. No complete upstream file is distributed by this repository.
+files. Complete upstream aircraft scripts, ACFs and native sound banks are
+not distributed by this repository.
 
-| Baseline | File | Source SHA-256 | 1.3.5 installed SHA-256 |
+| Baseline | File | Source SHA-256 | 1.3.6 installed SHA-256 |
 |---|---|---|---|
 | Zibo B737-800X 4.05.35 | `B738.a_fms.lua` | `ff313b0e88c62845ad1c4a2b1f4bd599f57d8799e8d6707bfc10a3369fd63a8e` | `fb8bd6afa9481273aa36aa3f57c46f03c980a274d6dfd1c893a7d6ba26fc7ce6` |
-| LevelUp 737NG Series V2.S1.50 | `B738.a_fms.lua` | `757057120c2953a9cdefbfebcd593bdb4fd9636721328fb1ce6d6550f8f49384` | `806818dbdfbe224854ce34bdd59e5310d6b19a810dcdda7739d3d60cec334f50` |
-| LevelUp 737NG Series V2.S1.51C | `B738.a_fms.lua` | `ff313b0e88c62845ad1c4a2b1f4bd599f57d8799e8d6707bfc10a3369fd63a8e` | `cc6151a1a0dc1022aad42d2eefa9f987dde938509f16fe78f0430c4d2778008d` |
+| LevelUp 737NG Series V2.S1.50 | `B738.a_fms.lua` | `757057120c2953a9cdefbfebcd593bdb4fd9636721328fb1ce6d6550f8f49384` | `2c58ea12ef98305eea19b4592a204aa66e0b5f4c211cdc4f7e682d8f80922cdf` |
+| LevelUp 737NG Series V2.S1.51C | `B738.a_fms.lua` | `ff313b0e88c62845ad1c4a2b1f4bd599f57d8799e8d6707bfc10a3369fd63a8e` | `fb8bd6afa9481273aa36aa3f57c46f03c980a274d6dfd1c893a7d6ba26fc7ce6` |
 
-These are 1.3.5 FMS-only product-pipeline hashes, before companion modules.
+These are 1.3.6 FMS-only product-pipeline hashes, before companion modules.
 S1.50 is a preserved source/standalone comparison baseline; MTK admits only
 LevelUp S1.51C with Zibomod .35 and keeps S1.50 blocked. No aircraft file was
 written while calculating these hashes; they are not simulator evidence.
@@ -167,3 +168,17 @@ scanners do not interpret marker names in data as installed patch blocks.
 This changes the serialized source, not its decoded strings or behavior.
 The pre-encoding and encoded native module compile to identical Lua 5.1
 bytecode (199,237 bytes, with the same chunk name and line numbering).
+
+## Datalink sound source (1.3.6 candidate)
+
+Zibo .35 `event:/ding_dong`, GUID `{14f2171e-c813-4d3a-819b-3a77388dacc4}`,
+uses subsound 14 `DingDong` in `Z_1.bank` (SHA-256
+`67a9e911964e11f5f3f29169246e7569429f36618e36c558a711bb8edc4abd21`).
+The decoded mono PCM source is 48 kHz / 74,240 samples, SHA-256
+`b3aeaf21016edfbe30e6c22322a2cec0328dedda4d5fb43fa0ce238c3d276f87`.
+It is preserved in `src/datalink_sound/Assets/DingDong.wav`; upstream audio is
+excluded from this repository's MIT grant. The FMOD project contains one
+custom event, distinct bank/event GUIDs and a reference to LevelUp's existing
+FMS bus `{a08424c0-8ff7-4da5-81f3-9dbbb0adf999}`. Only the additional bank ships;
+no generated Master bank is installed. `tools/build_datalink_bank.py` rebuilds
+and verifies it in temporary storage using FMOD Studio 2.02.35.

@@ -260,7 +260,9 @@
     ],
     "originalFiles": [],
     "packageId": "wahltho.zibo-40535.cpdlc",
-    "payloadPaths": [],
+    "payloadPaths": [
+      "fmod/CPDLC_Datalink.bank"
+    ],
     "recoveryInstruction": "Before switching to MTK, use the restore or uninstall procedure documented by this patch, preserving other patches. Then rescan. Instructions: https://github.com/wahltho/X-Plane-Zibo-LevelUp-737NG-CPDLC#readme.",
     "repositoryUrl": "https://github.com/wahltho/X-Plane-Zibo-LevelUp-737NG-CPDLC",
     "resultFiles": [],
@@ -344,6 +346,30 @@
       {
         "relativePath": "737_9ENG.acf",
         "text": "IMAGE EICAS/acars_message"
+      },
+      {
+        "relativePath": "fmod/737_60NG.snd",
+        "text": "/cpdlc_datalink_chime"
+      },
+      {
+        "relativePath": "fmod/737_70NG.snd",
+        "text": "/cpdlc_datalink_chime"
+      },
+      {
+        "relativePath": "fmod/737_80NG.snd",
+        "text": "/cpdlc_datalink_chime"
+      },
+      {
+        "relativePath": "fmod/737_90NG.snd",
+        "text": "/cpdlc_datalink_chime"
+      },
+      {
+        "relativePath": "fmod/737_9ENG.snd",
+        "text": "/cpdlc_datalink_chime"
+      },
+      {
+        "relativePath": "fmod/GUIDS.txt",
+        "text": "/cpdlc_datalink_chime"
       }
     ],
     "standaloneEvidencePaths": [
@@ -362,7 +388,14 @@
       "737_70NG.acf",
       "737_80NG.acf",
       "737_90NG.acf",
-      "737_9ENG.acf"
+      "737_9ENG.acf",
+      "fmod/737_60NG.snd",
+      "fmod/737_70NG.snd",
+      "fmod/737_80NG.snd",
+      "fmod/737_90NG.snd",
+      "fmod/737_9ENG.snd",
+      "fmod/GUIDS.txt",
+      "fmod/CPDLC_Datalink.bank"
     ]
   },
   "schemaVersion": 1

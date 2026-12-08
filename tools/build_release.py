@@ -31,6 +31,8 @@ PACKAGE_FILES = (
     "z_Install.py",
     "standalone_guard.py",
     "standalone-ownership.json",
+    "patches/LevelUp.datalink-sound.json",  # exact published 1.3.5 retirement contract
+    "docs/levelup-chime-1.3.6.md",
 ) + PRODUCT_MANIFESTS + MODULE_PAYLOADS
 
 

@@ -1,0 +1,26 @@
+{
+  "format": "exact-text-replacements-v1",
+  "replacements": [
+    {
+      "name": "CPDLC dedicated datalink chime bank and attachment",
+      "newLines": [
+        "REQUIRES_BANK Cabin.bank",
+        "REQUIRES_BANK CPDLC_Datalink.bank",
+        "",
+        "BEGIN_SOUND_ATTACHMENT",
+        "\tEVENT_NAME /cpdlc_datalink_chime",
+        "\tVEH_XYZ -0.250 1.592 -14.849",
+        "\tEVENT_START_COND laminar/B738/fmod/ding_dong == 1",
+        "\tEVENT_START_COND laminar/B738/fmc_beep_sound != 0",
+        "END_SOUND_ATTACHMENT",
+        "",
+        "# Spaces "
+      ],
+      "oldLines": [
+        "REQUIRES_BANK Cabin.bank",
+        "",
+        "# Spaces "
+      ]
+    }
+  ]
+}

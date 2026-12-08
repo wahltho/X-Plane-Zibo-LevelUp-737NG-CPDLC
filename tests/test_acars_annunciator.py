@@ -92,6 +92,8 @@ class Published133AcarsLifecycleTests(unittest.TestCase):
 
     def copy(self, source, root):
         paths = [FMS] + [p.name for p in source.glob("*.acf")]
+        if (source / installer.LEVELUP_ACFS[0]).exists():
+            paths += list(installer.SOUND_PATHS[:-1])
         paths += [p.relative_to(source).as_posix() for p in (source / "cockpit_3d/generic/EICAS").glob("*message*.png")]
         for relative in paths:
             dst = root / relative; dst.parent.mkdir(parents=True, exist_ok=True)
@@ -117,7 +119,7 @@ class Published133AcarsLifecycleTests(unittest.TestCase):
                         old_fms = (root / FMS).read_bytes()
                     self.cli(root, "install"); self.cli(root, "verify"); self.cli(root, "install")
                     state = json.loads(state_path.read_bytes())
-                    self.assertEqual("1.3.5", state["packageVersion"])
+                    self.assertEqual("1.3.6", state["packageVersion"])
                     if prior:
                         self.assertEqual(prior["backupRelativePath"], state["backupRelativePath"])
                         new_fms = (root / FMS).read_bytes()
@@ -126,6 +128,10 @@ class Published133AcarsLifecycleTests(unittest.TestCase):
                             new_fms = remove_operation(new_fms, spec["format"], spec)
                         self.assertEqual(old_fms, new_fms, "Only the bounded LevelUp sound delta changes Lua")
                     for item in state["files"]:
+                        if item["originalSha256"] is None:
+                            self.assertNotIn(item["relativePath"], originals)
+                            self.assertFalse((root / state["backupRelativePath"] / item["relativePath"]).exists())
+                            continue
                         self.assertEqual(originals[item["relativePath"]],
                             (root / state["backupRelativePath"] / item["relativePath"]).read_bytes())
                     for acf in installer.LEVELUP_ACFS:

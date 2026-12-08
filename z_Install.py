@@ -31,6 +31,7 @@ MANIFEST_PATH = PACKAGE_ROOT / "package-manifest.json"
 STATE_DIRECTORY = ".zibo-cpdlc-patch"
 STATE_FILENAME = "state.json"
 LEVELUP_ACFS = tuple(f"737_{variant}NG.acf" for variant in ("60", "70", "80", "90", "9E"))
+SOUND_PATHS = tuple(f"fmod/737_{v}NG.snd" for v in ("60", "70", "80", "90", "9E")) + ("fmod/GUIDS.txt", "fmod/CPDLC_Datalink.bank")
 ATC_IMAGES = ("cockpit_3d/generic/EICAS/atc_message.png", "cockpit_3d/generic/EICAS/atc_message-1.png")
 ACARS_IMAGES = ("cockpit_3d/generic/EICAS/acars_message.png", "cockpit_3d/generic/EICAS/acars_message-1.png")
 
@@ -109,6 +110,8 @@ def _validate_baselines(manifest: dict[str, Any]) -> None:
         for relative, metadata in files.items():
             for field in ("sourceSha256", "resultSha256"):
                 value = metadata.get(field)
+                if field == "sourceSha256" and value is None and _is_copy(_targets_by_path(manifest)[relative]):
+                    continue
                 if not isinstance(value, str) or len(value) != 64:
                     raise PatchError(
                         f"Invalid {field} for {baseline['id']}: {relative}"
@@ -152,9 +155,9 @@ def _detect_baseline(
     actual: dict[str, str] = {}
     for target in _unique_targets(manifest):
         path = _target_path(aircraft_root, target)
-        if not path.is_file():
+        if not path.is_file() and not _is_copy(_targets_by_path(manifest)[target["relativePath"]]):
             raise PatchError(f"Required aircraft file is missing: {target['relativePath']}")
-        actual[target["relativePath"]] = sha256_path(path)
+        actual[target["relativePath"]] = sha256_path(path) if path.is_file() else None
 
     matches = []
     for baseline in manifest["supportedBaselines"]:
@@ -181,7 +184,34 @@ def _unique_targets(manifest: dict[str, Any]) -> list[dict[str, Any]]:
     return [targets[0] for targets in _targets_by_path(manifest).values()]
 
 
-def _apply_pipeline(data: bytes, targets: list[dict[str, Any]]) -> bytes:
+def _is_copy(targets: list[dict[str, Any]]) -> bool:
+    return len(targets) == 1 and targets[0]["operation"] == "copy-file-v1"
+
+
+def _native_sound(data: bytes, targets: list[dict[str, Any]]) -> bytes:
+    # 1.3.5 used the native FMC beep as an audible fallback. Retire only that
+    # exact published block; an edited or partial block must fail preparation.
+    if targets[0]["relativePath"].endswith("/B738.a_fms.lua") and (
+        b"LevelUp routes datalink chime" in data or b"math.max(fms_msg_sound, B738DR_ding_dong)" in data
+    ):
+        legacy_path = PACKAGE_ROOT / "patches/LevelUp.datalink-sound.json"
+        if sha256_path(legacy_path) != "4a7134d21531add954ce93dad5324b06846d3bb028f79b1126a41959c0496b07":
+            raise PatchError("Published 1.3.5 sound retirement payload has changed")
+        legacy = load_json(legacy_path)
+        data = remove_operation(data, "exact-text-replacements-v1", legacy)
+    return data
+
+
+def _apply_pipeline(data: bytes | None, targets: list[dict[str, Any]]) -> bytes:
+    if _is_copy(targets):
+        target = targets[0]
+        payload = (PACKAGE_ROOT / _safe_relative_path(target["payload"])).read_bytes()
+        if sha256_bytes(payload) != target["resultSha256"] or data not in (None, payload):
+            raise PatchError("Dedicated sound bank is occupied or modified")
+        return payload
+    if data is None:
+        raise PatchError("Required text target is missing")
+    data = _native_sound(data, targets)
     for target in targets:
         payload = load_json(PACKAGE_ROOT / _safe_relative_path(target["payload"]))
         data = apply_operation(data, target["operation"], payload)
@@ -193,7 +223,11 @@ def _apply_pipeline(data: bytes, targets: list[dict[str, Any]]) -> bytes:
     return data
 
 
-def _remove_pipeline(data: bytes, targets: list[dict[str, Any]]) -> bytes:
+def _remove_pipeline(data: bytes, targets: list[dict[str, Any]]) -> bytes | None:
+    if _is_copy(targets):
+        _apply_pipeline(data, targets)
+        return None
+    data = _native_sound(data, targets)
     for target in reversed(targets):
         payload = load_json(PACKAGE_ROOT / _safe_relative_path(target["payload"]))
         data = remove_operation(data, target["operation"], payload)
@@ -210,7 +244,8 @@ def _transform_targets(
     transformed: dict[str, bytes] = {}
     baseline_files = _baseline_file_map(baseline) if baseline is not None else None
     for relative, targets in _targets_by_path(manifest).items():
-        source = _target_path(aircraft_root, targets[0]).read_bytes()
+        path = _target_path(aircraft_root, targets[0])
+        source = path.read_bytes() if path.is_file() else None
         result = _apply_pipeline(source, targets)
         actual = sha256_bytes(result)
         expected = baseline_files[relative]["resultSha256"] if baseline_files else None
@@ -317,12 +352,13 @@ def command_install(aircraft_root: Path, manifest: dict[str, Any]) -> int:
         relative = target["relativePath"]
         source = _target_path(aircraft_root, target)
         backup = backup_root / _safe_relative_path(relative)
-        owned_mkdir(backup.parent, parents=True, exist_ok=True)
-        owned_copy(source, backup)
+        if source.exists():
+            owned_mkdir(backup.parent, parents=True, exist_ok=True)
+            owned_copy(source, backup)
         state_files.append(
             {
                 "relativePath": relative,
-                "originalSha256": sha256_path(source),
+                "originalSha256": sha256_path(source) if source.exists() else None,
                 "installedSha256": sha256_bytes(transformed[relative]),
             }
         )
@@ -337,7 +373,7 @@ def command_install(aircraft_root: Path, manifest: dict[str, Any]) -> int:
                 temporary = staging_root / _safe_relative_path(relative)
                 owned_mkdir(temporary.parent, parents=True, exist_ok=True)
                 owned_write(temporary, transformed[relative])
-                os.chmod(temporary, stat.S_IMODE(destination.stat().st_mode))
+                os.chmod(temporary, stat.S_IMODE(destination.stat().st_mode) if destination.exists() else 0o644)
                 staged[relative] = temporary
             for target in _unique_targets(manifest):
                 relative = target["relativePath"]
@@ -363,6 +399,8 @@ def command_install(aircraft_root: Path, manifest: dict[str, Any]) -> int:
             destination = _target_path(aircraft_root, target)
             if backup.exists():
                 owned_copy(backup, destination)
+            elif destination.exists() and _is_copy(_targets_by_path(manifest)[relative]):
+                owned_unlink(destination)
         raise
 
     print(f"Installed {manifest['packageId']} {manifest['packageVersion']}.")
@@ -378,7 +416,7 @@ def _update_installation(
     state_paths = {item["relativePath"] for item in state.get("files", [])}
     target_paths = {target["relativePath"] for target in _unique_targets(manifest)}
     added_paths = target_paths - state_paths
-    if not state_paths or not state_paths <= target_paths or not added_paths <= set(LEVELUP_ACFS):
+    if not state_paths or not state_paths <= target_paths or not added_paths <= set(LEVELUP_ACFS + SOUND_PATHS):
         raise PatchError("Installed state target set does not match the update package")
     backup_root = aircraft_root / _safe_relative_path(state["backupRelativePath"])
     for relative in added_paths:
@@ -396,11 +434,12 @@ def _update_installation(
             temporary = staging_root / "updated" / _safe_relative_path(relative)
             owned_mkdir(temporary.parent, parents=True, exist_ok=True)
             owned_write(temporary, transformed[relative])
-            os.chmod(temporary, stat.S_IMODE(destination.stat().st_mode))
+            os.chmod(temporary, stat.S_IMODE(destination.stat().st_mode) if destination.exists() else 0o644)
             staged[relative] = temporary
             rollback_file = staging_root / "installed" / _safe_relative_path(relative)
             owned_mkdir(rollback_file.parent, parents=True, exist_ok=True)
-            owned_copy(destination, rollback_file)
+            if destination.exists():
+                owned_copy(destination, rollback_file)
             rollback[relative] = rollback_file
 
         updated_state = json.loads(json.dumps(state))
@@ -412,11 +451,12 @@ def _update_installation(
         for relative in sorted(added_paths):
             current = aircraft_root / relative
             backup = backup_root / relative
-            owned_mkdir(backup.parent, parents=True, exist_ok=True)
-            owned_copy(current, backup)
+            if current.exists():
+                owned_mkdir(backup.parent, parents=True, exist_ok=True)
+                owned_copy(current, backup)
             updated_state["files"].append({
                 "relativePath": relative,
-                "originalSha256": sha256_path(current),
+                "originalSha256": sha256_path(current) if current.exists() else None,
                 "installedSha256": sha256_bytes(transformed[relative]),
             })
 
@@ -428,6 +468,8 @@ def _update_installation(
             for relative in sorted(target_paths):
                 if rollback[relative].exists():
                     owned_copy(rollback[relative], aircraft_root / _safe_relative_path(relative))
+                elif (aircraft_root / relative).exists():
+                    owned_unlink(aircraft_root / relative)
             raise
 
     _verify_state(aircraft_root, updated_state, manifest)
@@ -480,9 +522,11 @@ def command_uninstall(aircraft_root: Path, manifest: dict[str, Any]) -> int:
             relative = item["relativePath"]
             temporary = staging_root / _safe_relative_path(relative)
             owned_mkdir(temporary.parent, parents=True, exist_ok=True)
-            temporary.write_bytes(transformed[relative])
+            if transformed[relative] is not None:
+                owned_write(temporary, transformed[relative])
             current = aircraft_root / _safe_relative_path(relative)
-            os.chmod(temporary, stat.S_IMODE(current.stat().st_mode))
+            if temporary.exists():
+                os.chmod(temporary, stat.S_IMODE(current.stat().st_mode))
             staged[relative] = temporary
             rollback_file = staging_root / "installed" / _safe_relative_path(relative)
             owned_mkdir(rollback_file.parent, parents=True, exist_ok=True)
@@ -491,7 +535,10 @@ def command_uninstall(aircraft_root: Path, manifest: dict[str, Any]) -> int:
         try:
             for item in state["files"]:
                 relative = item["relativePath"]
-                owned_replace(staged[relative], aircraft_root / _safe_relative_path(relative))
+                if transformed[relative] is None:
+                    owned_unlink(aircraft_root / _safe_relative_path(relative))
+                else:
+                    owned_replace(staged[relative], aircraft_root / _safe_relative_path(relative))
         except Exception:
             for item in state["files"]:
                 relative = item["relativePath"]

@@ -357,6 +357,8 @@ class Guard:
             if not any(covered(p, relative) for p in self.targets):
                 raise OwnershipError("Standalone state contains an undeclared target: " + relative)
             expected = item["originalSha256"]
+            if expected is None and read(self.root, item["backupRelativePath"]) is not None:
+                raise OwnershipError("Original absence has an unexpected backup: " + relative)
             if expected is not None:
                 data = read(self.root, item["backupRelativePath"])
                 if digest(data) != expected or ("originalSize" in item and len(data) != item["originalSize"]):

@@ -1,22 +1,18 @@
-# CPDLC 1.3.5 — Experimental Beta
+# CPDLC 1.3.6 — Experimental Beta
 
-Fixes the missing LevelUp notification sound reported after the ACARS visual
-indicator was added in 1.3.4. The native FMS already raises its datalink chime
-signal, but the LevelUp sound definitions only listen to the normal FMS sound
-output. A bounded LevelUp-only Lua change combines those inputs at that output.
+Corrects the LevelUp ACARS/weather notification tone reported after 1.3.5.
+The previous fallback played the native FMC beep. This release uses Zibo's
+identified `DingDong` sample (mono, 48 kHz, 1.546667 seconds), encoded losslessly
+in a dedicated, one-event `CPDLC_Datalink.bank`.
 
-- ACARS/weather arrivals reach the existing LevelUp FMS notification event in
-  all five variants. The existing FMC beep setting must be enabled.
-- Normal FMC alerts remain supported. Simultaneous inputs use one sound output;
-  the native timers clear it independently of unread message indications.
-- All 62 existing payloads, the ATC/ACARS visual cues, companion patches and
-  Zibo sound routing are retained. No FMOD banks, SND files, images or complete
-  aircraft files are redistributed or replaced.
-- Requires MTK 0.33.0 or newer and catalog 2.0.13 or newer. Refresh the catalog,
-  update CPDLC and restart X-Plane. LevelUp S1.50 remains blocked in MTK.
+- Adds the bank and bounded SND/GUID bindings for all five LevelUp variants.
+- Retires the exact 1.3.5 Lua fallback and preserves ordinary FMC alerts.
+- Uses LevelUp's existing FMS mixer bus and the existing FMC beep enable setting.
+- Keeps native sound banks, ATC/ACARS visuals, companion modules and Zibo routing.
+- Requires MTK 0.33.0 and catalog 2.0.15; S1.50 remains blocked in MTK.
 
-This is an Experimental Beta. Offline Lua and actual MTK lifecycle qualification
-are documented in `docs/levelup-sound-1.3.5.md`; they do not establish audible
-simulator acceptance. Please verify notification sound and its volume in the
-simulator on a separate aircraft copy. Simulator, physical CDU and live
-Hoppie/SayIntentions acceptance remain open. No aircraft deployment is included.
+Verification is deliberately limited to the changed sound and its installation:
+source rebuild, exact PCM identity, offline FMOD playback with original LevelUp
+banks, and the 1.3.5 update/removal path in disposable aircraft copies. See [the qualification report](https://github.com/wahltho/X-Plane-Zibo-LevelUp-737NG-CPDLC/blob/v1.3.6/docs/levelup-chime-1.3.6.md) for results and hashes. Offline playback establishes
+sound identity, not simulator or real-aircraft acceptance. Simulator, physical
+CDU and live-provider acceptance remain open. No aircraft deployment is included.

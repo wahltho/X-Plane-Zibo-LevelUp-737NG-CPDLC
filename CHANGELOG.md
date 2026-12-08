@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.6 (Experimental Beta, 2026-12-08)
+
+- Replace LevelUp 1.3.5's FMC-beep fallback with the verified Zibo DingDong
+  sample in a dedicated one-event FMOD bank; retain native banks and FMC alerts.
+- Add bounded SND/GUID ownership and original-absence handling for the new bank.
+- Prepare catalog 2.0.15 for the additional sound targets.
+
 ## 1.3.5 (Experimental Beta, 2026-12-08)
 
 - Route LevelUp's native datalink chime through its existing FMS sound output,

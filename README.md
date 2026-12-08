@@ -5,19 +5,17 @@ FMS datalink pages of supported Zibo and LevelUp 737NG aircraft. It does not
 contain complete Zibo, LevelUp or X-Plane aircraft files and does not modify
 `zibomod.xpl`, the tablet or the Hoppie transport plugin.
 
-**1.3.5 — Experimental Beta.** Restores LevelUp ACARS/weather notification
-sounds by routing the existing datalink chime signal through LevelUp's native
-FMS sound event. The FMC beep setting controls this sound. Normal FMC alerts
-and simultaneous notifications share one output; no sound banks or sound files
-are replaced. The Upper DU ATC and ACARS indications from 1.3.4 are retained.
-All 62 existing payloads remain unchanged; one LevelUp-only Lua delta is added.
-Zibo retains its native sound routing.
+**1.3.6 — Experimental Beta.** Corrects the LevelUp
+ACARS/weather notification tone using the verified Zibo `DingDong` sample in a
+separate FMOD bank. It retires 1.3.5's FMC-beep fallback, retains ordinary FMC
+alerts and the native LevelUp sound banks, and respects the FMC beep setting.
+The ATC/ACARS indications and Zibo routing are retained.
 
-Use **MTK 0.33.0 or newer and catalog 2.0.13 or newer**. Refresh the catalog,
-update CPDLC, then restart X-Plane. LevelUp S1.50 remains blocked in MTK.
-Please test on a separate aircraft copy. Audible simulator acceptance, physical
-CDU and live Hoppie/SayIntentions tests remain open. See
-[RELEASE_NOTES.md](RELEASE_NOTES.md) for changes and test limits.
+Use **MTK 0.33.0 or newer with catalog 2.0.15** for this release.
+Restart X-Plane after updating. LevelUp S1.50 remains blocked in MTK.
+The tone was checked offline with LevelUp's original sound banks. Audible
+simulator acceptance, physical CDU and live Hoppie/SayIntentions tests remain
+open. See [RELEASE_NOTES.md](RELEASE_NOTES.md).
 
 ## Behavior
 

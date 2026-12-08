@@ -1,0 +1,18 @@
+{
+  "format": "exact-text-replacements-v1",
+  "replacements": [
+    {
+      "name": "CPDLC dedicated datalink bank and event GUIDs",
+      "newLines": [
+        "{7f158b59-1bb6-4e24-a9ca-f53ba85216e5} bank:/Cabin",
+        "{2d705ea6-33c6-4d0c-bd20-19c26002041e} bank:/CPDLC_Datalink",
+        "{1ef21f6e-2193-421e-b281-29a47814c235} event:/cpdlc_datalink_chime",
+        "{288cd365-fedd-4e1b-a1e0-43e39a9f4fbb} bank:/LEAP"
+      ],
+      "oldLines": [
+        "{7f158b59-1bb6-4e24-a9ca-f53ba85216e5} bank:/Cabin",
+        "{288cd365-fedd-4e1b-a1e0-43e39a9f4fbb} bank:/LEAP"
+      ]
+    }
+  ]
+}

@@ -4,7 +4,14 @@
     "737_70NG.acf",
     "737_80NG.acf",
     "737_90NG.acf",
-    "737_9ENG.acf"
+    "737_9ENG.acf",
+    "fmod/737_60NG.snd",
+    "fmod/737_70NG.snd",
+    "fmod/737_80NG.snd",
+    "fmod/737_90NG.snd",
+    "fmod/737_9ENG.snd",
+    "fmod/GUIDS.txt",
+    "fmod/CPDLC_Datalink.bank"
   ],
   "aircraftFamilies": [
     "LevelUp 737NG Series for X-Plane 12"
@@ -330,9 +337,39 @@
           "size": 992
         },
         {
-          "path": "patches/LevelUp.datalink-sound.json",
-          "sha256": "4a7134d21531add954ce93dad5324b06846d3bb028f79b1126a41959c0496b07",
-          "size": 664
+          "path": "patches/LevelUp.datalink-737_60NG.json",
+          "sha256": "9b7da3023458f692aaf5daaea8062cc6fccb66202217ff682eb5d0de838e833a",
+          "size": 680
+        },
+        {
+          "path": "patches/LevelUp.datalink-737_70NG.json",
+          "sha256": "3202f906b0c769103f92c03f0382754de93221f1cee0697e9122fd5f58a3d0df",
+          "size": 680
+        },
+        {
+          "path": "patches/LevelUp.datalink-737_80NG.json",
+          "sha256": "d7d58287ebc17d7f5853ed72e1f369d52e8cadec8bb9ebf35f38c093091e2d8d",
+          "size": 680
+        },
+        {
+          "path": "patches/LevelUp.datalink-737_90NG.json",
+          "sha256": "5e8b42288ad964683a58b780e7a433d00d5b5e071e180f6e51181e2aea856ce6",
+          "size": 680
+        },
+        {
+          "path": "patches/LevelUp.datalink-737_9ENG.json",
+          "sha256": "5e8b42288ad964683a58b780e7a433d00d5b5e071e180f6e51181e2aea856ce6",
+          "size": 680
+        },
+        {
+          "path": "patches/LevelUp.datalink-guids.json",
+          "sha256": "0751d42d5c5ccf76723098e356c946a27e9f0ab574caba7bd0f8c73ba254f4d2",
+          "size": 595
+        },
+        {
+          "path": "patches/CPDLC_Datalink.bank",
+          "sha256": "5869d4ff5ce6d83956a31fb5f897eb89bea5c6d41c24ddcabd7590d37071b9e1",
+          "size": 150432
         }
       ],
       "policy": "optional",
@@ -760,8 +797,45 @@
         },
         {
           "operation": "exact-text-replacements-v1",
-          "payload": "patches/LevelUp.datalink-sound.json",
-          "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua",
+          "payload": "patches/LevelUp.datalink-737_60NG.json",
+          "relativePath": "fmod/737_60NG.snd",
+          "sourceSha256": []
+        },
+        {
+          "operation": "exact-text-replacements-v1",
+          "payload": "patches/LevelUp.datalink-737_70NG.json",
+          "relativePath": "fmod/737_70NG.snd",
+          "sourceSha256": []
+        },
+        {
+          "operation": "exact-text-replacements-v1",
+          "payload": "patches/LevelUp.datalink-737_80NG.json",
+          "relativePath": "fmod/737_80NG.snd",
+          "sourceSha256": []
+        },
+        {
+          "operation": "exact-text-replacements-v1",
+          "payload": "patches/LevelUp.datalink-737_90NG.json",
+          "relativePath": "fmod/737_90NG.snd",
+          "sourceSha256": []
+        },
+        {
+          "operation": "exact-text-replacements-v1",
+          "payload": "patches/LevelUp.datalink-737_9ENG.json",
+          "relativePath": "fmod/737_9ENG.snd",
+          "sourceSha256": []
+        },
+        {
+          "operation": "exact-text-replacements-v1",
+          "payload": "patches/LevelUp.datalink-guids.json",
+          "relativePath": "fmod/GUIDS.txt",
+          "sourceSha256": []
+        },
+        {
+          "operation": "copy-file-v1",
+          "payload": "patches/CPDLC_Datalink.bank",
+          "relativePath": "fmod/CPDLC_Datalink.bank",
+          "resultSha256": "5869d4ff5ce6d83956a31fb5f897eb89bea5c6d41c24ddcabd7590d37071b9e1",
           "sourceSha256": []
         }
       ]
@@ -769,7 +843,7 @@
   ],
   "packageId": "wahltho.zibo-40535.cpdlc",
   "packageType": "compatibilityPackage",
-  "packageVersion": "1.3.5",
+  "packageVersion": "1.3.6",
   "payloads": [
     {
       "path": "patches/B738.a_fms.lua.json",
@@ -1082,9 +1156,39 @@
       "size": 992
     },
     {
-      "path": "patches/LevelUp.datalink-sound.json",
-      "sha256": "4a7134d21531add954ce93dad5324b06846d3bb028f79b1126a41959c0496b07",
-      "size": 664
+      "path": "patches/LevelUp.datalink-737_60NG.json",
+      "sha256": "9b7da3023458f692aaf5daaea8062cc6fccb66202217ff682eb5d0de838e833a",
+      "size": 680
+    },
+    {
+      "path": "patches/LevelUp.datalink-737_70NG.json",
+      "sha256": "3202f906b0c769103f92c03f0382754de93221f1cee0697e9122fd5f58a3d0df",
+      "size": 680
+    },
+    {
+      "path": "patches/LevelUp.datalink-737_80NG.json",
+      "sha256": "d7d58287ebc17d7f5853ed72e1f369d52e8cadec8bb9ebf35f38c093091e2d8d",
+      "size": 680
+    },
+    {
+      "path": "patches/LevelUp.datalink-737_90NG.json",
+      "sha256": "5e8b42288ad964683a58b780e7a433d00d5b5e071e180f6e51181e2aea856ce6",
+      "size": 680
+    },
+    {
+      "path": "patches/LevelUp.datalink-737_9ENG.json",
+      "sha256": "5e8b42288ad964683a58b780e7a433d00d5b5e071e180f6e51181e2aea856ce6",
+      "size": 680
+    },
+    {
+      "path": "patches/LevelUp.datalink-guids.json",
+      "sha256": "0751d42d5c5ccf76723098e356c946a27e9f0ab574caba7bd0f8c73ba254f4d2",
+      "size": 595
+    },
+    {
+      "path": "patches/CPDLC_Datalink.bank",
+      "sha256": "5869d4ff5ce6d83956a31fb5f897eb89bea5c6d41c24ddcabd7590d37071b9e1",
+      "size": 150432
     }
   ],
   "repositoryUrl": "https://github.com/wahltho/X-Plane-Zibo-LevelUp-737NG-CPDLC",
@@ -1104,7 +1208,7 @@
       "AOC free text with explicit Hoppie station, four message lines, VERIFY and direct telex transmission independent of ATC logon",
       "known baseline reporting plus structural validation of every owned patch block",
       "native Upper DU ATC MSG and ACARS MSG instruments in all five LevelUp ACF variants",
-      "LevelUp datalink notifications through the existing native FMS sound event"
+      "LevelUp datalink notifications through the verified DingDong sample in a dedicated FMOD bank"
     ],
     "notIncluded": [
       "changes to the Hoppie transport plugin, the tablet or zibomod.xpl",
@@ -1118,7 +1222,7 @@
       "files": [
         {
           "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua",
-          "resultSha256": "806818dbdfbe224854ce34bdd59e5310d6b19a810dcdda7739d3d60cec334f50",
+          "resultSha256": "2c58ea12ef98305eea19b4592a204aa66e0b5f4c211cdc4f7e682d8f80922cdf",
           "sourceSha256": "757057120c2953a9cdefbfebcd593bdb4fd9636721328fb1ce6d6550f8f49384"
         },
         {
@@ -1145,6 +1249,41 @@
           "relativePath": "737_9ENG.acf",
           "resultSha256": "83da213e4d73f3bb71f4cd042365a08a7299d6953fa60ea8e07c0257eadef104",
           "sourceSha256": "7f2b53652a9e42070e6167f05809513a4b1e018e8c76ef16caa4d0ab00d50e1f"
+        },
+        {
+          "relativePath": "fmod/737_60NG.snd",
+          "resultSha256": "d09030fd7ee4844ac03a284621dfdb578141dd300c67b144592ff567a94a8719",
+          "sourceSha256": "759fa2b4e5b9cf8d7d49d68abf0d548eed2eef450e6f35b7ab652832efab2fe4"
+        },
+        {
+          "relativePath": "fmod/737_70NG.snd",
+          "resultSha256": "d740ed235a2242856c919ae8a147c54c9d5fecedf1580ac66099f00baa5ff888",
+          "sourceSha256": "60d5ee6aeaf9672568621a16bf82f5ac5d8e6eb7fc258237d49b60062b81e05d"
+        },
+        {
+          "relativePath": "fmod/737_80NG.snd",
+          "resultSha256": "02746c21da8ca4fdaffa06e14621eb9b83c38393ddb00d4b280d95cbdb0e79a0",
+          "sourceSha256": "554b427642fb0b4dfc1cfd1d76fcd2a9208c755de67b63bb3e5459bd8fbf943d"
+        },
+        {
+          "relativePath": "fmod/737_90NG.snd",
+          "resultSha256": "5a1cf64ce63819109a0312b063f5918d2db155e422d92138ec4bd743e091dbc9",
+          "sourceSha256": "f6d72ac9f565a2f2d176867bc3327e778dd02a1c804af1d1ba1d5b5860c6de9c"
+        },
+        {
+          "relativePath": "fmod/737_9ENG.snd",
+          "resultSha256": "654700ace4a75d33cd7cd03a433716fab87f63eab812c8f01417d4979b6b9eb3",
+          "sourceSha256": "a063795a0f3b1976d474ef8c37d359377ab43f46aaaaf13ebedb50cd8744e7a5"
+        },
+        {
+          "relativePath": "fmod/GUIDS.txt",
+          "resultSha256": "06a0531e06c2a38f9193660f8edf29ebcf531cdae3d0ea5df47e5f04eb367803",
+          "sourceSha256": "f0c62903fce2f9e97870f41d52bbd5d88838c5e2e4d84dbaef4e709927f84599"
+        },
+        {
+          "relativePath": "fmod/CPDLC_Datalink.bank",
+          "resultSha256": "5869d4ff5ce6d83956a31fb5f897eb89bea5c6d41c24ddcabd7590d37071b9e1",
+          "sourceSha256": null
         }
       ],
       "id": "levelup-v2.s1.50",
@@ -1508,8 +1647,39 @@
     },
     {
       "operation": "exact-text-replacements-v1",
-      "payload": "patches/LevelUp.datalink-sound.json",
-      "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua"
+      "payload": "patches/LevelUp.datalink-737_60NG.json",
+      "relativePath": "fmod/737_60NG.snd"
+    },
+    {
+      "operation": "exact-text-replacements-v1",
+      "payload": "patches/LevelUp.datalink-737_70NG.json",
+      "relativePath": "fmod/737_70NG.snd"
+    },
+    {
+      "operation": "exact-text-replacements-v1",
+      "payload": "patches/LevelUp.datalink-737_80NG.json",
+      "relativePath": "fmod/737_80NG.snd"
+    },
+    {
+      "operation": "exact-text-replacements-v1",
+      "payload": "patches/LevelUp.datalink-737_90NG.json",
+      "relativePath": "fmod/737_90NG.snd"
+    },
+    {
+      "operation": "exact-text-replacements-v1",
+      "payload": "patches/LevelUp.datalink-737_9ENG.json",
+      "relativePath": "fmod/737_9ENG.snd"
+    },
+    {
+      "operation": "exact-text-replacements-v1",
+      "payload": "patches/LevelUp.datalink-guids.json",
+      "relativePath": "fmod/GUIDS.txt"
+    },
+    {
+      "operation": "copy-file-v1",
+      "payload": "patches/CPDLC_Datalink.bank",
+      "relativePath": "fmod/CPDLC_Datalink.bank",
+      "resultSha256": "5869d4ff5ce6d83956a31fb5f897eb89bea5c6d41c24ddcabd7590d37071b9e1"
     }
   ]
 }

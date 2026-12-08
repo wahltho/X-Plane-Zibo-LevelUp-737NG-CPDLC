@@ -57,7 +57,7 @@ class DatalinkSoundTests(unittest.TestCase):
         for duplicate in (False, True):
             with self.subTest(duplicate=duplicate), tempfile.TemporaryDirectory() as name:
                 root = Path(name)
-                paths = [FMS, *installer.LEVELUP_ACFS, *installer.ATC_IMAGES, *installer.ACARS_IMAGES]
+                paths = [FMS, *installer.LEVELUP_ACFS, *installer.ATC_IMAGES, *installer.ACARS_IMAGES, *installer.SOUND_PATHS[:-1]]
                 for relative in paths:
                     dest = root / relative
                     dest.parent.mkdir(parents=True, exist_ok=True)
@@ -67,13 +67,13 @@ class DatalinkSoundTests(unittest.TestCase):
                                         "--aircraft-root", str(root)], capture_output=True, text=True, timeout=180)
                     self.assertEqual(code, r.returncode, r.stdout + r.stderr)
                 cli("install", 0)
-                path = root / FMS
+                path = root / installer.SOUND_PATHS[2]
                 if duplicate:
-                    block = json.loads(PAYLOAD.read_bytes())["replacements"][0]["newLines"]
+                    block = json.loads((ROOT / "patches/LevelUp.datalink-737_80NG.json").read_bytes())["replacements"][0]["newLines"]
                     path.write_bytes(path.read_bytes() + ("\n" + "\n".join(block) + "\n").encode())
                 else:
-                    path.write_bytes(path.read_bytes().replace(b"math.max(fms_msg_sound, B738DR_ding_dong)",
-                                                             b"math.max(fms_msg_sound, 0)"))
+                    path.write_bytes(path.read_bytes().replace(b"laminar/B738/fmod/ding_dong == 1",
+                                                             b"laminar/B738/fmod/ding_dong == 0"))
                 before = snapshot(root)
                 for action in ("install", "uninstall"):
                     cli(action, 1)

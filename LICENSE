@@ -22,5 +22,5 @@ SOFTWARE.
 
 This license covers the original installer, declarative patch descriptions
 and supporting documentation in this repository. Zibo, LevelUp and X-Plane
-aircraft files are not part of this repository and are not covered by this
-license.
+aircraft files are not covered by this license. The upstream DingDong audio
+sample and its encoded sound-bank content are also excluded from this grant.
