@@ -17,7 +17,7 @@ class PackageContractTests(unittest.TestCase):
         )
         self.assertEqual(6, manifest["schemaVersion"])
         self.assertEqual("compatibilityPackage", manifest["packageType"])
-        self.assertEqual("1.3.6", manifest["packageVersion"])
+        self.assertEqual("1.3.7", manifest["packageVersion"])
         self.assertEqual(
             ["zibo-737ng", "levelup-737ng"],
             manifest["supportedProducts"],

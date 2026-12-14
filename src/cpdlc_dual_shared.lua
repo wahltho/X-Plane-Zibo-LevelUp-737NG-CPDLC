@@ -96,6 +96,29 @@ local function stale_server_owner()
 	return true
 end
 
+function D.weather_report_matches(icao, kind)
+	local job = H.server_req_status == 1 and server_jobs[1] or nil
+	local item = D.weather
+	if not job or job.sim or not item or not item.published or job.envelope ~= item then return false end
+	local command, station = string.match(item.packet, "^(%u+) (%u%u%u%u)")
+	local expected = command == "METAR" and "METAR" or "ATIS"
+	return station == icao and kind == expected
+end
+
+function D.complete_weather(source)
+	local job = H.server_req_status == 1 and server_jobs[1] or nil
+	local item = D.weather
+	if not job or job.sim or not item or not item.published or job.envelope ~= item then return end
+	local kind = H.server_req_type[1]
+	if not ((source == 3 and (kind == 1 or kind == 2)) or (source == 2 and kind == 3)) then return end
+	-- INFO has been stored by the native parser, not merely taken from the
+	-- outbox. Preserve its METAR index advance, but release the receive latch.
+	H.receive_msg, H.acars_timeout_timer = 0, 0
+	H.acars_atis_status = kind == 1 and 0 or 5
+	stale_server_owner()
+	D.weather, job.envelope = nil, nil
+end
+
 local function discard_server_jobs()
 	local count, kept, fields = H.server_req_n or 0, {}, {}
 	local active = H.server_req_status == 1
@@ -712,6 +735,7 @@ function D.before_tick()
 	-- Suppress the native writer even for invalid identities and unknown tuples.
 	H.hbdr_callsign_old = callsign()
 	D.flush()
+	if D.consume_unmatched_weather_info then D.consume_unmatched_weather_info() end
 	parked_logon = nil
 	if unpublished_logon() then
 		parked_logon = {owner = D.logon, phase = H.atc_logon_state, timer = H.atc_logon_timer}
@@ -795,7 +819,11 @@ function D.install_callbacks()
 			and ((H.atc_atis_req_n or 0) ~= 0 or (H.acars_atis_req_n or 0) ~= 0
 				or (H.acars_metar_req_n or 0) ~= 0) then return end
 		local count = H.server_req_n or 0
+		local start_metar = H.server_req_status == 0 and count > 0 and H.server_req_type[1] == 1
 		local result = original.server_req(...)
+		-- Reset at activation, not enqueue: a later job must not rearm the
+		-- currently running multi-ICAO request or inherit its sent flags.
+		if start_metar and H.server_req_status == 1 then H.acars_metar_req_send = {0, 0, 0} end
 		if (H.server_req_n or 0) < count then table.remove(server_jobs, 1) end
 		return result
 	end end

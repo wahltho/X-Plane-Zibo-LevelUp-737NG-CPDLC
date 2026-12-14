@@ -34,6 +34,10 @@ SCENARIOS = (
     "intentional_response", "native_lifecycle", "reconnect_lifecycle", "logon_attempt_lifecycle",
     "logon_accept_admission", "verify_edit_lifecycle", "verify_restore_lifecycle", "pagination_wrap",
     "preview_frame_isolation", "message_annunciators", "datalink_sound",
+    "helper_weather_publication", "helper_weather_repeated", "helper_weather_sequence",
+    "helper_weather_lifecycle", "helper_weather_info_isolation",
+    "helper_weather_dual_ui", "helper_weather_queued", "helper_weather_legacy",
+    "helper_weather_mismatch",
 )
 FUNCTION = re.compile(r"^function\s+([A-Za-z_]\w*)\s*\([^\r\n]*\)\s*$")
 ASSIGNMENT = re.compile(r"^([A-Za-z_]\w*)\s*=\s*(.*?)\s*$")
@@ -180,6 +184,7 @@ def _fixture(stock: bytes, installed: bytes) -> dict[str, object]:
         "add_fmc_msg", "delete_fmc_msg", "del_other_fmc_msg", "del_key_inop",
         "add_req_msg", "del_req_msg", "server_req", "server_add_req",
         "atc_atis_req", "acars_atis_req", "acars_metar_req", "acars_metar_sim_req", "dlnk_sel",
+        "rst_vhf_prog",
         "B738_init2", "str_to_pos_irs_icao", "calc_mac", "calc_zfw_mac",
         "null_fix_data", "gpu_test_reset",
     }

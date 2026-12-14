@@ -33,6 +33,7 @@ PACKAGE_FILES = (
     "standalone-ownership.json",
     "patches/LevelUp.datalink-sound.json",  # exact published 1.3.5 retirement contract
     "docs/levelup-chime-1.3.6.md",
+        "docs/helper-weather-1.3.7.md",
 ) + PRODUCT_MANIFESTS + MODULE_PAYLOADS
 
 

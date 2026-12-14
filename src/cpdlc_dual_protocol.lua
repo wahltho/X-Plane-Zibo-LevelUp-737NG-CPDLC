@@ -44,6 +44,16 @@ local function frame(buffer)
 		response = response_class[normalize(attribute)] or 0, attribute = normalize(attribute), text = text}
 end
 
+local function weather_report(text)
+	local icao, kind = string.match(text, "^(%u%u%u%u) (%u+) REPORT%f[%s%z]")
+	if kind == "METAR" or kind == "ATIS" then return icao, kind end
+end
+
+local function complete_weather(message, source)
+	local icao, kind = weather_report(message.text)
+	if not icao or D.weather_report_matches(icao, kind) then D.complete_weather(source) end
+end
+
 local function preliminary(text)
 	local value = normalize(text)
 	value = string.gsub(value, "%s+", " ")
@@ -145,10 +155,33 @@ function D.install_protocol()
 	assert(type(D.reset_shared) == "function", "protocol requires forced shared teardown")
 	local native_parse = H.parse_cpdlc
 	assert(type(native_parse) == "function", "protocol requires the native TELEX/AOC parser")
+	D.consume_unmatched_weather_info = function()
+		if H.B738DR_cpdlc == 0 or (H.B738DR_cpdlc == 1 and H.B738DR_com3_data == 0)
+			or H.HBDR_ready == 0 or H.HBDR_comm_ready == 0 or H.HBDR_poll_queue_clear ~= 0
+			or H.HBDR_poll_message_from ~= "acars" or H.HBDR_poll_message_type ~= "info" then return end
+		local text = H.HBDR_poll_message_packet
+		if type(text) ~= "string" then return end
+		local icao, kind = weather_report(text)
+		if not icao or D.weather_report_matches(icao, kind) then return end
+		-- A visibly unrelated report remains readable ACARS information. Consume
+		-- it before the native dispatcher can change the active weather owner.
+		local receive = H.receive_msg
+		H.receive_msg = 0
+		local ok, result = pcall(native_parse, "/data2/99//N/" .. text, kind, 3)
+		H.receive_msg = receive
+		if not ok then error(result, 0) end
+		H.HBDR_poll_queue_clear = 1
+	end
 	H.parse_cpdlc = function(buffer, from, source)
 		-- These two native branches cannot mutate a CPDLC session or correlate
 		-- a downlink. Retain their full formatting and ACARS receive lifecycle.
-		if source == 1 or source == 3 then return native_parse(buffer, from, source) end
+		if source == 1 then return native_parse(buffer, from, source) end
+		if source == 3 then
+			local result = native_parse(buffer, from, source)
+			local message = frame(buffer)
+			if message then complete_weather(message, source) end
+			return result
+		end
 		if source ~= 0 and source ~= 2 then return false end
 		local message = frame(buffer)
 		if not message then return false end
@@ -167,9 +200,10 @@ function D.install_protocol()
 				end
 			end
 		end
-		-- Source2 is ATIS/INFO text: never session control, request completion
+		-- Source2 is ATIS/INFO text: never session control, downlink correlation
 		-- or a response-requiring CPDLC clearance, regardless of its payload.
 		insert_uplink(message, sender, source)
+		if source == 2 then complete_weather(message, source) end
 		return true
 	end
 	installed = true

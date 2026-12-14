@@ -5,13 +5,13 @@ FMS datalink pages of supported Zibo and LevelUp 737NG aircraft. It does not
 contain complete Zibo, LevelUp or X-Plane aircraft files and does not modify
 `zibomod.xpl`, the tablet or the Hoppie transport plugin.
 
-**1.3.6 — Experimental Beta.** Corrects the LevelUp
-ACARS/weather notification tone using the verified Zibo `DingDong` sample in a
-separate FMOD bank. It retires 1.3.5's FMC-beep fallback, retains ordinary FMC
-alerts and the native LevelUp sound banks, and respects the FMC beep setting.
-The ATC/ACARS indications and Zibo routing are retained.
+**1.3.7 — Experimental Beta.** Corrects inherited weather-request completion,
+repeated METAR requests and multi-ICAO progression. Qualifies the existing
+bridge interface for optional Helper weather providers without adding a
+provider API, credentials or network implementation to Lua. Retains the
+LevelUp DingDong bank, ATC/ACARS indications and existing CPDLC/TELEX behavior.
 
-Use **MTK 0.33.0 or newer with catalog 2.0.15** for this release.
+Use **MTK 0.33.0 or newer with catalog 2.0.17** for this release.
 Restart X-Plane after updating. LevelUp S1.50 remains blocked in MTK.
 The tone was checked offline with LevelUp's original sound banks. Audible
 simulator acceptance, physical CDU and live Hoppie/SayIntentions tests remain
@@ -74,6 +74,34 @@ options and `zibomod.xpl` are not changed.
 Captain and First Officer have separate page navigation, drafts, pagination
 and scratchpads, with one shared aircraft session, message store and transport.
 The patch adds the missing FO ATC page controls. FMC COMM ATIS is not added.
+
+## Optional Helper providers
+
+The public Lua patch uses the existing `hoppiebridge/*` interface. Provider
+selection, credentials, HTTP and weather translation belong to the transport
+Helper, optionally configured through YAL. Neither YAL nor this patch is a
+requirement for the standalone Helper; the private C++ port is not a dependency.
+Lua does not select SayIntentions or implement its network/weather API.
+
+Weather requests retain `SERVER/inforeq` with `METAR`, `VATATIS` or
+`IVAOATIS`, including the existing departure/arrival fallback suffixes.
+Helper weather replies use `from=acars`, `type=info` and a labeled
+`<ICAO> METAR REPORT ...` or `<ICAO> ATIS REPORT ...`, including
+`REPORT UNAVAILABLE`. They remain information, not CPDLC clearances.
+Recognizably unrelated report types/stations remain readable ACARS information
+without closing the active weather request.
+CPDLC and TELEX use the same transport interface as before.
+
+An emptied outbox means only that the Helper took the message, not that a
+server delivered it. There is no delivery ACK or immutable weather request ID
+in this interface. Late replies after an unobservable request change cannot
+be assigned with a guarantee. No new request/ACK interface is required.
+
+Version 1.3.7 fixes inherited METAR completion and
+send-flag reuse, plus the ATC-ATIS completion timer. Qualification, tested
+boundaries and remaining live-provider acceptance are recorded in
+[the Helper qualification](Documentation/investigations/2026-12-14-helper-si-qualification.md).
+Version 1.3.6 is unchanged; 1.3.7 is a separate Experimental Beta archive.
 
 ## Local aircraft source
 

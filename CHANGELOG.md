@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.3.7 (Experimental Beta, 2026-12-14)
+
+- Complete each METAR reply, advance multiple ICAOs and reset send flags at
+  actual job activation so identical follow-up requests can publish again.
+- Complete ATC ATIS timers without waiting for a spurious timeout.
+- Keep visibly unrelated METAR/ATIS information readable without closing the
+  active request or mutating CPDLC sessions, responses or route clearances.
+- Qualify immediate Helper outbox takeover as acceptance, not server delivery.
+  Preserve SERVER/inforeq, CPDLC/TELEX and optional upstream-compatible helpers.
+- Add exact published predecessor hashes for safe standalone updates; retain
+  existing ownership, LevelUp indications and DingDong assets.
+- Prepare catalog 2.0.17; isolated lifecycle and interpreter tests are not
+  simulator, physical CDU or live-provider acceptance.
+
 ## 1.3.6 (Experimental Beta, 2026-12-08)
 
 - Replace LevelUp 1.3.5's FMC-beep fallback with the verified Zibo DingDong

@@ -6,13 +6,13 @@ The deltas were derived from locally preserved, untouched stock aircraft
 files. Complete upstream aircraft scripts, ACFs and native sound banks are
 not distributed by this repository.
 
-| Baseline | File | Source SHA-256 | 1.3.6 installed SHA-256 |
+| Baseline | File | Source SHA-256 | 1.3.7 installed SHA-256 |
 |---|---|---|---|
-| Zibo B737-800X 4.05.35 | `B738.a_fms.lua` | `ff313b0e88c62845ad1c4a2b1f4bd599f57d8799e8d6707bfc10a3369fd63a8e` | `fb8bd6afa9481273aa36aa3f57c46f03c980a274d6dfd1c893a7d6ba26fc7ce6` |
-| LevelUp 737NG Series V2.S1.50 | `B738.a_fms.lua` | `757057120c2953a9cdefbfebcd593bdb4fd9636721328fb1ce6d6550f8f49384` | `2c58ea12ef98305eea19b4592a204aa66e0b5f4c211cdc4f7e682d8f80922cdf` |
-| LevelUp 737NG Series V2.S1.51C | `B738.a_fms.lua` | `ff313b0e88c62845ad1c4a2b1f4bd599f57d8799e8d6707bfc10a3369fd63a8e` | `fb8bd6afa9481273aa36aa3f57c46f03c980a274d6dfd1c893a7d6ba26fc7ce6` |
+| Zibo B737-800X 4.05.35 | `B738.a_fms.lua` | `ff313b0e88c62845ad1c4a2b1f4bd599f57d8799e8d6707bfc10a3369fd63a8e` | `63b7be3a92e1366f52f693ca9cc5b10a4341a766da464a158e5a0c39a23ed930` |
+| LevelUp 737NG Series V2.S1.50 | `B738.a_fms.lua` | `757057120c2953a9cdefbfebcd593bdb4fd9636721328fb1ce6d6550f8f49384` | `4c9e8d0f80c2e54c8a51e8ed4174064b3f3c926c63510c31093fbf91112646b5` |
+| LevelUp 737NG Series V2.S1.51C | `B738.a_fms.lua` | `ff313b0e88c62845ad1c4a2b1f4bd599f57d8799e8d6707bfc10a3369fd63a8e` | `63b7be3a92e1366f52f693ca9cc5b10a4341a766da464a158e5a0c39a23ed930` |
 
-These are 1.3.6 FMS-only product-pipeline hashes, before companion modules.
+These are 1.3.7 FMS-only product-pipeline hashes, before companion modules.
 S1.50 is a preserved source/standalone comparison baseline; MTK admits only
 LevelUp S1.51C with Zibomod .35 and keeps S1.50 blocked. No aircraft file was
 written while calculating these hashes; they are not simulator evidence.

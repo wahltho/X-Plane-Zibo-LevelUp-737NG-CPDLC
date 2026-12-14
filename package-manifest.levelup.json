@@ -113,8 +113,8 @@
         },
         {
           "path": "patches/B738.a_fms.lua.dual-shared.json",
-          "sha256": "6c8808a295463cb79ceda8b0b741293a522e6282a8cfcd3f9a4db5c0b35f68db",
-          "size": 40793
+          "sha256": "a061d3a7eb160a77c054bc7677cd90212120245caa3f0658c97b9a0888f44002",
+          "size": 42573
         },
         {
           "path": "patches/B738.a_fms.lua.dual-native.json",
@@ -123,8 +123,8 @@
         },
         {
           "path": "patches/B738.a_fms.lua.dual-protocol.json",
-          "sha256": "f4c815b0c73be2394f46795eddec370d71180bf3cfb4c618e139a5fa55c9888d",
-          "size": 8824
+          "sha256": "6005dd26b80ef58b95cc1bea26d0de19e17388805bd3138966d986a8116879bb",
+          "size": 10689
         },
         {
           "path": "patches/B738.a_fms.lua.dual-ui.json",
@@ -843,7 +843,7 @@
   ],
   "packageId": "wahltho.zibo-40535.cpdlc",
   "packageType": "compatibilityPackage",
-  "packageVersion": "1.3.6",
+  "packageVersion": "1.3.7",
   "payloads": [
     {
       "path": "patches/B738.a_fms.lua.json",
@@ -932,8 +932,8 @@
     },
     {
       "path": "patches/B738.a_fms.lua.dual-shared.json",
-      "sha256": "6c8808a295463cb79ceda8b0b741293a522e6282a8cfcd3f9a4db5c0b35f68db",
-      "size": 40793
+      "sha256": "a061d3a7eb160a77c054bc7677cd90212120245caa3f0658c97b9a0888f44002",
+      "size": 42573
     },
     {
       "path": "patches/B738.a_fms.lua.dual-native.json",
@@ -942,8 +942,8 @@
     },
     {
       "path": "patches/B738.a_fms.lua.dual-protocol.json",
-      "sha256": "f4c815b0c73be2394f46795eddec370d71180bf3cfb4c618e139a5fa55c9888d",
-      "size": 8824
+      "sha256": "6005dd26b80ef58b95cc1bea26d0de19e17388805bd3138966d986a8116879bb",
+      "size": 10689
     },
     {
       "path": "patches/B738.a_fms.lua.dual-ui.json",
@@ -1222,7 +1222,7 @@
       "files": [
         {
           "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua",
-          "resultSha256": "2c58ea12ef98305eea19b4592a204aa66e0b5f4c211cdc4f7e682d8f80922cdf",
+          "resultSha256": "4c9e8d0f80c2e54c8a51e8ed4174064b3f3c926c63510c31093fbf91112646b5",
           "sourceSha256": "757057120c2953a9cdefbfebcd593bdb4fd9636721328fb1ce6d6550f8f49384"
         },
         {

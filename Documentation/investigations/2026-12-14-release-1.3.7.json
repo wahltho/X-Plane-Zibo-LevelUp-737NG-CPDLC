@@ -1,0 +1,96 @@
+{
+  "date": "2026-12-14",
+  "status": "offline-qualified",
+  "cpdlcVersion": "1.3.7",
+  "catalogVersion": "2.0.17",
+  "finalArchive": {
+    "path": "/Users/wahltho/Documents/Projects/X-Plane-Zibo-LevelUp-737NG-CPDLC/dist/X-Plane-Zibo-LevelUp-737NG-CPDLC-v1.3.7.zip",
+    "size": 600072,
+    "sha256": "0bef47f486101004c79a26bc39b8f48628154a7f4b673887897f1cd037ff1029",
+    "testedCandidateSha256": "56bf6a4e46610012d8432c370629d13106f16c6b6dcc2623a3297972d2fed860",
+    "docsOnlyDelta": [
+      "X-Plane-Zibo-LevelUp-737NG-CPDLC-v1.3.7/SOURCE.md",
+      "X-Plane-Zibo-LevelUp-737NG-CPDLC-v1.3.7/docs/helper-weather-1.3.7.md"
+    ]
+  },
+  "manifestSha256": "1e96af35eaf3d73e1158fec2f21f327ec2d9ffdc021e98333c5a132fdfdab8e6",
+  "productionCoreSha256": "0416d47b3473a0e42b2de9390abcd0eb9136a7be9d6d806ce42f635c4d626d70",
+  "shippedCoreArchiveSha256": "5d224d2bf47ccb98c59ef19f17cba46b330f1cfe2cc8778c1c1573f25e176e24",
+  "publishedPredecessorSha256": "c5cd58607d79ef4347683b6057756db2fd80648bbcbc98abebcb44c0238a1fa4",
+  "fixtureFidelity": "218 MB managed-file closure; not a full aircraft or simulator",
+  "independentReviewers": [
+    "01a27429-757c-7b60-b74a-fce2d9cca946",
+    "01a27430-c720-7941-a078-c2522e770b7d"
+  ],
+  "interpreter": {
+    "methods": 20,
+    "luaGroupInvocations": 60,
+    "seconds": 142.484,
+    "skipped": 0,
+    "sha256": "4f9a65967845f99493f60d5f9d0aa9d68dcc11236a776a6398c031050ea02335"
+  },
+  "standalone": {
+    "methods": 2,
+    "seconds": 169.241,
+    "skipped": 0,
+    "sha256": "7528acd5429ac9164092982d582cbb30c3723868906dd84648aaefc285761dab"
+  },
+  "mtk": [
+    {
+      "log": "mtk-zibo-min-136.log",
+      "complete": "COMPLETE zibo-737ng/min/1.3.6",
+      "passedAssertions": 312,
+      "sha256": "ed8fde9b0e7c10aa27140ce479fd1466874131a4cdec4de70efc8f03f79d91be"
+    },
+    {
+      "log": "mtk-zibo-all-136.log",
+      "complete": "COMPLETE zibo-737ng/all/1.3.6",
+      "passedAssertions": 477,
+      "sha256": "305e9736cf7773c82b32870f145022165d31e18fb0fb8cce7fc8a9cff5600a0e"
+    },
+    {
+      "log": "mtk-levelup-min-136-final.log",
+      "complete": "COMPLETE levelup-737ng/min/1.3.6",
+      "passedAssertions": 751,
+      "sha256": "18738418c0ff74ad51d8dc221011cfce456c21d43bf04a546494b04d6d385779"
+    },
+    {
+      "log": "mtk-levelup-all-136.log",
+      "complete": "COMPLETE levelup-737ng/all/1.3.6",
+      "passedAssertions": 1119,
+      "sha256": "40d51c2383134a0d84989652f13ae104e29dfc9bd2aaa925a1014589074a651e"
+    },
+    {
+      "log": "mtk-s150-negative.log",
+      "complete": "COMPLETE levelup-737ng/negative/1.3.6",
+      "passedAssertions": 12,
+      "sha256": "aa89049cf1a6faacbf8787a1d55aefb0f2e7ad53bfe47100bcc1eb1415cfbffb"
+    },
+    {
+      "log": "final-exact-zibo.log",
+      "complete": "COMPLETE zibo-737ng/provision/1.3.6",
+      "passedAssertions": 24,
+      "sha256": "c35f068f81002f8e206d6ee6f0b2a908cd361faf29cae16ec8985e058438d327"
+    },
+    {
+      "log": "final-exact-levelup.log",
+      "complete": "COMPLETE levelup-737ng/provision/1.3.6",
+      "passedAssertions": 25,
+      "sha256": "1dc143dc11fd8a232cd91a17ff3b051fd066ff77e43089ca532a0aa9072400b0"
+    }
+  ],
+  "totalMtkAssertions": 2720,
+  "sourceHashes": {
+    "src/cpdlc_dual_shared.lua": "36f6e7a8a5a18ac95439fb73d27cd02d10e552b427a64224221ac81694146b61",
+    "src/cpdlc_dual_protocol.lua": "0bc1fe10167dfcbdfc6bec5e2cac58e96f94a1955d4496a7242e8f5cae2d7389",
+    "tests/dual_cdu_scenarios.lua": "5a3e65d52f516c4f541e3d12577e0a66891117e04ab38da631a804fa5636c01b",
+    "tests/test_v136_update.py": "15c5cb16a33083474fa2c02b8a412d3a4c710a170064fe8843ba6923e00392e6"
+  },
+  "limits": [
+    "No simulator/physical CDU/live-provider/audible acceptance",
+    "No installed aircraft/settings changed",
+    "No native sound-bank preservation assertion: bank files excluded from compact fixtures",
+    "Unused legacy sound-guards/recovery/routes cases not claimed",
+    "Published 1.3.6 payload predecessors installed under candidate catalog; unchanged historical ownership policies checked structurally"
+  ]
+}

@@ -48,6 +48,7 @@ return function(spec)
         local numeric = {
             B738DR_cpdlc = mode or 2, B738DR_cmu = cmu or 2, B738DR_fmc_type = 1,
             B738DR_com3_data = 1, B738DR_online_network = 0, B738DR_fms_key = 0,
+            B738DR_metar_source = 1,
             B738DR_atc_message = 0, B738DR_acars_message = 0, B738DR_ding_dong = 0,
             B738DR_fmc_message_warn = 0, B738DR_fmc_message_warn2 = 0,
             B738DR_fmc_beep_sound = 1, B738DR_fms_msg_sound = 0,
@@ -67,7 +68,7 @@ return function(spec)
         H.is_timer_scheduled = function() return false end
         H.run_after_time = function(fn, delay)
             equal(type(fn), "function", "native timer callback")
-            equal(delay, 3.5, "native INIT timer")
+            assert(delay == 3.5 or delay == 2, "native INIT or weather VHF timer")
         end
         for _, name in ipairs({"HBDR_send_queue", "HBDR_poll_queue", "HBDR_callsign",
             "HBDR_send_callsign", "HBDR_poll_message_from", "HBDR_poll_message_origin",
@@ -195,6 +196,281 @@ return function(spec)
         return b
     end
     local cases = {}
+
+    -- Same relative order as the native weather tail and datalink tick, with
+    -- only unrelated aircraft physics omitted. Emptying the tuple is takeover.
+    local function weather_step(H, seconds)
+        H.SIM_PERIOD = seconds or 0.1
+        H.B738_read_atis()
+        H.acars_metar_req()
+        H.acars_atis_req()
+        H.B738_atc_comm()
+        load_into(spec.after_tick_hook, "weather-after-tick-hook", H)
+        H.server_req()
+        H.atc_atis_req()
+    end
+    local function weather_start(H, kind, a, b, c)
+        assert(H.server_add_req(kind, a or "EDDF", b or "----", c or "----", 1))
+        for _ = 1, 4 do weather_step(H) end
+    end
+    local function weather_info(H, packet)
+        H.HBDR_poll_message_from, H.HBDR_poll_message_type = "acars", "info"
+        H.HBDR_poll_message_packet, H.HBDR_poll_queue_clear = packet, 0
+        weather_step(H)
+        equal(H.HBDR_poll_queue_clear, 1, "INFO consumed")
+        H.HBDR_poll_message_packet, H.HBDR_poll_message_from = "", ""
+        H.HBDR_poll_message_type, H.HBDR_poll_queue_clear = "", 0
+    end
+    local function weather_drain(H)
+        for _ = 1, 5 do weather_step(H) end
+        equal(H.server_req_n, 0, "completed weather job retires without timeout")
+        equal(H.receive_msg, 0, "completed receive owner released")
+        equal(H.acars_atis_status, 0, "completed timer retired")
+    end
+
+    function cases.helper_weather_publication()
+        for _, profile in ipairs({"immediate", "delayed"}) do
+            local H, D = fresh()
+            assert(H.send_metar("EDDF", "SERVER"))
+            assert(H.send_telex("AOC TEXT", "OPS"))
+            D.flush()
+            equal(mailbox(H), "SERVER|inforeq|METAR EDDF", "weather wire unchanged")
+            local seq = H.atc_send_buf_n
+            for _ = 1, profile == "immediate" and 0 or 3 do tick(H) end
+            equal(mailbox(H), "SERVER|inforeq|METAR EDDF", "occupied outbox never overwritten")
+            clear_mailbox(H) -- SI takes immediately; Hoppie may clear on completion.
+            tick(H)
+            equal(mailbox(H), "OPS|telex|AOC TEXT", profile .. " successor after takeover")
+            equal(H.atc_send_buf_n, seq, "weather/TELEX do not consume CPDLC sequence")
+            clear_mailbox(H)
+            tick(H)
+            equal(mailbox(H), "||", "no retry from empty tuple alone")
+        end
+        for _, network in ipairs({0, 1}) do
+            local H = fresh()
+            H.B738DR_online_network = network
+            weather_start(H, 2)
+            contains(mailbox(H), network == 0 and "SERVER|inforeq|VATATIS EDDF_D"
+                or "SERVER|inforeq|IVAOATIS EDDF_GND", "native ATIS request vocabulary")
+        end
+        local H, D = fresh()
+        H.HBDR_poll_send_message_to, H.HBDR_poll_send_message_type,
+            H.HBDR_poll_send_message_packet = "HELD", "telex", "EXTERNAL"
+        weather_start(H, 1)
+        for _ = 1, 10 do weather_step(H, 5) end
+        equal(H.server_req_n, 1, "unpublished weather cannot expire behind occupied mailbox")
+        equal(H.acars_timeout_timer, 0, "weather clock parked before publication")
+        assert(D.weather and not D.weather.published, "real weather envelope queued")
+        clear_mailbox(H)
+        weather_step(H)
+        equal(mailbox(H), "SERVER|inforeq|METAR EDDF", "publication after occupied mailbox drains")
+        weather_step(H)
+        equal(H.acars_timeout_timer, 30, "native weather timeout starts after publication")
+        clear_mailbox(H)
+        weather_step(H, 1)
+        equal(H.acars_timeout_timer, 29, "Helper takeover does not stop response timeout")
+        equal(H.server_req_n, 1, "takeover is not weather completion")
+        weather_info(H, "EDDF METAR REPORT UNAVAILABLE")
+        weather_drain(H)
+    end
+
+    function cases.helper_weather_repeated()
+        for _, body in ipairs({"EDDF 141200Z 24005KT CAVOK 10/05 Q1013", "UNAVAILABLE"}) do
+            local H = fresh()
+            for repeat_index = 1, 2 do
+                weather_start(H, 1)
+                equal(mailbox(H), "SERVER|inforeq|METAR EDDF", "identical METAR publication " .. repeat_index)
+                clear_mailbox(H)
+                weather_info(H, "EDDF METAR REPORT " .. body)
+                weather_drain(H)
+                equal(H.acars_msg_n, repeat_index, "each requested report retained, including identical text")
+                contains(H.acars_msg_txt[1], "EDDF METAR REPORT " .. body, "report text retained")
+                equal(H.acars_msg_vwd[1], "     ", "new report unread")
+            end
+        end
+    end
+
+    function cases.helper_weather_sequence()
+        local H = fresh()
+        weather_start(H, 1, "EDDF", "EGLL", "LFPG")
+        for index, icao in ipairs({"EDDF", "EGLL", "LFPG"}) do
+            equal(mailbox(H), "SERVER|inforeq|METAR " .. icao, "multi-ICAO publication " .. index)
+            clear_mailbox(H)
+            weather_info(H, icao .. " METAR REPORT UNAVAILABLE")
+            for _ = 1, 4 do weather_step(H) end
+        end
+        weather_drain(H)
+        equal(H.acars_msg_n, 3, "all three ICAOs stored")
+        weather_start(H, 2)
+        contains(mailbox(H), "SERVER|inforeq|VATATIS EDDF_D", "ATIS after METAR")
+        clear_mailbox(H)
+        weather_info(H, "EDDF ATIS REPORT EDDF INFORMATION A WIND 240/05 QNH 1013")
+        weather_drain(H)
+        equal(H.acars_msg_n, 4, "ATIS stored after METAR batch")
+    end
+
+    function cases.helper_weather_lifecycle()
+        local H, D = fresh()
+        weather_start(H, 1)
+        clear_mailbox(H)
+        for _ = 1, 33 do weather_step(H, 1) end
+        equal(H.server_req_n, 0, "native timeout retires job")
+        weather_start(H, 1)
+        equal(mailbox(H), "SERVER|inforeq|METAR EDDF", "same request after timeout")
+        clear_mailbox(H)
+        weather_info(H, "EDDF METAR REPORT UNAVAILABLE")
+        weather_drain(H)
+
+        -- Pending native intents and unpublished envelopes cannot migrate.
+        H.HBDR_poll_send_message_to, H.HBDR_poll_send_message_type,
+            H.HBDR_poll_send_message_packet = "HELD", "telex", "EXTERNAL"
+        weather_start(H, 1, "EGLL", "LFPG")
+        H.atc_flt_num, H.flt_num_x = "NEW456", "NEW456"
+        weather_step(H)
+        clear_mailbox(H)
+        for _ = 1, 4 do weather_step(H) end
+        equal(mailbox(H), "||", "callsign change cancels old unpublished weather")
+        equal(H.server_req_n, 0, "old native job removed")
+        weather_start(H, 1, "EGLL")
+        equal(H.HBDR_send_callsign, "NEW456", "new weather uses new identity")
+        clear_mailbox(H)
+        D.reset_shared("test explicit reset")
+        weather_info(H, "EGLL METAR REPORT UNAVAILABLE")
+        for _ = 1, 5 do weather_step(H) end
+        equal(mailbox(H), "||", "published old result cannot create follow-up")
+
+        H, D = fresh()
+        weather_start(H, 1, "EDDF", "EGLL")
+        clear_mailbox(H)
+        H.B738_init2()
+        equal(H.server_req_n, 0, "native INIT clears weather intents")
+        equal(#D.queue, 0, "native INIT clears unpublished envelopes")
+        H.atc_flt_num, H.flt_num_x = "RELOAD1", "RELOAD1"
+        H.atc_logon = "EDYY"
+        weather_start(H, 1)
+        equal(mailbox(H), "SERVER|inforeq|METAR EDDF", "weather after native INIT")
+    end
+
+    function cases.helper_weather_info_isolation()
+        for _, role in ipairs({1, 2, 3}) do
+            local H, D = fresh()
+            weather_start(H, role)
+            clear_mailbox(H)
+            for _, text in ipairs({"LOGON ACCEPTED", "LOGOFF", "CONTROLLER TERMINATED CPDLC",
+                "PROCEED DIRECT TO NERDU", "/data2/1/1/WU/LOGOFF", "UNAVAILABLE"}) do
+                local session, count = H.atc_logon_state, H.atc_msg_n
+                weather_info(H, "EDDF " .. (role == 1 and "METAR" or "ATIS") .. " REPORT " .. text)
+                equal(H.atc_logon_state, session, "weather cannot control session")
+                equal(H.atc_resp_state, 0, "weather cannot arm response")
+                equal(H.atc_proc_dir or "", "", "weather cannot arm direct-to")
+                if H.atc_msg_n > count then
+                    equal(H.atc_msg_rsp[1], 0, "INFO never requires CPDLC response")
+                    equal(H.atc_msg_timer[1], 0, "INFO has no response timer")
+                    for seat = 0, 1 do
+                        local e = open(H, seat, "page_atc_uplink", 1)
+                        render(H, seat)
+                        equal(e.atc_proc_dir, "", "REPORT text cannot render a direct-to token")
+                        assert(not D.contexts[seat].fn.cpdlc_patch_direct_loadable(), "INFO cannot LOAD")
+                    end
+                end
+                equal(#D.queue, 0, "no weather control downlink")
+                equal(mailbox(H), "||", "no automatic response/fallback for REPORT")
+            end
+        end
+    end
+
+    function cases.helper_weather_dual_ui()
+        for seat = 0, 1 do
+            local H, D = fresh()
+            local e = open(H, seat, "page_dl_wxr_req")
+            e.ac_atis_icao, e.ac_atis_icao2, e.ac_atis_icao3 = "EDDF", "----", "----"
+            press(H, seat, "5R", "")
+            equal(e.page_dl_requests, 1, "weather SEND returns to requests on own CDU")
+            for _ = 1, 4 do weather_step(H) end
+            equal(mailbox(H), "SERVER|inforeq|METAR EDDF", "CDU weather producer")
+            clear_mailbox(H)
+            weather_info(H, "EDDF METAR REPORT UNAVAILABLE")
+            weather_drain(H)
+            equal(H.acars_msg_n, 1, "both CDUs share received weather store")
+            equal(D.contexts[1-seat].env.page_dl_wxr_req, 0, "other CDU navigation untouched")
+        end
+    end
+
+    function cases.helper_weather_legacy()
+        for _, role in ipairs({2, 3}) do
+            local H = fresh()
+            weather_start(H, role)
+            equal(mailbox(H), "SERVER|inforeq|VATATIS EDDF_D", "Hoppie DEP attempt")
+            clear_mailbox(H)
+            weather_info(H, "THIS ATIS IS NOT AVAILABLE")
+            equal(mailbox(H), "SERVER|inforeq|VATATIS EDDF", "native Hoppie fallback retained")
+            equal(H.server_req_n, 1, "fallback is not a completed weather job")
+            clear_mailbox(H)
+            weather_info(H, "EDDF INFORMATION A WIND 240/05 QNH 1013")
+            weather_drain(H)
+        end
+    end
+
+    function cases.helper_weather_mismatch()
+        for _, role in ipairs({1, 2, 3}) do
+            local H = fresh()
+            weather_start(H, role)
+            clear_mailbox(H)
+            local receive, counter, atis = H.receive_msg, H.acars_metar_req_n, H.atc_atis_state
+            local atc_count = H.atc_msg_n
+            local wrong_kind = role == 1 and "ATIS" or "METAR"
+            for _, report in ipairs({"EDDF " .. wrong_kind .. " REPORT UNAVAILABLE",
+                "EGLL " .. (role == 1 and "METAR" or "ATIS") .. " REPORT UNAVAILABLE",
+                "EDDF " .. wrong_kind .. " REPORT",
+                "EGLL " .. (role == 1 and "METAR" or "ATIS") .. " REPORT",
+                "EGLL " .. (role == 1 and "METAR" or "ATIS") .. " REPORT\r\n"}) do
+                weather_info(H, report)
+                equal(H.receive_msg, receive, "unrelated REPORT preserves receive role")
+                equal(H.acars_metar_req_n, counter, "unrelated REPORT preserves METAR progress")
+                equal(H.atc_atis_state, atis, "unrelated REPORT preserves fallback stage")
+                equal(H.server_req_n, 1, "unrelated REPORT cannot finish job")
+                equal(H.atc_msg_n, atc_count, "unrelated REPORT is not an ATC uplink")
+                contains(H.acars_msg_txt[1], string.gsub(report, "%s+$", ""), "unrelated REPORT remains readable")
+                equal(mailbox(H), "||", "unrelated REPORT creates no fallback")
+                assert(H.acars_timeout_timer > 0, "unrelated REPORT does not stop timeout")
+            end
+            weather_info(H, "EDDF " .. (role == 1 and "METAR" or "ATIS") .. " REPORT UNAVAILABLE")
+            weather_drain(H)
+        end
+        local H = fresh()
+        H.HBDR_comm_ready = 0
+        H.HBDR_poll_message_from, H.HBDR_poll_message_type = "acars", "info"
+        H.HBDR_poll_message_packet = "EDDF METAR REPORT UNAVAILABLE"
+        weather_step(H)
+        equal(H.HBDR_poll_queue_clear, 0, "unmatched INFO still respects native comm gate")
+        equal(H.acars_msg_n, 0, "no bypass of native receive readiness")
+        H.HBDR_comm_ready = 1
+        weather_step(H)
+        equal(H.HBDR_poll_queue_clear, 1, "unsolicited labeled weather drained once ready")
+        equal(H.acars_msg_n, 1, "unsolicited labeled weather remains ACARS")
+    end
+
+    function cases.helper_weather_queued()
+        local H = fresh()
+        weather_start(H, 1, "EDDF", "EGLL")
+        assert(H.server_add_req(1, "EDDF", "----", "----", 0))
+        assert(H.server_add_req(2, "EDDF", "----", "----", 1))
+        for _, request in ipairs({{"METAR EDDF", "EDDF METAR REPORT UNAVAILABLE"},
+            {"METAR EGLL", "EGLL METAR REPORT UNAVAILABLE"},
+            {"METAR EDDF", "EDDF METAR REPORT UNAVAILABLE"},
+            {"VATATIS EDDF_D", "EDDF ATIS REPORT UNAVAILABLE"}}) do
+            for _ = 1, 8 do
+                if H.HBDR_poll_send_message_packet ~= "" then break end
+                weather_step(H)
+            end
+            equal(mailbox(H), "SERVER|inforeq|" .. request[1], "queued job publication")
+            clear_mailbox(H)
+            weather_info(H, request[2])
+        end
+        weather_drain(H)
+        equal(H.acars_msg_n, 4, "queued identical job does not rearm the active job")
+        equal(mailbox(H), "||", "queue drains without duplicate requests")
+    end
 
     function cases.native_lifecycle()
         for _, config in ipairs({{0, 0}, {1, 1}, {2, 1}, {2, 2}}) do
