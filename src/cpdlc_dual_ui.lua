@@ -192,7 +192,7 @@ local function valid_pending(ctx, negative, standby)
 		or D.message_id(index) ~= ctx.selected_id then return false end
 	local status, rsp = H.atc_msg_status[index], D.response_class(index)
 	return H.atc_msg_rcv_snd[index] == 0 and rsp ~= 0
-		and H.atc_logon_state == 5 and H.atc_msg_from[index] == H.atc_logon
+		and D.reply_authority(index)
 		and (status == 0 or status == 2 or status == 3)
 		and (not negative or H.B738DR_cpdlc ~= 2 or rsp ~= 3)
 		and (not standby or status ~= 3)
@@ -394,11 +394,11 @@ local function make_context(seat)
 	ctx.original_load = ctx.fn.cpdlc_patch_load_direct
 	local direct_loadable = ctx.fn.cpdlc_patch_direct_loadable
 	ctx.fn.cpdlc_patch_direct_loadable = function()
-		return not route_mod_pending() and valid_pending(ctx, false, false) and direct_loadable()
+		return H.atc_logon_state == 5 and not route_mod_pending() and valid_pending(ctx, false, false) and direct_loadable()
 	end
 	ctx.fn.cpdlc_patch_load_direct = function()
 		D.resolve_cursor(ctx)
-		if not valid_pending(ctx, false, false) or ctx.loaded_id == ctx.selected_id
+		if H.atc_logon_state ~= 5 or not valid_pending(ctx, false, false) or ctx.loaded_id == ctx.selected_id
 			or route_mod_pending() or (H.rte12_act ~= 0 and H.rte12_act ~= 1) then return false end
 		local original = ctx.original_load
 		if not original() then return false end

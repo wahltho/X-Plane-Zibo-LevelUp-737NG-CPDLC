@@ -16,6 +16,8 @@ local installed = false
 local manual
 local ids, indexes, next_id = {}, {}, 0
 local response
+local departures, clearances = {}, {}
+local seen_departures, departure_order = {}, {}
 local last_identity
 local original = {}
 local server_jobs = {}
@@ -240,6 +242,7 @@ function D.flush()
 			H.HBDR_poll_send_message_packet = item.packet
 			item.published = true
 			D.published = item
+			if item.predep then departures[item.message_id] = item end
 			if D.logon == item and H.atc_logon == item.to
 				and (H.atc_logon_state == 1 or H.atc_logon_state == 2) then
 				H.atc_logon_timer = item.logon_timer
@@ -307,7 +310,6 @@ local function send_direct(text, rsp, up, target)
 		or type(up) ~= "number" or up < 0 or up ~= math.floor(up) then return refuse() end
 	if target == "****" then target = H.atc_logon end
 	if up == 0 and text == "REQUEST LOGON" and H.atc_logon_state ~= 1 then return refuse() end
-	if up == 0 and text ~= "REQUEST LOGON" and text ~= "LOGOFF" and H.atc_logon_state ~= 5 then return refuse() end
 	local candidate
 	local state = H.atc_resp_state
 	local zero_response = up == 0 and text ~= "LOGOFF" and text ~= "REQUEST LOGON"
@@ -315,6 +317,8 @@ local function send_direct(text, rsp, up, target)
 	if up ~= 0 or zero_response then
 		candidate = D.response_candidate(text, up, target)
 		if not candidate then return refuse("MESSAGE CLOSED") end
+	elseif text ~= "REQUEST LOGON" and text ~= "LOGOFF" and H.atc_logon_state ~= 5 then
+		return refuse()
 	elseif text == "LOGOFF" and response then
 		if manual then manual.failed = true return false end
 		D.cancel_response()
@@ -407,6 +411,15 @@ function D.install_shared()
 		end
 		return ok, accepted
 	end
+	H.send_predep = function(text, target)
+		local ok, accepted = H.send_telex(text, target)
+		if ok and H.atc_logon_state == 0 then
+			local item = accepted[1]
+			item.predep, item.message_id = true, ids[1]
+			item.origin = string.match(text, " AT (%u%u%u%u) STAND ")
+		end
+		return ok, accepted
+	end
 	H.send_ivao_atis = function(icao, target) return send_atis("IVAO", icao, target) end
 	H.send_vatsim_atis = function(icao, target) return send_atis("VAT", icao, target) end
 	H.send_metar = function(icao, target)
@@ -496,6 +509,7 @@ local function erase_row(index)
 	if type(index) ~= "number" or index < 1 or index > count then return false end
 	bind_all()
 	local removed = table.remove(ids, index)
+	departures[removed], clearances[removed] = nil, nil
 	D.sent_targets[removed] = nil
 	D.response_attributes[removed] = nil
 	for position = #D.queue, 1, -1 do
@@ -573,17 +587,112 @@ function D.validate_response(owner, index)
 		or (class == 4 and (word == "NEGATIVE" or word == "UNABLE"))
 end
 
+-- Classify before the native store or I06 can infer an actionable response.
+-- A status report or a bare header is readable, not a departure clearance.
+local predep_fields = {ROUT = true, CLRD = true, VECT = true}
+local predep_subject = {PREDEP = true, DEPARTURE = true, CLEARANCE = true, IS = true}
+
+function D.predep_header(text, sender, attribute)
+	local words = {}
+	for word in string.gmatch(string.upper(text), "[%w]+") do
+		words[#words + 1] = word
+	end
+	local function airport(word) return word and string.match(word, "^%u%u%u%u$") end
+	local origin, pos = nil, 2
+	if airport(words[1]) and words[2] == "PDC" then
+		origin, pos = words[1], 3
+	elseif words[1] ~= "CLD" and words[1] ~= "PDC" then
+		return nil
+	end
+	if words[pos] == "PDC" then pos = pos + 1 end
+	local token = words[pos]
+	-- A verified I06 installation can interpret an unmarked four-letter
+	-- payload in the active session. It cannot prove a standalone clearance.
+	if D.legacy_effective_rsp and attribute == "" and airport(token)
+		and not predep_fields[token] and token ~= "WAIT" and token ~= sender
+		and token ~= H.ref_icao and token ~= H.atc_ref_icao
+		and words[pos + 1] == "CLEARANCE" and not words[pos + 2]
+		and H.atc_logon_state == 5 and H.atc_logon == sender then return "session" end
+	if words[1] == "CLD" and token and string.match(token, "^%d%d%d%d$") then
+		if not string.match(words[pos + 1] or "", "^%d%d%d%d%d%d$") or not airport(words[pos + 2]) then
+			return "notice"
+		end
+		origin, pos = words[pos + 2], pos + 3
+	elseif not origin and airport(token) and not predep_fields[token] and token ~= "WAIT" then
+		origin, pos = token, pos + 1
+	end
+	if words[pos] == "PDC" then pos = pos + 1 end
+	-- Inspect only the leading subject and status, not restrictions in a
+	-- clearance such as "CLEARED AS FILED RWY 25R NOT AVAILABLE".
+	while predep_subject[words[pos]] do pos = pos + 1 end
+	local key, a, b = words[pos], words[pos + 1], words[pos + 2]
+	local filed = (key == "ROUT" or key == "CLRD") and a == "AS" and b == "FILED"
+	local vector = key == "VECT" and a == "TO" and string.match(b or "", "^%u%u%u%u%u$")
+	if key == "CLEARED" or (key == "REVISED" and not a) or filed or vector then
+		return "clearance", origin
+	end
+	return "notice"
+end
+
+-- A PREDEP TELEX carries no wire MIN. Only a unique, published request
+-- to the actual origin can authorize a standalone clearance.
+function D.match_predep(message, sender, airport)
+	if H.atc_logon_state ~= 0 or identity() ~= last_identity or not cpdlc_enabled() then return end
+	if message.response ~= 2 and message.response ~= 4
+		and not (message.attribute == "" and D.legacy_effective_rsp) then return end
+	local text = string.upper(message.text)
+	-- A local log number is not a transmitted MIN. Never match a numbered
+	-- reply to it, or let a replay acquire a later request in this flight.
+	if message.has_reference and message.reference ~= 0 then return end
+	local key = sender .. "/" .. tostring(message.sequence) .. "/" .. text
+	if seen_departures[key] then return end
+	seen_departures[key] = true
+	departure_order[#departure_order + 1] = key
+	if #departure_order > 128 then seen_departures[table.remove(departure_order, 1)] = nil end
+	local found
+	for id, item in pairs(departures) do
+		local index = indexes[id]
+		if index and item.generation == D.generation and item.to == sender
+			and H.atc_msg_rcv_snd[index] == 1 and H.atc_msg_status[index] == 9
+			and H.atc_msg_timer[index] > 0 and H.atc_msg_txt[index] == item.packet then
+			if found then return end
+			found = item
+		end
+	end
+	if found and (not airport or airport == found.origin) then return found end
+end
+
+function D.bind_predep(item)
+	local index = indexes[item.message_id]
+	departures[item.message_id] = nil
+	H.atc_msg_status[index], H.atc_msg_timer[index] = 11, 0
+	clearances[ids[1]] = {generation = D.generation, from = item.to, up = H.atc_msg_cpdlc_up[1],
+		down = H.atc_msg_cpdlc_dn[1], rsp = D.response_class(1), text = H.atc_msg_txt[1]}
+end
+
+function D.reply_authority(index)
+	if H.atc_logon_state == 5 and H.atc_msg_from[index] == H.atc_logon then return "session" end
+	local proof = clearances[ids[index]]
+	if proof and H.atc_logon_state == 0 and proof.generation == D.generation
+		and identity() == last_identity and cpdlc_enabled()
+		and proof.from == H.atc_msg_from[index] and proof.up == H.atc_msg_cpdlc_up[index]
+		and proof.down == H.atc_msg_cpdlc_dn[index] and proof.rsp == D.response_class(index)
+		and (proof.rsp == 2 or proof.rsp == 4) and H.atc_msg_timer[index] > 0
+		and proof.text == H.atc_msg_txt[index] then return proof end
+end
+
 function D.response_candidate(text, up, target)
 	if response then return nil end
 	local index = H.atc_resp_state_idx or 0
 	local status = H.atc_msg_status[index]
 	local state = H.atc_resp_state
-	if H.atc_logon_state ~= 5 or target ~= H.atc_logon or not ids[index]
+	local authority = D.reply_authority(index)
+	if not authority or not ids[index]
 		or H.atc_msg_rcv_snd[index] ~= 0 or H.atc_msg_from[index] ~= target
 		or H.atc_msg_cpdlc_up[index] ~= up or D.response_class(index) == 0
 		or (status ~= 0 and status ~= 2 and status ~= 3)
 		or (state ~= 1 and state ~= 2 and state ~= 3) then return nil end
-	local candidate = {message_id = ids[index], id = ids[index], target = target, from = target,
+	local candidate = {message_id = ids[index], id = ids[index], target = target, from = target, authority = authority,
 		up = up, mrn = up, rsp = D.response_class(index), state = state, text = text,
 		msg = H.atc_resp_state_msg, status = H.atc_resp_state_status,
 		remaining = H.atc_resp_state_timer or 2, generation = D.generation}
@@ -604,7 +713,7 @@ local function valid_response(owner)
 	local index = indexes[owner.message_id]
 	if not index then return false end
 	local status = H.atc_msg_status[index]
-	return H.atc_logon_state == 5 and H.atc_logon == owner.from
+	return D.reply_authority(index) == owner.authority
 		and H.atc_msg_rcv_snd[index] == 0 and H.atc_msg_from[index] == owner.from
 		and H.atc_msg_cpdlc_up[index] == owner.up and D.response_class(index) == owner.rsp
 		and (status == 0 or status == 2 or status == 3)
@@ -622,6 +731,9 @@ end
 
 function D.reset_shared(reason)
 	D.generation = D.generation + 1
+	-- A reset revokes authority, but an already seen clearance can still be
+	-- redelivered by the bridge after the next request.
+	departures, clearances = {}, {}
 	for _, item in ipairs(D.queue) do
 		local index = indexes[item.message_id]
 		if index then H.atc_msg_status[index], H.atc_msg_timer[index] = 12, 0 end
@@ -765,6 +877,9 @@ function D.after_tick()
 				if index then
 					H.atc_msg_txt[index], H.atc_msg_status[index] = response.msg, response.status
 					H.atc_msg_timer[index] = response.state == 2 and 100 or 0
+					if response.state == 2 and clearances[response.message_id] then
+						clearances[response.message_id].text = response.msg
+					else clearances[response.message_id] = nil end
 					for _, ctx in pairs(D.contexts) do
 						if ctx.selected_id == response.message_id and ctx.verify then ctx.verify.dirty = true end
 					end

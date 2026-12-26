@@ -113,23 +113,23 @@
         },
         {
           "path": "patches/B738.a_fms.lua.dual-shared.json",
-          "sha256": "a061d3a7eb160a77c054bc7677cd90212120245caa3f0658c97b9a0888f44002",
-          "size": 42573
+          "sha256": "e6d0477181c50389155ff7b0da452db4f5db370a21818cdb51ffd4d5111b86aa",
+          "size": 49087
         },
         {
           "path": "patches/B738.a_fms.lua.dual-native.json",
-          "sha256": "92a351935980675eab974495e44f15d17074a8607f6ac4aa54d5bd34110826b6",
-          "size": 728662
+          "sha256": "bb202cfc87bd8f3071fce898152f19011bbb0b40f4fe406b2b2dc8bd712e6f5b",
+          "size": 729780
         },
         {
           "path": "patches/B738.a_fms.lua.dual-protocol.json",
-          "sha256": "6005dd26b80ef58b95cc1bea26d0de19e17388805bd3138966d986a8116879bb",
-          "size": 10689
+          "sha256": "a5c87b1114c45bcf77bf957a73d6b5940f3081724684f10139dae99a101712f8",
+          "size": 11577
         },
         {
           "path": "patches/B738.a_fms.lua.dual-ui.json",
-          "sha256": "5327d62b01b2e3857f2699c4bdde01c83f23931ce64d90a753a322e5164467ba",
-          "size": 33514
+          "sha256": "cd7849613cd0424901bb8f12bf476df81e91bcbc6e03322c0b75d1dc5f8a6e52",
+          "size": 33600
         },
         {
           "path": "patches/B738.a_fms.lua.dual-key-1-1L.json",
@@ -843,7 +843,7 @@
   ],
   "packageId": "wahltho.zibo-40535.cpdlc",
   "packageType": "compatibilityPackage",
-  "packageVersion": "1.3.7",
+  "packageVersion": "1.3.8",
   "payloads": [
     {
       "path": "patches/B738.a_fms.lua.json",
@@ -932,23 +932,23 @@
     },
     {
       "path": "patches/B738.a_fms.lua.dual-shared.json",
-      "sha256": "a061d3a7eb160a77c054bc7677cd90212120245caa3f0658c97b9a0888f44002",
-      "size": 42573
+      "sha256": "e6d0477181c50389155ff7b0da452db4f5db370a21818cdb51ffd4d5111b86aa",
+      "size": 49087
     },
     {
       "path": "patches/B738.a_fms.lua.dual-native.json",
-      "sha256": "92a351935980675eab974495e44f15d17074a8607f6ac4aa54d5bd34110826b6",
-      "size": 728662
+      "sha256": "bb202cfc87bd8f3071fce898152f19011bbb0b40f4fe406b2b2dc8bd712e6f5b",
+      "size": 729780
     },
     {
       "path": "patches/B738.a_fms.lua.dual-protocol.json",
-      "sha256": "6005dd26b80ef58b95cc1bea26d0de19e17388805bd3138966d986a8116879bb",
-      "size": 10689
+      "sha256": "a5c87b1114c45bcf77bf957a73d6b5940f3081724684f10139dae99a101712f8",
+      "size": 11577
     },
     {
       "path": "patches/B738.a_fms.lua.dual-ui.json",
-      "sha256": "5327d62b01b2e3857f2699c4bdde01c83f23931ce64d90a753a322e5164467ba",
-      "size": 33514
+      "sha256": "cd7849613cd0424901bb8f12bf476df81e91bcbc6e03322c0b75d1dc5f8a6e52",
+      "size": 33600
     },
     {
       "path": "patches/B738.a_fms.lua.dual-key-1-1L.json",
@@ -1222,7 +1222,7 @@
       "files": [
         {
           "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua",
-          "resultSha256": "4c9e8d0f80c2e54c8a51e8ed4174064b3f3c926c63510c31093fbf91112646b5",
+          "resultSha256": "a8ef91ca6738eb79567822b3921ddfedbef2d902a92aee136b34a9eecc112406",
           "sourceSha256": "757057120c2953a9cdefbfebcd593bdb4fd9636721328fb1ce6d6550f8f49384"
         },
         {
@@ -1252,33 +1252,33 @@
         },
         {
           "relativePath": "fmod/737_60NG.snd",
-          "resultSha256": "d09030fd7ee4844ac03a284621dfdb578141dd300c67b144592ff567a94a8719",
-          "sourceSha256": "759fa2b4e5b9cf8d7d49d68abf0d548eed2eef450e6f35b7ab652832efab2fe4"
+          "resultSha256": "61b557f09cb1940c8b4719f5e05963e392d86118daddaf3c8bcd19cafdef2adc",
+          "sourceSha256": "6603012056a000869d63b810de892b9da0791262d6f89438c4b1e8fd1d08beda"
         },
         {
           "relativePath": "fmod/737_70NG.snd",
-          "resultSha256": "d740ed235a2242856c919ae8a147c54c9d5fecedf1580ac66099f00baa5ff888",
-          "sourceSha256": "60d5ee6aeaf9672568621a16bf82f5ac5d8e6eb7fc258237d49b60062b81e05d"
+          "resultSha256": "486ec3f0048114ce3522cff639a6e8955a51698ecfdd9b50fe6ae74cf98881d4",
+          "sourceSha256": "3c317c5142466d964357d60ed854f45acb87e839ad36ef38b42ec3ccee3aea13"
         },
         {
           "relativePath": "fmod/737_80NG.snd",
-          "resultSha256": "02746c21da8ca4fdaffa06e14621eb9b83c38393ddb00d4b280d95cbdb0e79a0",
-          "sourceSha256": "554b427642fb0b4dfc1cfd1d76fcd2a9208c755de67b63bb3e5459bd8fbf943d"
+          "resultSha256": "13a6bd20d6d578195843399152f3aa29d7adb96f8d3199cfda64dc93eceef538",
+          "sourceSha256": "316e5fd929c9bed7c05f471c79968876fcd9c0d2b2242b2fad6b085aca0ecfb2"
         },
         {
           "relativePath": "fmod/737_90NG.snd",
-          "resultSha256": "5a1cf64ce63819109a0312b063f5918d2db155e422d92138ec4bd743e091dbc9",
-          "sourceSha256": "f6d72ac9f565a2f2d176867bc3327e778dd02a1c804af1d1ba1d5b5860c6de9c"
+          "resultSha256": "174c94d352045e0df2560201c84b04788ab6392440544b886df6cc4ad8f89bf6",
+          "sourceSha256": "b7231cd5a808ef339fee0bdbd9e12f0762033736eea4030368e677cc71c285b9"
         },
         {
           "relativePath": "fmod/737_9ENG.snd",
-          "resultSha256": "654700ace4a75d33cd7cd03a433716fab87f63eab812c8f01417d4979b6b9eb3",
-          "sourceSha256": "a063795a0f3b1976d474ef8c37d359377ab43f46aaaaf13ebedb50cd8744e7a5"
+          "resultSha256": "2579f733e8ea69246803fd22ea67c12fdcc1791c5fba71f0a1cb37c273d31390",
+          "sourceSha256": "6044b32013be6cb95ccee508d4864e8ea5a6f82e5e1c82c6d382799210d1dc27"
         },
         {
           "relativePath": "fmod/GUIDS.txt",
-          "resultSha256": "06a0531e06c2a38f9193660f8edf29ebcf531cdae3d0ea5df47e5f04eb367803",
-          "sourceSha256": "f0c62903fce2f9e97870f41d52bbd5d88838c5e2e4d84dbaef4e709927f84599"
+          "resultSha256": "2ca484b1e62097157f04f6674e1aaafad837febeb1182e2785f937167e9884ed",
+          "sourceSha256": "98516cdb1755abc20002f8875b08edf81e27de317c2d36053cea0f84fdb4a981"
         },
         {
           "relativePath": "fmod/CPDLC_Datalink.bank",

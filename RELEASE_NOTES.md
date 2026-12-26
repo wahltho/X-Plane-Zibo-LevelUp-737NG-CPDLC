@@ -1,9 +1,21 @@
-# CPDLC 1.3.7 - Experimental Beta
+# CPDLC 1.3.8 - Experimental Beta
 
-Corrects inherited METAR completion, repeat requests, multi-ICAO progression
-and ATC ATIS completion timers. Visibly unrelated weather reports remain
-readable ACARS information without completing a different request or
-controlling CPDLC sessions, responses or route clearances.
+On the ACARS or departure request page, send PREDEP to the departure station.
+Either CDU can respond from the ATC LOG to a matching CLD/PDC clearance even
+without an ATC logon. The request moves from SENT to RESPONSE RCVD. The
+clearance remains open until the crew answers; the ATC indication can therefore
+stay on after all messages have been read.
+
+The exception needs one published, unexpired request, the correct sender and
+compatible airport, no positive MRN, and an eligible response attribute.
+Rejections, standby messages and incomplete headers cannot close the request
+or enable a reply. Publication does not prove delivery, and a late reply with
+no reference cannot always be distinguished from a new one.
+
+The standalone recognizer accepts CLEARED, terminal REVISED, ROUT or CLRD
+AS FILED and VECT TO a five-letter fix after the recognized header and
+optional subject. Other wording can remain readable without offering a reply.
+Check the full clearance with the controller if the format is not recognized.
 
 - Preserves `hoppiebridge/*`, CPDLC/TELEX and `SERVER/inforeq` weather requests.
 - Optional Helpers own provider selection, credentials, HTTP and translation.
@@ -13,10 +25,10 @@ controlling CPDLC sessions, responses or route clearances.
   no new request/ACK interface is required for this integration.
 - Retains Captain/FO separation, LevelUp Upper DU cues and DingDong assets.
 - Updates exact published predecessor blocks only; modified blocks fail closed.
-- Requires MTK 0.33.0 and catalog 2.0.17; S1.50 remains blocked in MTK.
+- Use MTK 0.35.0 or later with catalog 2.0.23; S1.50 remains blocked in MTK.
 
-See [the qualification report](docs/helper-weather-1.3.7.md) for independent
-review and isolated interpreter/installer/MTK lifecycle evidence.
+See the [PREDEP review](Documentation/investigations/predep_without_logon.md)
+and the [prior Helper weather qualification](docs/helper-weather-1.3.7.md).
 Simulator, physical CDU and live Hoppie/SayIntentions acceptance remain open.
 Restart X-Plane after updating. This publication does not deploy installed
 aircraft or settings.

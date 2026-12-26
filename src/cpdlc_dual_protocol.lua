@@ -41,7 +41,7 @@ local function frame(buffer)
 	end
 	if not sequence or text == "" then return nil end
 	return {sequence = sequence, reference = mrn, has_reference = has_reference,
-		response = response_class[normalize(attribute)] or 0, attribute = normalize(attribute), text = text}
+		response = response_class[normalize(attribute)] or 0, attribute = attribute, text = text}
 end
 
 local function weather_report(text)
@@ -189,10 +189,21 @@ function D.install_protocol()
 		-- Do not infer the sender from the current facility, even for an
 		-- otherwise plausible MRN or a network session-control message.
 		if not sender then return false end
+		local departure
 		if source == 0 then
 			local recognized, accepted = control(message, sender)
 			if recognized then return accepted end
-			if not preliminary(message.text) then
+			local kind, origin = D.predep_header(message.text, sender, message.attribute)
+			if kind == "notice" then
+				-- Keep the text in the ATC log without response or correlation rights.
+				message.response, message.attribute = 0, false
+			elseif not preliminary(message.text) then
+				if kind == "clearance" then departure = D.match_predep(message, sender, origin) end
+				if kind == "clearance" and not departure and
+					(H.atc_logon_state ~= 5 or H.atc_logon ~= sender) then
+					-- An unrelated future logon cannot grant an old row authority.
+					message.response, message.attribute = 0, false
+				end
 				local row = correlated_row(message, sender)
 				if row then
 					H.atc_msg_status[row] = 11
@@ -203,6 +214,7 @@ function D.install_protocol()
 		-- Source2 is ATIS/INFO text: never session control, downlink correlation
 		-- or a response-requiring CPDLC clearance, regardless of its payload.
 		insert_uplink(message, sender, source)
+		if departure and (D.response_class(1) == 2 or D.response_class(1) == 4) then D.bind_predep(departure) end
 		if source == 2 then complete_weather(message, source) end
 		return true
 	end

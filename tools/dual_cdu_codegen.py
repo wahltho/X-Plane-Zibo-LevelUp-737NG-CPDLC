@@ -28,7 +28,7 @@ END_MARKER = "-- END CPDLC PATCH DUAL NATIVE MODULE"
 KEYS = tuple(f"{row}{side}" for side in "LR" for row in range(1, 7))
 FUNCTION = re.compile(r"^function ([A-Za-z_][A-Za-z_0-9]*)\(([^\r\n]*)\)\s*$")
 PAGE = re.compile(r"^(page_(?:atc\w*|dl_\w+|fmc_comm))\b")
-SEND_CALL = re.compile(r"\b(?:send_cpdlc\w*|send_telex|server_add_req|terminate_cpdlc)\s*\(")
+SEND_CALL = re.compile(r"\b(?:send_cpdlc\w*|send_telex|send_predep|server_add_req|terminate_cpdlc)\s*\(")
 CALL = re.compile(r"\b([A-Za-z_][A-Za-z_0-9]*)\s*\(")
 ASSIGNMENT = re.compile(r"^([A-Za-z_][A-Za-z_0-9]*)\s*=\s*(.*?)\s*$")
 BACKEND_FIELDS = frozenset({
@@ -132,6 +132,9 @@ def _leaf_branch(key: str, branch: Branch, duplicate_message: int) -> Branch:
             'if (dl_atc_req == 2 and atc_req_rte_id ~= "-----") or '
             '(dl_atc_req == 3 and atc_req_rte_navid ~= "-----") or '
             '(dl_atc_req == 4 and atc_req_rte_apt ~= "-----") then -- intentional-fix F11', "F11")
+    if (key, branch.page) in {("5R", "page_dl_req_dep_clx"), ("6R", "page_dl_atc_req_dep")}:
+        body = _replace_once(body, "send_telex(atc_msg_txt[1], telex_to)",
+                             "send_predep(atc_msg_txt[1], telex_to)", "PREDEP publication")
     if key == "6R" and branch.page == "page_dl_atc_req_dep":
         # The adapter derives these effective fields in the invoking UI context.
         body = _replace_once(body, '" TO " .. use_des_icao .. " AT " .. use_ref_icao',

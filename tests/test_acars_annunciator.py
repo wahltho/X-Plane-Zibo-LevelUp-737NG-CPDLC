@@ -119,7 +119,7 @@ class Published133AcarsLifecycleTests(unittest.TestCase):
                         old_fms = (root / FMS).read_bytes()
                     self.cli(root, "install"); self.cli(root, "verify"); self.cli(root, "install")
                     state = json.loads(state_path.read_bytes())
-                    self.assertEqual("1.3.6", state["packageVersion"])
+                    self.assertEqual("1.3.8", state["packageVersion"])
                     if prior:
                         self.assertEqual(prior["backupRelativePath"], state["backupRelativePath"])
                         new_fms = (root / FMS).read_bytes()

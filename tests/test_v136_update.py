@@ -1,4 +1,4 @@
-"""Published 1.3.6 migration in tiny disposable copies, never installed aircraft."""
+"""Published predecessor migration in tiny disposable copies, never installed aircraft."""
 import hashlib
 import json
 import os
@@ -38,25 +38,34 @@ def files(root):
 
 
 class PublishedV136UpdateTests(unittest.TestCase):
+    predecessor = "1.3.6"
+    published_hash = PUBLISHED
+
     @classmethod
     def setUpClass(cls):
-        keys = ('CPDLC_V136_ARCHIVE', 'ZIBO_40535_ROOT', 'LEVELUP_V2S151C_ROOT')
+        archive_key = "CPDLC_V" + cls.predecessor.replace(".", "") + "_ARCHIVE"
+        keys = (archive_key, 'ZIBO_40535_ROOT', 'LEVELUP_V2S151C_ROOT')
         if any(not os.environ.get(k) for k in keys):
-            raise unittest.SkipTest('Set published 1.3.6 archive and original .35/.51C roots')
-        cls.temp = tempfile.TemporaryDirectory(prefix='cpdlc-v136-', dir=os.environ.get('CPDLC_TEST_TMP'))
+            raise unittest.SkipTest(f'Set published {cls.predecessor} archive and original .35/.51C roots')
+        cls.temp = tempfile.TemporaryDirectory(prefix='cpdlc-update-', dir=os.environ.get('CPDLC_TEST_TMP'))
         cls.addClassCleanup(cls.temp.cleanup)
         cls.base = Path(cls.temp.name)
-        archive = Path(os.environ['CPDLC_V136_ARCHIVE'])
-        if hashlib.sha256(archive.read_bytes()).hexdigest() != PUBLISHED:
-            raise AssertionError('Not the published 1.3.6 archive')
+        archive = Path(os.environ[archive_key])
+        if hashlib.sha256(archive.read_bytes()).hexdigest() != cls.published_hash:
+            raise AssertionError(f'Not the published {cls.predecessor} archive')
         with zipfile.ZipFile(archive) as z:
             z.extractall(cls.base / 'published')
         cls.previous = next((cls.base / 'published').rglob('z_Install.py'))
+        cls.current = ROOT / 'z_Install.py'
+        if os.environ.get('CPDLC_CURRENT_ARCHIVE'):
+            with zipfile.ZipFile(os.environ['CPDLC_CURRENT_ARCHIVE']) as z:
+                z.extractall(cls.base / 'current')
+            cls.current = next((cls.base / 'current').rglob('z_Install.py'))
         cls.adapter = cls.base / 'adapter.py'
         cls.adapter.write_text(ADAPTER)
 
     def run_cli(self, root, action, previous=False, success=True):
-        script = self.previous if previous else ROOT / 'z_Install.py'
+        script = self.previous if previous else self.current
         result = subprocess.run([sys.executable, str(self.adapter), str(script), str(root), action],
                                 text=True, capture_output=True, timeout=180)
         self.assertEqual(0 if success else 1, result.returncode, result.stdout + result.stderr)
@@ -83,7 +92,7 @@ class PublishedV136UpdateTests(unittest.TestCase):
                 self.run_cli(root, 'check')
                 self.run_cli(root, 'install')
                 after = json.loads(state.read_bytes())
-                self.assertEqual('1.3.7', after['packageVersion'])
+                self.assertEqual('1.3.8', after['packageVersion'])
                 self.assertEqual(before['backupRelativePath'], after['backupRelativePath'])
                 for item in after['files']:
                     backup = root / after['backupRelativePath'] / item['relativePath']
@@ -97,7 +106,7 @@ class PublishedV136UpdateTests(unittest.TestCase):
                 self.assertEqual(original, files(root))
 
     def test_modified_published_modules_fail_closed(self):
-        for module in ('SHARED', 'PROTOCOL'):
+        for module in ('SHARED', 'PROTOCOL', 'NATIVE', 'UI'):
             with self.subTest(module=module), tempfile.TemporaryDirectory(dir=self.base) as name:
                 root = Path(name)
                 self.copy(Path(os.environ['ZIBO_40535_ROOT']), root)
@@ -109,3 +118,8 @@ class PublishedV136UpdateTests(unittest.TestCase):
                 for action in ('install', 'uninstall'):
                     self.run_cli(root, action, success=False)
                     self.assertEqual(before, files(root))
+
+
+class PublishedV137UpdateTests(PublishedV136UpdateTests):
+    predecessor = "1.3.7"
+    published_hash = "0bef47f486101004c79a26bc39b8f48628154a7f4b673887897f1cd037ff1029"

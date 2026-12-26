@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.3.8 (Experimental Beta, 2026-12-26)
+
+- Match standalone PREDEP clearances to a unique published request without
+  relying on a local log number as a wire reference.
+- Close the matching SENT request and allow the other CDU to respond to the
+  actual sender. Keep status reports readable without granting response rights.
+- Preserve the optional I06 response inference only for eligible messages.
+- Support exact 1.3.7 predecessor blocks and MTK catalog 2.0.23.
+
 ## 1.3.7 (Experimental Beta, 2026-12-14)
 
 - Complete each METAR reply, advance multiple ICAOs and reset send flags at
