@@ -233,6 +233,9 @@ function D.flush()
 	D.published = nil
 	if not ready() then return false end
 	while #D.queue > 0 do
+		-- The native poll runs after the first flush. Give a cancellation
+		-- already in the inbox priority over an unpublished reply.
+		if response and D.queue[1] == response.envelope and D.withdrawal_waiting(response) then return false end
 		local item = table.remove(D.queue, 1)
 		if item.generation == D.generation then
 			H.HBDR_send_callsign = item.callsign
@@ -381,7 +384,12 @@ function D.response_class(index)
 	-- I06's legacy PDC/CLD exception applies only to a missing attribute.
 	-- Explicit N/NE, unknown attributes and INFO never request a response.
 	if attribute ~= nil and attribute ~= "" then return raw end
-	return D.legacy_effective_rsp(index)
+	-- I06 can infer an answer only for a recognized clearance or its
+	-- verified session-only exception, not for incidental PDC references.
+	local kind = D.predep_header(H.atc_msg_txt[index] or "", H.atc_msg_from[index], attribute)
+	if kind == "clearance" then return 2 end
+	if kind == "session" then return D.legacy_effective_rsp(index) end
+	return raw
 end
 
 function D.record_response_attribute(index, attribute)
@@ -594,49 +602,102 @@ local predep_subject = {PREDEP = true, DEPARTURE = true, CLEARANCE = true, IS = 
 
 function D.predep_header(text, sender, attribute)
 	local words = {}
-	for word in string.gmatch(string.upper(text), "[%w]+") do
+	for word in string.gmatch(string.upper(text), "[^%s@$]+") do
 		words[#words + 1] = word
 	end
+	if words[#words] then words[#words] = words[#words]:gsub("%.$", "") end
 	local function airport(word) return word and string.match(word, "^%u%u%u%u$") end
-	local origin, pos = nil, 2
-	if airport(words[1]) and words[2] == "PDC" then
-		origin, pos = words[1], 3
-	elseif words[1] ~= "CLD" and words[1] ~= "PDC" then
-		return nil
+	local function runway(word)
+		local number = string.match(word or "", "^(%d%d)[LRC]?$")
+		return number and number >= "01" and number <= "36"
 	end
+	local first, origin, pos = words[1], nil, 2
+	local prefix = (first or ""):match("^[%u%d]+")
+	if prefix == "FSM" or ((prefix == "CLD" or prefix == "PDC") and first ~= prefix) then
+		return "notice"
+	end
+	if airport(first) and (words[2] or ""):match("^[%u%d]+") == "PDC" and words[2] ~= "PDC" then
+		return "notice"
+	end
+	if airport(first) and words[2] == "PDC" then
+		origin = first
+	elseif first ~= "CLD" and first ~= "PDC" then
+		return nil
+	elseif first == "CLD" and string.match(words[pos] or "", "^%d%d%d%d$") then
+		local time = words[pos]
+		if time:sub(1, 2) > "23" or time:sub(3) > "59" or
+			not string.match(words[pos + 1] or "", "^%d%d%d%d%d%d$") or
+			not airport(words[pos + 2]) then return "notice" end
+		origin, pos = words[pos + 2], pos + 3
+	elseif airport(words[pos]) and not predep_fields[words[pos]] and words[pos] ~= "WAIT" and
+		words[pos + 1] ~= "CLEARANCE" then
+		origin, pos = words[pos], pos + 1
+	end
+	local pdc = first == "PDC" or words[pos] == "PDC"
 	if words[pos] == "PDC" then pos = pos + 1 end
 	local token = words[pos]
 	-- A verified I06 installation can interpret an unmarked four-letter
 	-- payload in the active session. It cannot prove a standalone clearance.
-	if D.legacy_effective_rsp and attribute == "" and airport(token)
+	if D.legacy_effective_rsp and attribute == "" and airport(token) and (not origin or origin == sender)
+		and token ~= "HOLD" and token ~= "VOID" and token ~= "STOP" and token ~= "DENY"
 		and not predep_fields[token] and token ~= "WAIT" and token ~= sender
 		and token ~= H.ref_icao and token ~= H.atc_ref_icao
 		and words[pos + 1] == "CLEARANCE" and not words[pos + 2]
 		and H.atc_logon_state == 5 and H.atc_logon == sender then return "session" end
-	if words[1] == "CLD" and token and string.match(token, "^%d%d%d%d$") then
-		if not string.match(words[pos + 1] or "", "^%d%d%d%d%d%d$") or not airport(words[pos + 2]) then
+	if pdc and string.match(token or "", "^%d%d%d$") then
+		-- The PDC sequence is not an MRN. Require the addressed clearance,
+		-- not just a destination or a squawk mentioned in a remark.
+		local flight = words[pos + 1] or ""
+		local joined = string.match(flight, "^(%u[%u%d]+)CLRD$")
+		if joined then flight, pos = joined, pos + 1
+		elseif words[pos + 2] == "CLRD" then pos = pos + 2
+		else return "notice" end
+		local destination, sid = words[pos + 2], words[pos + 6] or ""
+		if #flight > 8 or not string.match(flight, "^%u[%u%d]+$") or
+			words[pos + 1] ~= "TO" or not airport(destination) or
+			words[pos + 3] ~= "OFF" or not runway(words[pos + 4]) or words[pos + 5] ~= "VIA" or
+			#sid > 8 or not string.match(sid, "^[%u%d]+$") or sid == "SQUAWK" or sid == "RMK" or
+			sid == "WAIT" or sid == "PENDING" or sid == "STANDBY" or sid == "UNKNOWN" or sid == "NONE" then
 			return "notice"
 		end
-		origin, pos = words[pos + 2], pos + 3
-	elseif not origin and airport(token) and not predep_fields[token] and token ~= "WAIT" then
-		origin, pos = token, pos + 1
+		pos = pos + 7
+		if words[pos] == "TRANSITION" and string.match(words[pos + 1] or "", "^%u%u%u%u%u$") then pos = pos + 2 end
+		if words[pos] == "IL" and string.match(words[pos + 1] or "", "^%d%d%d%d$") and words[pos + 2] == "FT" then
+			pos = pos + 3
+		end
+		if words[pos] ~= "SQUAWK" or not string.match(words[pos + 1] or "", "^[0-7][0-7][0-7][0-7]$") then
+			return "notice"
+		end
+		-- A terminal status following a quoted clearance overrides the grant.
+		local after_not = false
+		for i = pos + 2, #words do
+			for status in words[i]:gmatch("[%u%d]+") do
+				if status == "CANCELLED" or status == "CANCELED" or status == "REVOKED" or
+					status == "REJECTED" or status == "DENIED" or status == "EXPIRED" or
+					(after_not and status == "CLEARED") then return "notice" end
+				after_not = status == "NOT"
+			end
+		end
+		return "clearance", origin, flight, destination
 	end
-	if words[pos] == "PDC" then pos = pos + 1 end
-	-- Inspect only the leading subject and status, not restrictions in a
-	-- clearance such as "CLEARED AS FILED RWY 25R NOT AVAILABLE".
 	while predep_subject[words[pos]] do pos = pos + 1 end
 	local key, a, b = words[pos], words[pos + 1], words[pos + 2]
-	local filed = (key == "ROUT" or key == "CLRD") and a == "AS" and b == "FILED"
-	local vector = key == "VECT" and a == "TO" and string.match(b or "", "^%u%u%u%u%u$")
-	if key == "CLEARED" or (key == "REVISED" and not a) or filed or vector then
-		return "clearance", origin
-	end
-	return "notice"
+	pos = pos + 1
+	if key == "VECT" and a == "TO" and string.match(b or "", "^%u%u%u%u%u$") then
+		pos = pos + 2
+	elseif (key == "CLEARED" or key == "ROUT" or key == "CLRD") and a == "AS" and b == "FILED" then
+		pos = pos + 2
+		if words[pos] == "RWY" and runway(words[pos + 1]) and words[pos + 2] == "NOT" and words[pos + 3] == "AVAILABLE" then
+			pos = pos + 4
+		end
+	elseif key ~= "CLEARED" then return "notice" end
+	if words[pos] then return "notice" end
+	return "clearance", origin
 end
 
 -- A PREDEP TELEX carries no wire MIN. Only a unique, published request
 -- to the actual origin can authorize a standalone clearance.
-function D.match_predep(message, sender, airport)
+function D.match_predep(message, sender, airport, flight, destination)
 	if H.atc_logon_state ~= 0 or identity() ~= last_identity or not cpdlc_enabled() then return end
 	if message.response ~= 2 and message.response ~= 4
 		and not (message.attribute == "" and D.legacy_effective_rsp) then return end
@@ -659,7 +720,13 @@ function D.match_predep(message, sender, airport)
 			found = item
 		end
 	end
-	if found and (not airport or airport == found.origin) then return found end
+	if not found or (airport and airport ~= found.origin) then return end
+	if flight then
+		local requested, target = string.match(string.upper(found.packet),
+			"^REQUEST PREDEP CLEARANCE (%w+) %w+ TO (%u%u%u%u) AT %u%u%u%u STAND ")
+		if flight ~= requested or destination ~= target then return end
+	end
+	return found
 end
 
 function D.bind_predep(item)
@@ -667,12 +734,44 @@ function D.bind_predep(item)
 	departures[item.message_id] = nil
 	H.atc_msg_status[index], H.atc_msg_timer[index] = 11, 0
 	clearances[ids[1]] = {generation = D.generation, from = item.to, up = H.atc_msg_cpdlc_up[1],
-		down = H.atc_msg_cpdlc_dn[1], rsp = D.response_class(1), text = H.atc_msg_txt[1]}
+		down = H.atc_msg_cpdlc_dn[1], rsp = D.response_class(1), text = H.atc_msg_txt[1],
+		flight = item.packet:upper():match("^REQUEST PREDEP CLEARANCE (%w+) ")}
+end
+
+function D.withdraw_predep(sender, reference, flight)
+	if identity() ~= last_identity then return end
+	-- A reused MIN cannot safely identify one of several open clearances.
+	-- Close every matching reply right, never another station or flight.
+	for id, proof in pairs(clearances) do
+		local index = indexes[id]
+		local status = index and H.atc_msg_status[index]
+		if index and proof.generation == D.generation and proof.from == sender and proof.up == reference
+			and proof.flight == flight and (status == 0 or status == 2 or status == 3)
+			and H.atc_msg_from[index] == sender and H.atc_msg_cpdlc_up[index] == reference
+			and H.atc_msg_rcv_snd[index] == 0 and H.atc_msg_txt[index] == proof.text then
+			local final = 6
+			if response and response.message_id == id then
+				if response.envelope.published then
+					H.atc_msg_txt[index] = response.msg
+					if response.state ~= 2 then final = response.status end
+				end
+				D.cancel_response()
+			end
+			clearances[id] = nil
+			H.atc_msg_status[index], H.atc_msg_timer[index] = final, 0
+			for _, ctx in pairs(D.contexts) do
+				if ctx.selected_id == id and ctx.verify then ctx.verify.dirty = true end
+			end
+		end
+	end
 end
 
 function D.reply_authority(index)
-	if H.atc_logon_state == 5 and H.atc_msg_from[index] == H.atc_logon then return "session" end
+	local status = H.atc_msg_status[index]
+	if status ~= 0 and status ~= 2 and status ~= 3 then return end
 	local proof = clearances[ids[index]]
+	if D.response_class(index) == 0 then return end
+	if not proof and H.atc_logon_state == 5 and H.atc_msg_from[index] == H.atc_logon then return "session" end
 	if proof and H.atc_logon_state == 0 and proof.generation == D.generation
 		and identity() == last_identity and cpdlc_enabled()
 		and proof.from == H.atc_msg_from[index] and proof.up == H.atc_msg_cpdlc_up[index]

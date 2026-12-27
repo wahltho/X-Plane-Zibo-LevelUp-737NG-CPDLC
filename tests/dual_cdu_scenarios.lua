@@ -1692,29 +1692,86 @@ return function(spec)
     end
 
     function cases.predep_without_logon()
+        local corpus = {}
         do
             local H, D = fresh(2, 2)
             H.atc_logon_state, H.atc_logon = 0, "********"
+            local count = 0
+            for line in spec.predep_formats:gmatch("[^\r\n]+") do
+                if line:sub(1, 1) ~= "#" then
+                    local id, kind, origin, flight, destination, body = line:match(
+                        "^([^\t]+)\t([^\t]+)\t([^\t]+)\t([^\t]+)\t([^\t]+)\t(.+)$")
+                    assert(body, "bad PREDEP corpus row: " .. line)
+                    count = count + 1
+                    corpus[count] = {id, kind, origin, flight, destination, body}
+                    local actual, airport, callsign, target = D.predep_header(body, "EDDF", "WU")
+                    equal(actual or "ordinary", kind, id)
+                    if kind == "clearance" then
+                        equal(airport or "-", origin, id .. " origin")
+                        equal(callsign or "-", flight, id .. " flight")
+                        equal(target or "-", destination, id .. " destination")
+                    elseif kind == "notice" then
+                        H.parse_cpdlc("/data2/" .. count .. "//WU/" .. body, "EDDF", 0)
+                        equal(D.response_class(1), 0, id .. " response")
+                        equal(H.atc_msg_timer[1], 0, id .. " timer")
+                    end
+                end
+            end
+            equal(count, 90, "PREDEP corpus size")
             for _, header in ipairs({"PDC", "CLD", "EDDN PDC", "CLD EDDN PDC", "CLD 1017 261226 EDDN PDC"}) do
                 for _, tail in ipairs({"CLEARANCE", "STATUS", "STATUS: ACCEPTED", "CLEARANCE STATUS CLEARED",
                     "CLEARANCE IS", "CLEARANCE IS PENDING", "WAIT", "WAIT FOR CLEARANCE", "CLEARANCE NOT AVAILABLE",
                     "CLEARANCE IS PROCESSING", "CLEARANCE AWAITING APPROVAL", "CLEARANCE IS ACCEPTED",
                     "REQUEST DENIED", "STANDBY", "ERROR", "CANCELLED", "EXPIRED", "IN PROGRESS", "ON HOLD",
                     "CLEARANCE WILL FOLLOW", "CLEARANCE TO FOLLOW", "CLEARANCE HAS NOT BEEN ISSUED",
-                    "ROUT", "VECT", "CLRD", "UNKNOWN TEXT", "REVISED CLEARANCE WILL FOLLOW",
+                    "ROUT", "VECT", "CLRD", "UNKNOWN TEXT", "REVISED", "REVISED CLEARANCE WILL FOLLOW",
                     "ROUT WILL FOLLOW", "VECT NOT AVAILABLE", "CLRD PENDING", "VECT TO"}) do
                     equal(D.predep_header(header .. " " .. tail, "EDDN"), "notice", header .. " " .. tail)
                 end
-                for _, tail in ipairs({"CLEARED", "REVISED", "CLRD AS FILED", "ROUT AS FILED", "VECT TO ABCDE",
+                for _, tail in ipairs({"CLEARED", "CLRD AS FILED", "ROUT AS FILED", "VECT TO ABCDE",
                     "CLEARANCE IS CLEARED AS FILED RWY 25R NOT AVAILABLE"}) do
                     equal(D.predep_header(header .. " " .. tail, "EDDN"), "clearance", header .. " " .. tail)
                 end
             end
         end
-        local function request(seat, legacy, publish)
+        do
+            local H, D = fresh(2, 2)
+            H.parse_cpdlc("/data2/98//WU/CLD 0954 261227 EDYY PDC 001 RYR2277CLRD TO LOWS OFF 28 VIA BOLSI1G SQUAWK 6654", "EDYY", 0)
+            equal(D.response_class(1), 0, "foreign flight not a session reply")
+        end
+        for seat = 0, 1 do
+            local H, D = fresh(2, 2)
+            assert(D.contexts[seat].fn.cpdlc_patch_send("REQUEST FL370", 1))
+            local id, down = D.message_id(1), H.atc_msg_cpdlc_dn[1]
+            tick(H, 2.1)
+            H.parse_cpdlc("/data2/79/" .. down .. "/WU/CLD EDYY PDC CLEARED", "EDYY", 0)
+            equal(H.atc_msg_status[D.message_index(id)], 2, "active session cannot close an altitude request")
+            equal(D.response_class(1), 0, "active session cannot authorize a conflicting MRN")
+            uplink(H, "CLD EDDF PDC TEST CLEARANCE", "")
+            equal(D.response_class(1), 0, "I06 does not bypass the station check")
+            H.atc_logon_state, H.atc_logon = 0, "********"
+            H.parse_cpdlc("/data2/80/" .. down .. "/WU/CLD EDYY PDC CLEARED", "EDYY", 0)
+            equal(H.atc_msg_status[D.message_index(id)], 2, "PREDEP cannot close an altitude request")
+            equal(D.response_class(1), 0, "no session, no reply")
+            H.atc_logon_state, H.atc_logon = 5, "EDYY"
+            assert(not D.reply_authority(1), "a later session cannot authorize this row")
+            uplink(H, "CONTACT ATC ABOUT PDC CLEARED", "")
+            equal(D.response_class(1), 0, "an incidental PDC reference cannot infer WILCO")
+            uplink(H, "CLD$1020$261227$EDYY$PDC$001@TST123CLRD TO EGLL OFF 25C VIA MARUN2G SQUAWK 1200", "")
+            equal(D.response_class(1), 0, "no standalone PREDEP owner")
+            uplink(H, "CLD$1020$261227$EDYY$PDC$CLEARED", "")
+            equal(D.response_class(1), D.legacy_effective_rsp and 2 or 0, "formatted I06 clearance")
+        end
+        local function request(seat, legacy, publish, flight, station, destination)
             local H, D, values = fresh(2, 2)
+            station = station or "EDDN"
+            if flight then
+                H.atc_flt_num, H.flt_num_x, H.cpdlc_flt_num = flight, flight, flight
+                H.HBDR_callsign, H.hbdr_callsign_old = flight, flight
+                H.des_icao = destination or "LOWS"
+            end
             H.atc_logon, H.atc_logon_state = "********", 0
-            H.ref_icao, H.ref_icao2, H.atc_facility, H.cpdlc_facility = "EDDN", "EDDN", "EDDN", "EDDN"
+            H.ref_icao, H.ref_icao2, H.atc_facility, H.cpdlc_facility = station, station, station, station
             local e = open(H, seat, legacy and "page_dl_atc_req_dep" or "page_dl_req_dep_clx")
             e.atc_req_dep_id, e.atc_req_dep_stand, e.dep_clx_delivery = "A", "A1", 0
             press(H, seat, legacy and "6R" or "5R")
@@ -1722,16 +1779,123 @@ return function(spec)
             equal(#D.queue, 1, "one departure envelope")
             if publish then
                 tick(H, 2.1)
-                equal(H.HBDR_poll_send_message_to, "EDDN", "departure target")
+                equal(H.HBDR_poll_send_message_to, station, "departure target")
                 equal(H.HBDR_poll_send_message_type, "telex", "departure transport")
-                contains(H.HBDR_poll_send_message_packet, "REQUEST PREDEP CLEARANCE TEST123", "departure text")
+                contains(H.HBDR_poll_send_message_packet, "REQUEST PREDEP CLEARANCE " .. (flight or "TEST123"), "departure text")
                 clear_mailbox(H)
             end
             return H, D, values
         end
         for seat = 0, 1 do
+            for _, delay in ipairs({30, 600, 0}) do
+                local H, D = request(seat, false, true, "RYR2277", "EDDN", "LOWS")
+                local other = 1 - seat
+                local prefix = "FSM 1004 261227 EDDN RYR2277@RYR2277@ "
+                local cancellation = "ACK NOT RECEIVED @CLEARANCE CANCELLED @REVERT TO VOICE PROCEDURES"
+                H.parse_cpdlc("/data2/1//NE/" .. prefix .. "RCD RECEIVED @REQUEST BEING PROCESSED @STANDBY", "EDDN", 0)
+                H.parse_cpdlc("/data2/2//WU/CLD 0954 261227 EDDN PDC 001 RYR2277CLRD TO @LOWS@ OFF @28@ VIA @BOLSI1G@ SQUAWK @6654@", "EDDN", 0)
+                local cld = D.message_id(1)
+                local e = open(H, other, "page_atc_uplink", 1)
+                render(H, other)
+                for page = 2, e.max_page do press(H, other, "next_page") render(H, other) end
+                for n, packet in ipairs({"//NE/" .. prefix .. cancellation, "/9/NE/" .. prefix .. cancellation,
+                    "/2/NE/" .. prefix .. "ACK NOT RECEIVED", "/2/NE/" .. prefix .. "RCD RECEIVED",
+                    "/2/NE/FSM 1004 261227 EDDN OTHER " .. cancellation, "/2/NE/" .. prefix .. cancellation}) do
+                    H.parse_cpdlc("/data2/" .. (10 + n) .. packet, n == 6 and "EDDF" or "EDDN", 0)
+                    assert(D.reply_authority(D.message_index(cld)), "non-matching FSM cannot withdraw CLD")
+                end
+                if delay == 0 then
+                    press(H, other, "5R")
+                    assert(D.response and not D.response.envelope.published, "queued WILCO")
+                else tick(H, delay) end
+                H.HBDR_poll_message_from, H.HBDR_poll_message_type = "EDDN", "cpdlc"
+                H.HBDR_poll_message_packet, H.HBDR_poll_queue_clear = "/data2/3/2/NE/" .. prefix .. cancellation, 0
+                tick(H)
+                local index = D.message_index(cld)
+                equal(H.HBDR_poll_queue_clear, 1, "FSM poll drained")
+                equal(H.atc_msg_status[index], 6, "withdrawn CLD")
+                equal(H.atc_msg_timer[index], 0, "withdrawn timer")
+                equal(D.response_class(1), 0, "FSM readable only")
+                equal(H.atc_msg_status[H.atc_msg_n], 11, "PREDEP remains answered")
+                assert(not D.reply_authority(index) and not D.response and #D.queue == 0, "withdrawn reply")
+                for cdu = 0, 1 do
+                    open(H, cdu, "page_atc_uplink", index)
+                    render(H, cdu)
+                    press(H, cdu, "5R")
+                end
+                tick(H, 2.1)
+                equal(H.HBDR_poll_send_message_packet, "", "no WILCO after cancellation")
+                H.atc_logon_state, H.atc_logon = 5, "EDDN"
+                assert(not D.reply_authority(index), "logon cannot restore cancelled authority")
+            end
+            for _, published in ipairs({false, true}) do
+                local H, D = request(seat, false, true, "RYR2277", "EDDN", "LOWS")
+                H.parse_cpdlc("/data2/2//WU/PDC CLEARED", "EDDN", 0)
+                local first = D.message_id(1)
+                if published then
+                    open(H, 1 - seat, "page_atc_uplink", 1)
+                    render(H, 1 - seat)
+                    press(H, 1 - seat, "5R")
+                    tick(H)
+                    assert(D.response and D.response.envelope.published, "published WILCO")
+                else
+                    local e = open(H, seat, "page_dl_req_dep_clx")
+                    e.atc_req_dep_id, e.atc_req_dep_stand, e.dep_clx_delivery = "A", "A1", 0
+                    press(H, seat, "5R")
+                    tick(H, 2.1)
+                    clear_mailbox(H)
+                    H.parse_cpdlc("/data2/2//WU/PDC CLEARED AS FILED", "EDDN", 0)
+                    assert(D.reply_authority(1) and D.reply_authority(D.message_index(first)), "two open MINs")
+                end
+                H.parse_cpdlc("/data2/3/2/NE/FSM 1004 261227 EDDN RYR2277 PDC CANCELLED", "EDDN", 0)
+                local index = D.message_index(first)
+                equal(H.atc_msg_status[index], published and 4 or 6, "short PDC status")
+                if published then
+                    contains(H.HBDR_poll_send_message_packet, "/2/N/WILCO", "published packet retained")
+                    contains(H.atc_msg_txt[index], "WILCO", "published response retained")
+                else equal(H.atc_msg_status[2], 6, "colliding MIN blocked") end
+                assert(not D.reply_authority(index) and not D.response, "short PDC not replyable")
+            end
+            local idle, idle_dual = request(seat, false, true)
+            local pending = idle_dual.message_id(1)
+            for number, item in ipairs(corpus) do
+                local id, kind, origin, flight, destination, body = unpack(item)
+                local grant = kind == "clearance"
+                local station = origin == "-" and "EDDN" or origin
+                local H, D = idle, idle_dual
+                if grant then
+                    H, D = request(seat, false, true, flight ~= "-" and flight or nil,
+                        station, destination ~= "-" and destination or nil)
+                end
+                local owner = grant and D.message_id(1) or pending
+                local reference = kind == "notice" and H.atc_msg_cpdlc_dn[D.message_index(owner)] or ""
+                H.parse_cpdlc("/data2/" .. number .. "/" .. reference .. "/WU/" .. body, station, 0)
+                local label = id .. " CDU " .. seat
+                equal(H.atc_msg_status[D.message_index(owner)], grant and 11 or 9, label .. " request")
+                if kind ~= "ordinary" then
+                    equal(D.response_class(1), grant and 2 or 0, label .. " response class")
+                    local other = 1 - seat
+                    local e = open(H, other, "page_atc_uplink", 1)
+                    render(H, other)
+                    for page = 2, e.max_page do
+                        press(H, other, "next_page")
+                        render(H, other)
+                    end
+                    press(H, other, "5R")
+                    if grant then
+                        assert(D.response, label .. " response admitted")
+                        tick(H, 2.1)
+                        equal(H.HBDR_poll_send_message_to, station, label .. " reply station")
+                        contains(H.HBDR_poll_send_message_packet, "/" .. number .. "/N/WILCO", label)
+                    else
+                        assert(not D.response and #D.queue == 0, label .. " no reply")
+                    end
+                end
+            end
             for _, legacy in ipairs({false, true}) do
                 for _, item in ipairs({
+                    {"WU", "FSM 1015 261226 EDDN RCD RECEIVED REQUEST BEING PROCESSED"},
+                    {"Y", "FSM 1027 261226 EDDN PDC EXPIRED"},
                     {"WU", "PDC REQUEST REJECTED"}, {"Y", "CLD EDDN PDC UNABLE"},
                     {"Y", "EDDN PDC REQUEST DENIED"}, {"WU", "PDC NOT AVAILABLE"},
                     {"N", "PDC REQUEST REJECTED"}, {"", "CLD EDDN PDC NOT AVAILABLE"},
@@ -1753,7 +1917,8 @@ return function(spec)
                     local H, D = request(seat, legacy, true)
                     local other = 1 - seat
                     local label = item[1] .. "/" .. item[2]
-                    H.parse_cpdlc("/data2/80//" .. label, "EDDN", 0)
+                    local reference = item[2]:sub(1, 3) == "FSM" and H.atc_msg_cpdlc_dn[1] or ""
+                    H.parse_cpdlc("/data2/80/" .. reference .. "/" .. label, "EDDN", 0)
                     equal(H.atc_msg_txt[1], item[2], "notice retained: " .. label)
                     equal(H.atc_msg_status[2], 9, "notice does not close PREDEP: " .. label)
                     equal(D.response_class(1), 0, "no response class: " .. label)
@@ -1787,18 +1952,39 @@ return function(spec)
                     H.parse_cpdlc("/data2/81//WU/CLD EDDN PDC CLEARED", "EDDN", 0)
                     equal(D.reply_authority(1), "session", "new session traffic still eligible")
                 end
+                local prefix = "CLD 0954 261227 EDDN PDC 001 "
+                local fields = " OFF 28 VIA BOLSI1G SQUAWK 6654"
+                for _, tail in ipairs({"RYR2278CLRD TO LOWS" .. fields, "RYR2277CLRD TO EDDF" .. fields, "RYR2277CLRD TO",
+                    "RYR2277CLRD TO WAITING", "RYR2277CLRD PENDING", "RYR2277 STATUS CLRD TO LOWS"}) do
+                    local H, D = request(seat, legacy, true, "RYR2277")
+                    H.parse_cpdlc("/data2/80//WU/" .. prefix .. tail, "EDDN", 0)
+                    equal(H.atc_msg_status[2], 9, "unmatched request stays SENT: " .. tail)
+                    assert(not D.reply_authority(1), "no reply: " .. tail)
+                    equal(D.response_class(1), 0, "read only: " .. tail)
+                end
+                for _, body in ipairs({"CLD EDDN PDC CLEARED",
+                    prefix .. "RYR2277CLRD TO LOWS OFF 28 VIA BOLSI1G SQUAWK 6654 ADT MDI NEXT FREQUENCY 118.305 ATIS D REQ STARTUP ACC EOBT OR CTOT ON 118.305",
+                    prefix .. "RYR2277 CLRD TO LOWS" .. fields}) do
                 for _, attr in ipairs({"Y", "WU"}) do
-                    local H, D = request(seat, legacy, true)
+                    local H, D = request(seat, legacy, true, body:find("RYR2277") and "RYR2277")
                     local other = 1 - seat
                     local min = attr == "Y" and 77 or 0
-                    H.parse_cpdlc("/data2/" .. min .. "//" .. attr .. "/CLD EDDN PDC CLEARED", "EDDN", 0)
+                    H.parse_cpdlc("/data2/" .. min .. "//" .. attr .. "/" .. body, "EDDN", 0)
                     equal(H.atc_msg_status[2], 11, "matching request closed")
-                    open(H, other, "page_atc_uplink", 1)
+                    local e = open(H, other, "page_atc_uplink", 1)
                     render(H, other)
                     equal(H.atc_msg_status[1], 2, "clearance open")
+                    if body:find("NEXT FREQUENCY", 1, true) then
+                        equal(e.max_page, 2, "long CLD has a response page")
+                        press(H, other, "next_page")
+                        render(H, other)
+                        equal(e.act_page, 2, "response page reached")
+                    else
+                        equal(e.max_page, 1, "short clearance fits on one page")
+                    end
                     local sequence = H.atc_send_buf_n
                     press(H, other, "5R")
-                    assert(D.response, "standalone PREDEP response admitted")
+                    assert(D.response, "standalone PREDEP response admitted: " .. attr .. " " .. body)
                     tick(H, 2.1)
                     equal(H.HBDR_poll_send_message_to, "EDDN", "reply to actual origin")
                     equal(H.HBDR_poll_send_message_packet, "/data2/" .. sequence .. "/" .. min
@@ -1808,6 +1994,7 @@ return function(spec)
                     clear_mailbox(H)
                     press(H, other, "5R")
                     equal(#D.queue, 0, "closed clearance cannot be resent")
+                end
                 end
             end
             local H, D, values = request(seat, false, true)
@@ -1874,7 +2061,7 @@ return function(spec)
                 press(H, seat, "5R")
                 assert(not D.response and #D.queue == 0, "no false acknowledgement: " .. reason)
                 if reason == "reset replay" then
-                    H.parse_cpdlc("/data2/81//Y/CLD EDDN PDC REVISED", "EDDN", 0)
+                    H.parse_cpdlc("/data2/81//Y/CLD EDDN PDC CLRD AS FILED", "EDDN", 0)
                     assert(D.reply_authority(1), "different clearance may reuse the MIN after reset")
                 end
             end

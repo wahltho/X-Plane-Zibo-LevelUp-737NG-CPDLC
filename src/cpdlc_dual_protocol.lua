@@ -44,6 +44,28 @@ local function frame(buffer)
 		response = response_class[normalize(attribute)] or 0, attribute = attribute, text = text}
 end
 
+-- The reference in a cancellation names the inbound clearance MIN, not
+-- the local log number of the original PREDEP TELEX.
+local function withdrawal(message, sender)
+	if message.reference <= 0 or message.sequence == message.reference then return end
+	local body = normalize(message.text):gsub("[%s@$]+", " "):gsub("%.$", "")
+	local station, flight, rest = body:match("^FSM %d%d%d%d %d%d%d%d%d%d (%u%u%u%u) (%w+) (.+)$")
+	if station ~= sender then return end
+	if rest:sub(1, #flight + 1) == flight .. " " then rest = rest:sub(#flight + 2) end
+	rest = rest:gsub("^ACK NOT RECEIVED ", ""):gsub(" REVERT TO VOICE PROCEDURES$", "")
+	if rest == "CLEARANCE CANCELLED" or rest == "CLEARANCE CANCELED" or rest == "PDC CANCELLED"
+		or rest == "PDC CANCELED" or rest == "PDC EXPIRED" or rest == "CLEARANCE REVOKED" then
+		return flight
+	end
+end
+
+function D.withdrawal_waiting(owner)
+	if not owner or owner.envelope.published or H.HBDR_poll_queue_clear ~= 0
+		or H.HBDR_poll_message_type ~= "cpdlc" or station(H.HBDR_poll_message_from) ~= owner.from then return false end
+	local message = frame(H.HBDR_poll_message_packet)
+	return message and message.reference == owner.up and withdrawal(message, owner.from) ~= nil
+end
+
 local function weather_report(text)
 	local icao, kind = string.match(text, "^(%u%u%u%u) (%u+) REPORT%f[%s%z]")
 	if kind == "METAR" or kind == "ATIS" then return icao, kind end
@@ -193,18 +215,22 @@ function D.install_protocol()
 		if source == 0 then
 			local recognized, accepted = control(message, sender)
 			if recognized then return accepted end
-			local kind, origin = D.predep_header(message.text, sender, message.attribute)
-			if kind == "notice" then
+			local kind, origin, flight, destination = D.predep_header(message.text, sender, message.attribute)
+			if kind == "notice" or (kind == "session" and message.reference ~= 0) then
+				local cancelled = withdrawal(message, sender)
+				if cancelled then D.withdraw_predep(sender, message.reference, cancelled) end
 				-- Keep the text in the ATC log without response or correlation rights.
 				message.response, message.attribute = 0, false
 			elseif not preliminary(message.text) then
-				if kind == "clearance" then departure = D.match_predep(message, sender, origin) end
-				if kind == "clearance" and not departure and
-					(H.atc_logon_state ~= 5 or H.atc_logon ~= sender) then
+				if kind == "clearance" then departure = D.match_predep(message, sender, origin, flight, destination) end
+				if kind == "clearance" and not departure and (flight or message.reference ~= 0 or
+					(origin and origin ~= sender) or H.atc_logon_state ~= 5 or H.atc_logon ~= sender) then
 					-- An unrelated future logon cannot grant an old row authority.
 					message.response, message.attribute = 0, false
 				end
-				local row = correlated_row(message, sender)
+				-- PREDEP is a TELEX without a wire MIN. A coincidental MRN
+				-- cannot close a different CPDLC request, even on this station.
+				local row = not kind and correlated_row(message, sender)
 				if row then
 					H.atc_msg_status[row] = 11
 					H.atc_msg_timer[row] = 0

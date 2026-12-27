@@ -282,6 +282,8 @@ class DualCduFocusedTests(unittest.TestCase):
             for scenario in SCENARIOS:
                 with self.subTest(baseline=identifier, scenario=scenario):
                     fixture["scenario"] = scenario
+                    if scenario == "predep_without_logon":
+                        fixture["predep_formats"] = (ROOT / "tests/predep_formats.tsv").read_text(encoding="ascii")
                     script = "local spec = " + _lua(fixture) + "\nassert(loadfile(arg[1]))()(spec)\n"
                     result = subprocess.run(
                         [self.interpreter, "-", str(ROOT / "tests/dual_cdu_scenarios.lua")],

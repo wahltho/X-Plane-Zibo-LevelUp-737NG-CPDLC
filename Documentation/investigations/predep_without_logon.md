@@ -1,5 +1,10 @@
 # Standalone PREDEP clearance response
 
+**Historical 1.3.8 evidence.** For the 1.3.9 decision boundary see the
+[current release notes](../../RELEASE_NOTES.md). A bare REVISED is no longer
+clearance evidence. Numbered clearances require the addressed flight and
+destination as well as runway, SID and squawk.
+
 Local candidate on main 4c0d03e0df0560a51dc818b9ae36f24efd464ec4.
 No release, installed aircraft change or live transport. The LevelUp report
 showed a PREDEP request, two OLD FSM entries and an OPEN CLD in the ATC LOG.
@@ -50,6 +55,15 @@ zero and laminar/B738/atc_message at one while the CLD is OPEN. The cue clears
 after a final answer. The LevelUp Upper DU uses that dataref. This explains
 the cue without assuming that a new unread message exists. It does not prove
 the content of the original FSM or that it should close a clearance.
+
+The later wire capture distinguishes a processing FSM (no MRN) from a
+terminal FSM referencing the clearance MIN. In 1.3.9 only an explicit
+withdrawal matching the station, flight and live PREDEP identity closes
+the referenced clearance. It cannot close the original TELEX again.
+If a MIN is reused, all matching open replies are blocked. The original
+clearance and the notice remain readable. A queued reply is removed, not
+an already published packet. Missing acknowledgements alone are not proof
+of cancellation.
 
 ## C++ port comparison (read-only)
 

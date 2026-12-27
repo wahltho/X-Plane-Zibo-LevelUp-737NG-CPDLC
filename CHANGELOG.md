@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.3.9 (Experimental Beta, 2026-12-27)
+
+- Recognize numbered CLD/PDC clearances with joined or separated callsign and CLRD.
+- Check flight and destination against the sent request. Keep FSM, incomplete
+  and withdrawn clearances readable without granting reply rights.
+- Prevent unrelated MRN matches and incidental PDC references from enabling replies.
+- Withdraw an open PREDEP clearance on an explicit, matching FSM cancellation.
+- Support exact 1.3.8 predecessor blocks and MTK catalog 2.0.24.
+
 ## 1.3.8 (Experimental Beta, 2026-12-26)
 
 - Match standalone PREDEP clearances to a unique published request without

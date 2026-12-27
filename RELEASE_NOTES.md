@@ -1,4 +1,4 @@
-# CPDLC 1.3.8 - Experimental Beta
+# CPDLC 1.3.9 - Experimental Beta
 
 On the ACARS or departure request page, send PREDEP to the departure station.
 Either CDU can respond from the ATC LOG to a matching CLD/PDC clearance even
@@ -12,9 +12,15 @@ Rejections, standby messages and incomplete headers cannot close the request
 or enable a reply. Publication does not prove delivery, and a late reply with
 no reference cannot always be distinguished from a new one.
 
-The standalone recognizer accepts CLEARED, terminal REVISED, ROUT or CLRD
-AS FILED and VECT TO a five-letter fix after the recognized header and
-optional subject. Other wording can remain readable without offering a reply.
+New in 1.3.9: numbered CLD/PDC clearances can join the callsign and CLRD,
+as in `RYR2277CLRD TO LOWS`. The flight and destination must match the
+request, and the message must include runway, SID and squawk. FSM reports,
+incomplete clearances, cancellations and a bare REVISED remain read-only.
+An explicit FSM cancellation with the correct station, flight and clearance
+reference also closes the earlier clearance on both CDUs. A processing
+notice or missing acknowledgement alone does not cancel it.
+The short CLEARED, ROUT or CLRD AS FILED and VECT TO forms remain supported.
+Unrecognized wording can remain readable without offering a reply.
 Check the full clearance with the controller if the format is not recognized.
 
 - Preserves `hoppiebridge/*`, CPDLC/TELEX and `SERVER/inforeq` weather requests.
@@ -25,7 +31,7 @@ Check the full clearance with the controller if the format is not recognized.
   no new request/ACK interface is required for this integration.
 - Retains Captain/FO separation, LevelUp Upper DU cues and DingDong assets.
 - Updates exact published predecessor blocks only; modified blocks fail closed.
-- Use MTK 0.35.0 or later with catalog 2.0.23; S1.50 remains blocked in MTK.
+- Use MTK 0.35.0 or later with catalog 2.0.24; S1.50 remains blocked in MTK.
 
 See the [PREDEP review](Documentation/investigations/predep_without_logon.md)
 and the [prior Helper weather qualification](docs/helper-weather-1.3.7.md).
