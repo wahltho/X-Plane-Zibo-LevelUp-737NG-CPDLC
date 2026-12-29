@@ -119,14 +119,24 @@ class Published133AcarsLifecycleTests(unittest.TestCase):
                         old_fms = (root / FMS).read_bytes()
                     self.cli(root, "install"); self.cli(root, "verify"); self.cli(root, "install")
                     state = json.loads(state_path.read_bytes())
-                    self.assertEqual("1.3.9", state["packageVersion"])
+                    self.assertEqual("1.3.10", state["packageVersion"])
+                    expected = {FMS}
+                    if (root / installer.LEVELUP_ACFS[0]).exists():
+                        expected.update(installer.LEVELUP_ACFS + installer.SOUND_PATHS)
+                    self.assertEqual(expected, {item["relativePath"] for item in state["files"]})
                     if prior:
                         self.assertEqual(prior["backupRelativePath"], state["backupRelativePath"])
                         new_fms = (root / FMS).read_bytes()
-                        if (root / installer.LEVELUP_ACFS[0]).exists():
-                            spec = json.loads((ROOT / "patches/LevelUp.datalink-sound.json").read_bytes())
-                            new_fms = remove_operation(new_fms, spec["format"], spec)
-                        self.assertEqual(old_fms, new_fms, "Only the bounded LevelUp sound delta changes Lua")
+                        targets = installer._targets_by_path(installer._load_manifest(root))[FMS]
+                        modules = [t for t in targets if t["payload"].endswith(
+                            (".dual-shared.json", ".dual-protocol.json", ".dual-ui.json", ".dual-native.json"))]
+                        self.assertCountEqual(
+                            ["shared", "protocol", "ui", "native"],
+                            [Path(t["payload"]).stem.rsplit("-", 1)[-1] for t in modules])
+                        self.assertEqual(installer._apply_pipeline(old_fms, modules), new_fms,
+                                         "Only the four published module replacements may change Lua")
+                        self.assertEqual(installer._apply_pipeline(originals[FMS], targets), new_fms,
+                                         "Upgrade must equal a fresh installation")
                     for item in state["files"]:
                         if item["originalSha256"] is None:
                             self.assertNotIn(item["relativePath"], originals)

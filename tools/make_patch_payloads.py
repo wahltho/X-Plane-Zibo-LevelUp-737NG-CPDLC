@@ -34,7 +34,7 @@ ACARS_IMAGE = "IMAGE EICAS/acars_message"
 ACARS_IMAGES = tuple(f"cockpit_3d/generic/EICAS/{name}.png" for name in ("acars_message", "acars_message-1"))
 SOUND_PAYLOAD = "patches/LevelUp.datalink-sound.json"
 SOUND_COMMENT = "-- CPDLC PATCH: LevelUp routes datalink chime through its native FMS sound"
-PACKAGE_VERSION = "1.3.9"
+PACKAGE_VERSION = "1.3.10"
 
 BASELINES = (
     ("zibo-4.05.35", "Zibo B737-800X", "4.05.35", "ZIBO_40535_ROOT"),
@@ -335,6 +335,7 @@ def make_dual_blocks(reference_lines: list[str]) -> list[tuple[str, dict[str, An
                 "5fc9bb6769a518e82c217bf8f5c8ebf8d07b426fadb00fe34423c7ce65497227",  # 1.3.2-1.3.6
                 "36f6e7a8a5a18ac95439fb73d27cd02d10e552b427a64224221ac81694146b61",  # 1.3.7
                 "3b52c45192e7dd521be3521b4c65e474f9b5cacfcd4e7e94064956a97e1a759b",  # 1.3.8
+                "7bf4bebf1c1f938680fa034928180c5345f9aa89e6dfa773015d0db0f6a6b4cd",  # 1.3.9
             ]
         elif name == "native":
             blocks[-1][1]["predecessorBlockSha256"] = [
@@ -361,6 +362,9 @@ def make_dual_blocks(reference_lines: list[str]) -> list[tuple[str, dict[str, An
                 )
                 blocks[-1][1]["predecessorBlockSha256"].append(
                     "ca35cee5501b4cf578810e3cbee5bf0978cad82b2c5d5c5a8f48c16316db2e1b"  # 1.3.7
+                )
+                blocks[-1][1]["predecessorBlockSha256"].append(
+                    "4930be3525f911beedc9098fbc3c648b92ec4e17cac7e6b855c42c249f4dfb92"  # 1.3.8-1.3.9
                 )
 
     for seat in (0, 1):

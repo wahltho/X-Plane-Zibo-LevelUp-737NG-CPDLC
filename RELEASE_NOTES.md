@@ -1,4 +1,11 @@
-# CPDLC 1.3.9 - Experimental Beta
+# CPDLC 1.3.10 - Experimental Beta
+
+Fixes MESSAGE CLOSED on an OPEN PREDEP clearance without logon. Once the
+clearance is matched, the 100-second uplink counter no longer prevents
+either CDU from replying. The original request deadline still applies.
+An explicit cancellation or reset retires the clearance. ATN reply actions
+require COM3 data. A response already handed to the bridge cannot be sent
+again just because COM3 drops during the status change.
 
 On the ACARS or departure request page, send PREDEP to the departure station.
 Either CDU can respond from the ATC LOG to a matching CLD/PDC clearance even
@@ -12,7 +19,7 @@ Rejections, standby messages and incomplete headers cannot close the request
 or enable a reply. Publication does not prove delivery, and a late reply with
 no reference cannot always be distinguished from a new one.
 
-New in 1.3.9: numbered CLD/PDC clearances can join the callsign and CLRD,
+Since 1.3.9, numbered CLD/PDC clearances can join the callsign and CLRD,
 as in `RYR2277CLRD TO LOWS`. The flight and destination must match the
 request, and the message must include runway, SID and squawk. FSM reports,
 incomplete clearances, cancellations and a bare REVISED remain read-only.
@@ -31,7 +38,7 @@ Check the full clearance with the controller if the format is not recognized.
   no new request/ACK interface is required for this integration.
 - Retains Captain/FO separation, LevelUp Upper DU cues and DingDong assets.
 - Updates exact published predecessor blocks only; modified blocks fail closed.
-- Use MTK 0.35.0 or later with catalog 2.0.24; S1.50 remains blocked in MTK.
+- Use MTK 0.35.0 or later with catalog 2.0.25; S1.50 remains blocked in MTK.
 
 See the [PREDEP review](Documentation/investigations/predep_without_logon.md)
 and the [prior Helper weather qualification](docs/helper-weather-1.3.7.md).

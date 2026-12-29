@@ -1691,6 +1691,173 @@ return function(spec)
         end
     end
 
+    local function predep_request(seat, legacy, publish, flight, station, destination, mode, cmu, atis, stand)
+        local H, D, values = fresh(mode or 2, cmu or 2)
+        H.B738DR_b737_variant = 0
+        station = station or "EDDN"
+        if flight then
+            H.atc_flt_num, H.flt_num_x, H.cpdlc_flt_num = flight, flight, flight
+            H.HBDR_callsign, H.hbdr_callsign_old = flight, flight
+            H.des_icao = destination or "LOWS"
+        end
+        H.atc_logon, H.atc_logon_state = "********", 0
+        H.ref_icao, H.ref_icao2, H.atc_facility, H.cpdlc_facility = station, station, station, station
+        local e = open(H, seat, legacy and "page_dl_atc_req_dep" or "page_dl_req_dep_clx")
+        e.atc_req_dep_id, e.atc_req_dep_stand, e.dep_clx_delivery = atis or "A", stand or "A1", 0
+        press(H, seat, legacy and "6R" or "5R")
+        equal(H.atc_msg_status[1], 9, "native departure request")
+        equal(#D.queue, 1, "one departure envelope")
+        if publish then
+            tick(H, 2.1)
+            equal(H.HBDR_poll_send_message_to, station, "departure target")
+            equal(H.HBDR_poll_send_message_type, "telex", "departure transport")
+            contains(H.HBDR_poll_send_message_packet, "REQUEST PREDEP CLEARANCE " .. (flight or "TEST123"), "departure text")
+            clear_mailbox(H)
+        end
+        return H, D, values
+    end
+
+    function cases.predep_eddk()
+        -- HoppieBridge delivers the two frames of the 29 Dec poll separately.
+        local poll = "ok {EDDK cpdlc {/data2/1//NE/FSM 1223 261229 EDDK RYR2277@RYR2277@ RCD RECEIVED @REQUEST BEING PROCESSED @STANDBY}} {EDDK cpdlc {/data2/2//WU/CLD 1223 261229 EDDK PDC 001 RYR2277CLRD TO @EBBR@ OFF @24@ VIA @NVO2D@ SQUAWK @2675@ NEXT FREQ @124.980@ ATIS @D@ REPORT TOBT AT VATS.IM|VDGS REPORT READY ON @124.980@ ACC TSAT}}"
+        local function receive(seat, mode)
+            local H, D, values = predep_request(seat, false, true, "RYR2277", "EDDK", "EBBR", mode, 2, "D", "B12")
+            equal(H.atc_msg_txt[1], "REQUEST PREDEP CLEARANCE RYR2277 B738 TO EBBR AT EDDK STAND B12 ATIS D", "EDDK request")
+            for packet in poll:gmatch("{EDDK cpdlc {(.-)}}") do
+                H.HBDR_poll_message_from, H.HBDR_poll_message_type = "EDDK", "cpdlc"
+                H.HBDR_poll_message_packet, H.HBDR_poll_queue_clear = packet, 0
+                tick(H, 0.1)
+                H.HBDR_poll_message_packet, H.HBDR_poll_message_from, H.HBDR_poll_message_type = "", "", ""
+            end
+            equal(H.atc_msg_cpdlc_up[1], 2, "EDDK CLD")
+            for _, cdu in ipairs({seat, 1-seat}) do
+                local e = open(H, cdu, "page_atc_log")
+                press(H, cdu, "1R")
+                equal(e.page_atc_uplink, 1, "EDDK ATC LOG selection")
+                render(H, cdu)
+                press(H, cdu, "next_page")
+                render(H, cdu)
+                equal(e.act_page, 2, "EDDK final page")
+                contains(frame(values, cdu), "SEND>", "EDDK response prompt")
+            end
+            return H, D, values
+        end
+        for seat = 0, 1 do
+            for _, mode in ipairs({1, 2}) do
+                local H, D, values = receive(seat, mode)
+                local other = 1 - seat
+                tick(H, 101)
+                equal(H.atc_msg_status[1], 2, "EDDK still OPEN")
+                equal(H.atc_msg_timer[1], 0, "native counter elapsed")
+                render(H, other)
+                contains(frame(values, other), "SEND>", "EDDK still offered after 100 s")
+                local sequence = H.atc_send_buf_n
+                press(H, other, "5R")
+                assert(D.response, "EDDK must remain answerable while OPEN")
+                tick(H, 2.1)
+                equal(H.HBDR_poll_send_message_to, "EDDK", "EDDK origin")
+                equal(H.HBDR_poll_send_message_packet, "/data2/" .. sequence .. "/2/N/WILCO", "EDDK response")
+                equal(H.atc_logon_state, 0, "no logon")
+                equal(H.atc_msg_status[1], 4, "EDDK accepted")
+                clear_mailbox(H)
+                press(H, seat, "5R")
+                equal(#D.queue, 0, "no duplicate")
+            end
+
+            local H, D, values = receive(seat, 1)
+            tick(H, 99)
+            assert(H.send_telex("OTHER", "OPS"))
+            tick(H, 0.1)
+            press(H, seat, "4L")
+            tick(H, 2)
+            equal(H.HBDR_poll_send_message_packet, "OTHER", "busy bridge preserves tuple")
+            assert(D.response and not D.response.envelope.published, "queued across timer boundary")
+            clear_mailbox(H)
+            tick(H, 2.1)
+            contains(H.HBDR_poll_send_message_packet, "/2/N/STANDBY", "EDDK standby")
+            equal(H.atc_msg_status[1], 3, "standby retained")
+            clear_mailbox(H)
+            tick(H, 101)
+            render(H, 1-seat)
+            assert(not frame(values, 1-seat):find("<SEND", 1, true), "no repeated standby prompt")
+            press(H, 1-seat, "5R")
+            tick(H, 2.1)
+            contains(H.HBDR_poll_send_message_packet, "/2/N/WILCO", "final response after standby")
+
+            H, D = receive(seat, 1)
+            tick(H, 101)
+            press(H, seat, "5R")
+            H.HBDR_poll_message_from, H.HBDR_poll_message_type, H.HBDR_poll_queue_clear = "EDDK", "cpdlc", 0
+            H.HBDR_poll_message_packet = "/data2/4/2/NE/FSM 1233 261229 EDDK RYR2277@RYR2277@ ACK NOT RECEIVED @CLEARANCE CANCELLED @REVERT TO VOICE PROCEDURES"
+            tick(H)
+            equal(H.atc_msg_status[2], 6, "EDDK cancelled")
+            equal(mailbox(H), "||", "no queued WILCO after cancellation")
+            assert(not D.response and #D.queue == 0, "cancelled owner retired")
+
+            H, D, values = receive(seat, 1)
+            H.atc_logon, H.atc_logon_state = "EDDK", 5
+            tick(H)
+            equal(H.atc_msg_status[1], 6, "old PREDEP not inherited by session")
+            assert(not D.reply_authority(1), "no revived clearance")
+            open(H, seat, "page_atc_uplink", 1)
+            render(H, seat)
+            press(H, seat, "next_page")
+            render(H, seat)
+            assert(not frame(values, seat):find("SEND>", 1, true), "no stale send prompt")
+            press(H, seat, "5R")
+            equal(#D.queue, 0, "retired clearance cannot send")
+
+            H, D, values = receive(seat, 1)
+            H.B738DR_com3_data = 0
+            render(H, seat)
+            assert(not frame(values, seat):find("SEND>", 1, true), "no ATN send without COM3 data")
+            press(H, seat, "5R")
+            assert(not D.response and #D.queue == 0, "no ATN reply without COM3 data")
+            open(H, 1-seat, "page_dl_cpdlc_message", 1)
+            render(H, 1-seat)
+            press(H, 1-seat, "next_page")
+            render(H, 1-seat)
+            assert(not frame(values, 1-seat):find("WILCO>", 1, true), "no legacy ATN offer without COM3 data")
+            open(H, seat, "page_dl_cpdlc_unable", 1)
+            render(H, seat)
+            assert(not frame(values, seat):find("SEND=", 1, true), "no UNABLE offer without COM3 data")
+            H.B738DR_com3_data = 1
+            open(H, seat, "page_atc_uplink", 1)
+            render(H, seat)
+            press(H, seat, "next_page")
+            render(H, seat)
+            contains(frame(values, seat), "SEND>", "ATN offer restored")
+            press(H, seat, "5R")
+            assert(D.response, "reply queued before store replacement")
+            H.atc_msg_txt = {unpack(H.atc_msg_txt)}
+            tick(H)
+            equal(H.atc_msg_status[1], 6, "copied clearance retired")
+            equal(H.atc_msg_status[3], 11, "completed request untouched")
+            equal(mailbox(H), "||", "no stale send on store replacement")
+            H.atc_logon, H.atc_logon_state = "EDDK", 5
+            tick(H)
+            assert(not D.reply_authority(1), "no copied reply right after logon")
+
+            for _, published in ipairs({false, true}) do
+                H, D, values = receive(seat, 1)
+                press(H, seat, "5R")
+                if published then
+                    tick(H, 0.1)
+                    contains(H.HBDR_poll_send_message_packet, "/2/N/WILCO", "handoff before COM3 loss")
+                    clear_mailbox(H)
+                end
+                H.B738DR_com3_data = 0
+                tick(H, 2.1)
+                equal(mailbox(H), "||", "no traffic with COM3 down")
+                equal(H.atc_msg_status[1], published and 4 or 2, "handoff determines finality")
+                H.B738DR_com3_data = 1
+                render(H, 1-seat)
+                press(H, 1-seat, "5R")
+                equal(#D.queue, published and 0 or 1, "only unpublished response can be retried")
+            end
+        end
+    end
+
     function cases.predep_without_logon()
         local corpus = {}
         do
@@ -1762,30 +1929,7 @@ return function(spec)
             uplink(H, "CLD$1020$261227$EDYY$PDC$CLEARED", "")
             equal(D.response_class(1), D.legacy_effective_rsp and 2 or 0, "formatted I06 clearance")
         end
-        local function request(seat, legacy, publish, flight, station, destination)
-            local H, D, values = fresh(2, 2)
-            station = station or "EDDN"
-            if flight then
-                H.atc_flt_num, H.flt_num_x, H.cpdlc_flt_num = flight, flight, flight
-                H.HBDR_callsign, H.hbdr_callsign_old = flight, flight
-                H.des_icao = destination or "LOWS"
-            end
-            H.atc_logon, H.atc_logon_state = "********", 0
-            H.ref_icao, H.ref_icao2, H.atc_facility, H.cpdlc_facility = station, station, station, station
-            local e = open(H, seat, legacy and "page_dl_atc_req_dep" or "page_dl_req_dep_clx")
-            e.atc_req_dep_id, e.atc_req_dep_stand, e.dep_clx_delivery = "A", "A1", 0
-            press(H, seat, legacy and "6R" or "5R")
-            equal(H.atc_msg_status[1], 9, "native departure request")
-            equal(#D.queue, 1, "one departure envelope")
-            if publish then
-                tick(H, 2.1)
-                equal(H.HBDR_poll_send_message_to, station, "departure target")
-                equal(H.HBDR_poll_send_message_type, "telex", "departure transport")
-                contains(H.HBDR_poll_send_message_packet, "REQUEST PREDEP CLEARANCE " .. (flight or "TEST123"), "departure text")
-                clear_mailbox(H)
-            end
-            return H, D, values
-        end
+        local request = predep_request
         for seat = 0, 1 do
             for _, delay in ipairs({30, 600, 0}) do
                 local H, D = request(seat, false, true, "RYR2277", "EDDN", "LOWS")

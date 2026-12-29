@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.3.10 (Experimental Beta, 2026-12-29)
+
+- Keep a matched PREDEP clearance answerable on either CDU while OPEN,
+  even after the 100-second uplink counter expires. The request deadline is unchanged.
+- Retire old clearances on reset or store replacement. Hide unavailable
+  reply actions and prevent a second response after a COM3 interruption
+  following bridge handoff.
+- Support exact 1.3.9 predecessor blocks and MTK catalog 2.0.25.
+
 ## 1.3.9 (Experimental Beta, 2026-12-27)
 
 - Recognize numbered CLD/PDC clearances with joined or separated callsign and CLRD.

@@ -738,46 +738,59 @@ function D.bind_predep(item)
 		flight = item.packet:upper():match("^REQUEST PREDEP CLEARANCE (%w+) ")}
 end
 
+local function clearance_row(proof, index)
+	local status = index and H.atc_msg_status[index]
+	return (status == 0 or status == 2 or status == 3)
+		and H.atc_msg_rcv_snd[index] == 0 and H.atc_msg_from[index] == proof.from
+		and H.atc_msg_cpdlc_up[index] == proof.up and H.atc_msg_cpdlc_dn[index] == proof.down
+		and H.atc_msg_txt[index] == proof.text
+end
+
+local function close_clearance(id, index)
+	local final = 6
+	if response and response.message_id == id then
+		if response.envelope.published then
+			H.atc_msg_txt[index] = response.msg
+			if response.state ~= 2 then final = response.status end
+		end
+		D.cancel_response()
+	end
+	clearances[id] = nil
+	H.atc_msg_status[index], H.atc_msg_timer[index] = final, 0
+	for _, ctx in pairs(D.contexts) do
+		if ctx.selected_id == id and ctx.verify then ctx.verify.dirty = true end
+	end
+end
+
 function D.withdraw_predep(sender, reference, flight)
 	if identity() ~= last_identity then return end
 	-- A reused MIN cannot safely identify one of several open clearances.
 	-- Close every matching reply right, never another station or flight.
 	for id, proof in pairs(clearances) do
 		local index = indexes[id]
-		local status = index and H.atc_msg_status[index]
-		if index and proof.generation == D.generation and proof.from == sender and proof.up == reference
-			and proof.flight == flight and (status == 0 or status == 2 or status == 3)
-			and H.atc_msg_from[index] == sender and H.atc_msg_cpdlc_up[index] == reference
-			and H.atc_msg_rcv_snd[index] == 0 and H.atc_msg_txt[index] == proof.text then
-			local final = 6
-			if response and response.message_id == id then
-				if response.envelope.published then
-					H.atc_msg_txt[index] = response.msg
-					if response.state ~= 2 then final = response.status end
-				end
-				D.cancel_response()
-			end
-			clearances[id] = nil
-			H.atc_msg_status[index], H.atc_msg_timer[index] = final, 0
-			for _, ctx in pairs(D.contexts) do
-				if ctx.selected_id == id and ctx.verify then ctx.verify.dirty = true end
-			end
+		if proof.generation == D.generation and proof.from == sender and proof.up == reference
+			and proof.flight == flight and clearance_row(proof, index) then
+			close_clearance(id, index)
 		end
 	end
 end
 
-function D.reply_authority(index)
+local function reply_authority(index, published)
 	local status = H.atc_msg_status[index]
 	if status ~= 0 and status ~= 2 and status ~= 3 then return end
 	local proof = clearances[ids[index]]
 	if D.response_class(index) == 0 then return end
 	if not proof and H.atc_logon_state == 5 and H.atc_msg_from[index] == H.atc_logon then return "session" end
+	-- The native 100 s counter can reach zero while an uplink stays OPEN.
+	-- Only the outgoing PREDEP request needs a live timer for initial matching.
 	if proof and H.atc_logon_state == 0 and proof.generation == D.generation
-		and identity() == last_identity and cpdlc_enabled()
-		and proof.from == H.atc_msg_from[index] and proof.up == H.atc_msg_cpdlc_up[index]
-		and proof.down == H.atc_msg_cpdlc_dn[index] and proof.rsp == D.response_class(index)
-		and (proof.rsp == 2 or proof.rsp == 4) and H.atc_msg_timer[index] > 0
-		and proof.text == H.atc_msg_txt[index] then return proof end
+		and identity() == last_identity and (published or cpdlc_enabled())
+		and clearance_row(proof, index) and proof.rsp == D.response_class(index)
+		and (proof.rsp == 2 or proof.rsp == 4) then return proof end
+end
+
+function D.reply_authority(index)
+	return reply_authority(index, false)
 end
 
 function D.response_candidate(text, up, target)
@@ -812,7 +825,9 @@ local function valid_response(owner)
 	local index = indexes[owner.message_id]
 	if not index then return false end
 	local status = H.atc_msg_status[index]
-	return D.reply_authority(index) == owner.authority
+	-- A radio change can prevent publication, not undo a bridge handoff.
+	-- Continue to check the exact owner and row until the status is recorded.
+	return reply_authority(index, owner.envelope.published) == owner.authority
 		and H.atc_msg_rcv_snd[index] == 0 and H.atc_msg_from[index] == owner.from
 		and H.atc_msg_cpdlc_up[index] == owner.up and D.response_class(index) == owner.rsp
 		and (status == 0 or status == 2 or status == 3)
@@ -832,9 +847,20 @@ function D.reset_shared(reason)
 	D.generation = D.generation + 1
 	-- A reset revokes authority, but an already seen clearance can still be
 	-- redelivered by the bridge after the next request.
+	-- Do not let a later logon at the same station inherit a standalone CLD.
+	local replaced = store_table ~= H.atc_msg_txt or #ids ~= (H.atc_msg_n or 0)
+	for id, proof in pairs(clearances) do
+		if replaced then
+			-- A copied store has no stable indices. Retire only exact surviving
+			-- rows, before the old IDs and their reply rights are discarded.
+			for index = 1, H.atc_msg_n or 0 do
+				if clearance_row(proof, index) then close_clearance(id, index) end
+			end
+		elseif clearance_row(proof, indexes[id]) then close_clearance(id, indexes[id]) end
+	end
 	departures, clearances = {}, {}
 	for _, item in ipairs(D.queue) do
-		local index = indexes[item.message_id]
+		local index = not replaced and indexes[item.message_id]
 		if index then H.atc_msg_status[index], H.atc_msg_timer[index] = 12, 0 end
 	end
 	D.queue = {}
@@ -924,10 +950,10 @@ end
 function D.before_tick()
 	if not installed then return end
 	if store_table ~= H.atc_msg_txt or #ids ~= (H.atc_msg_n or 0) then
+		D.reset_shared("store replaced")
 		ids, indexes, D.sent_targets, D.response_attributes = {}, {}, {}, {}
 		for index = 1, H.atc_msg_n or 0 do next_id = next_id + 1 ids[index] = next_id end
 		changed_store()
-		D.reset_shared("store replaced")
 	end
 	reconcile_identity()
 	if not unpublished_logon() and H.atc_logon_state == 2 and (H.atc_logon_timer or 0) <= (H.SIM_PERIOD or 0) then

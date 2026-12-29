@@ -229,6 +229,30 @@ local function draw_frame(ctx)
 		if e.cpdlc_patch_aoc_status ~= "" then H.line5_l = ctx.fn.cpdlc_patch_lr("", e.cpdlc_patch_aoc_status) end
 	end
 	if e.page_atc_verify_rsp == 1 and H.atc_msg_rsp[e.atc_msg_log_cur] == 1 then H.line1_s = "NEGATIVE." end
+	-- Native prompts use only the row status. Keep the actual reply right
+	-- and the two CDUs' offers in sync without changing the shared text.
+	local radio = H.B738DR_cpdlc ~= 1 or H.B738DR_com3_data ~= 0
+	if e.page_atc_uplink == 1 and H.line5_l == "<REJECT            SEND>" then
+		if not radio or not valid_pending(ctx, false, false) then
+			e.atc_uplink_pending_menu = 0
+			H.line4_l, H.line4_x, H.line5_l, H.line5_x = "", "", "", ""
+		elseif not valid_pending(ctx, false, true) then
+			H.line4_l, H.line4_x = "", ""
+		end
+	elseif e.page_dl_cpdlc_message == 1 and (H.line4_x == "------- RESPONSE -------"
+		or H.line6_l == "<ATC LOG        STANDBY>") then
+		if not radio or not valid_pending(ctx, false, false) then
+			e.atc_uplink_pending_menu = 0
+			if H.B738DR_cmu == 1 then H.line4_l, H.line4_x = "", ""
+			else H.line5_l, H.line6_l = "", "<ATC LOG                " end
+		end
+		if not radio or not valid_pending(ctx, false, true) then
+			H.line5_l = string.gsub(H.line5_l or "", "STANDBY=", "        ")
+			H.line6_l = string.gsub(H.line6_l or "", "STANDBY>", "        ")
+		end
+	elseif e.page_dl_cpdlc_unable == 1 and (not radio or not valid_pending(ctx, true, false)) then
+		e.atc_uplink_pending_menu, H.line5_l = 0, ""
+	end
 	-- R requires ROGER, not an invented UNABLE response.
 	if response_page(e) and not valid_pending(ctx, true, false) then
 		if e.page_atc_uplink == 1 then H.line5_l = string.gsub(H.line5_l or "", "<REJECT", "       ") end
@@ -553,6 +577,10 @@ function D.lsk(seat, key)
 	if response_page(e) and (sending or negative_key(e, key) or standby_key(e, key)) then
 		if not valid_pending(ctx, negative_key(e, key), standby_key(e, key)) then
 			local_message(ctx, "MESSAGE CLOSED")
+			return true
+		end
+		if H.B738DR_cpdlc == 1 and H.B738DR_com3_data == 0 then
+			local_message(ctx, "NO COMM")
 			return true
 		end
 	end

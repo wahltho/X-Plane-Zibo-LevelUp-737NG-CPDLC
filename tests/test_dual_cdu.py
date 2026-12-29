@@ -37,7 +37,7 @@ SCENARIOS = (
     "helper_weather_publication", "helper_weather_repeated", "helper_weather_sequence",
     "helper_weather_lifecycle", "helper_weather_info_isolation",
     "helper_weather_dual_ui", "helper_weather_queued", "helper_weather_legacy",
-    "helper_weather_mismatch", "predep_without_logon",
+    "helper_weather_mismatch", "predep_without_logon", "predep_eddk",
 )
 FUNCTION = re.compile(r"^function\s+([A-Za-z_]\w*)\s*\([^\r\n]*\)\s*$")
 ASSIGNMENT = re.compile(r"^([A-Za-z_]\w*)\s*=\s*(.*?)\s*$")

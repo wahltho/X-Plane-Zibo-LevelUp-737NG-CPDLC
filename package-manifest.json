@@ -100,8 +100,8 @@
         },
         {
           "path": "patches/B738.a_fms.lua.dual-shared.json",
-          "sha256": "7eccb3d11f665efa73550b94e350aac7d2605b4254dc1f576e60ee047fd7eeba",
-          "size": 55008
+          "sha256": "cf44d3a5e517343352f4ebf645ac91de9eb2bc60f33b11545d58ad9de50f52e4",
+          "size": 56269
         },
         {
           "path": "patches/B738.a_fms.lua.dual-native.json",
@@ -115,8 +115,8 @@
         },
         {
           "path": "patches/B738.a_fms.lua.dual-ui.json",
-          "sha256": "cd7849613cd0424901bb8f12bf476df81e91bcbc6e03322c0b75d1dc5f8a6e52",
-          "size": 33600
+          "sha256": "45adbee0759980e38315c7c8907e3c2f1980e429f2557e46c74e02081fe8d47c",
+          "size": 35313
         },
         {
           "path": "patches/B738.a_fms.lua.dual-key-1-1L.json",
@@ -682,7 +682,7 @@
   ],
   "packageId": "wahltho.zibo-40535.cpdlc",
   "packageType": "compatibilityPackage",
-  "packageVersion": "1.3.9",
+  "packageVersion": "1.3.10",
   "payloads": [
     {
       "path": "patches/B738.a_fms.lua.json",
@@ -771,8 +771,8 @@
     },
     {
       "path": "patches/B738.a_fms.lua.dual-shared.json",
-      "sha256": "7eccb3d11f665efa73550b94e350aac7d2605b4254dc1f576e60ee047fd7eeba",
-      "size": 55008
+      "sha256": "cf44d3a5e517343352f4ebf645ac91de9eb2bc60f33b11545d58ad9de50f52e4",
+      "size": 56269
     },
     {
       "path": "patches/B738.a_fms.lua.dual-native.json",
@@ -786,8 +786,8 @@
     },
     {
       "path": "patches/B738.a_fms.lua.dual-ui.json",
-      "sha256": "cd7849613cd0424901bb8f12bf476df81e91bcbc6e03322c0b75d1dc5f8a6e52",
-      "size": 33600
+      "sha256": "45adbee0759980e38315c7c8907e3c2f1980e429f2557e46c74e02081fe8d47c",
+      "size": 35313
     },
     {
       "path": "patches/B738.a_fms.lua.dual-key-1-1L.json",
@@ -988,13 +988,13 @@
   "productManifests": {
     "levelup-737ng": {
       "path": "package-manifest.levelup.json",
-      "sha256": "0f55a6b1344e1f8736b094eaf8a81b410b232c216784fb6f0c9c687bc02f4ef3",
-      "size": 63813
+      "sha256": "b33288ea820a7e30d3c6bf648c27573d63a029830ee88de27a57183048133cad",
+      "size": 63814
     },
     "zibo-737ng": {
       "path": "package-manifest.zibo.json",
-      "sha256": "fa8ba0b545c911ebdc4c6a67115664ef2d9b7b741595ef839f78aab3d9a57c55",
-      "size": 50740
+      "sha256": "56a00ebbd94c2fd35e11b25109e9e137959e4a67751af17bef4930e5554ad2a0",
+      "size": 50741
     }
   },
   "repositoryUrl": "https://github.com/wahltho/X-Plane-Zibo-LevelUp-737NG-CPDLC",
@@ -1026,7 +1026,7 @@
       "files": [
         {
           "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua",
-          "resultSha256": "a4f768486cc9d832b0213844c3ee1e884e0541b8bebd493c24758e246e0aa973",
+          "resultSha256": "eaf57cf90a1319c8926990f17c5b9267a8b34f89726f9de0e5e0f4e8738bf916",
           "sourceSha256": "ff313b0e88c62845ad1c4a2b1f4bd599f57d8799e8d6707bfc10a3369fd63a8e"
         }
       ],
@@ -1038,7 +1038,7 @@
       "files": [
         {
           "relativePath": "plugins/xlua/scripts/B738.a_fms/B738.a_fms.lua",
-          "resultSha256": "89e06fb18dca6869cd515dab79ef2a109f6c457c002b5a523b17b8cd188a14ff",
+          "resultSha256": "3fb9470172ce050bbcd6e348de0267e34b683d5bb940b75fa7363cea2599973f",
           "sourceSha256": "757057120c2953a9cdefbfebcd593bdb4fd9636721328fb1ce6d6550f8f49384"
         }
       ],

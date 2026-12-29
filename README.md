@@ -5,7 +5,7 @@ FMS datalink pages of supported Zibo and LevelUp 737NG aircraft. It does not
 contain complete Zibo, LevelUp or X-Plane aircraft files and does not modify
 `zibomod.xpl`, the tablet or the Hoppie transport plugin.
 
-**1.3.9 — Experimental Beta.** Either CDU can reply to a matching PREDEP
+**1.3.10 — Experimental Beta.** Either CDU can reply to a matching PREDEP
 clearance without an ATC logon. Numbered CLD/PDC messages may join the
 callsign and CLRD. The flight and destination must match the request.
 FSM reports, incomplete and withdrawn clearances stay readable without a reply.
@@ -14,7 +14,12 @@ when the station, flight and clearance reference match.
 The existing Helper weather interface, LevelUp DingDong bank and Upper DU
 ATC/ACARS indications are retained.
 
-Use **MTK 0.35.0 or newer with catalog 2.0.24** for this release.
+An open matched clearance no longer returns MESSAGE CLOSED when the
+100-second uplink counter expires. A reset or matching withdrawal still
+ends the reply right. A COM3 interruption after bridge handoff cannot
+reopen a completed response.
+
+Use **MTK 0.35.0 or newer with catalog 2.0.25** for this release.
 Restart X-Plane after updating. LevelUp S1.50 remains blocked in MTK.
 The tone was checked offline with LevelUp's original sound banks. Audible
 simulator acceptance, physical CDU and live Hoppie/SayIntentions tests remain
@@ -104,7 +109,7 @@ Version 1.3.7 fixes inherited METAR completion and
 send-flag reuse, plus the ATC-ATIS completion timer. Qualification, tested
 boundaries and remaining live-provider acceptance are recorded in
 [the Helper qualification](Documentation/investigations/2026-12-14-helper-si-qualification.md).
-Version 1.3.9 retains those fixes.
+Version 1.3.10 retains those fixes.
 
 ## Local aircraft source
 
@@ -147,7 +152,7 @@ uninstall restores only the owned blocks and keeps unrelated changes.
 
 The package uses a schema-6 `compatibilityPackage` source manifest with
 integrity-bound, product-specific schema-3 manifests. MTK 0.35.0 and catalog
-2.0.24 or newer offer this Experimental Beta under the optional
+2.0.25 or newer offer this Experimental Beta under the optional
 `CPDLC FANS PAGES (Experimental Beta)` module, off by default. Refresh the
 catalog, select the module in the patch selection and review the change before
 installing. There is no separate Stable/Beta switch for this patch.
@@ -158,11 +163,11 @@ The experimental 1.3.x releases add FO datalink UI support over one shared
 aircraft backend; they do not add ATIS to FMC COMM. Version 1.3.1 fixes the
 FMS load failure in 1.3.0 by registering the shared CPDLC table with XLua.
 Standalone installations of 1.1.0, 1.2.0, the 1.2.1 candidate, 1.3.0, 1.3.1
-or 1.3.2 through 1.3.8 update by running `install` from the complete newer package. The
+or 1.3.2 through 1.3.9 update by running `install` from the complete newer package. The
 installer validates the existing owned blocks, adds missing modules
 transactionally and retains the original uninstall contract and backups.
 Existing MTK installations use the normal patch Update action after updating
-to MTK 0.35.0 and refreshing catalog 2.0.24 or newer. CPDLC remains optional
+to MTK 0.35.0 and refreshing catalog 2.0.25 or newer. CPDLC remains optional
 and initially unselected, with no separate Stable/Beta switch.
 
 For 1.3.3, the actual MTK group installer and state store passed updates from
