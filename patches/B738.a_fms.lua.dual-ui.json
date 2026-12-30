@@ -244,6 +244,9 @@
     "\t\telseif not valid_pending(ctx, false, true) then",
     "\t\t\tH.line4_l, H.line4_x = \"\", \"\"",
     "\t\tend",
+    "\t\tif e.atc_uplink_pending_menu ~= 0 and D.response_class(e.atc_msg_log_cur) == 3 then",
+    "\t\t\tH.line5_x = \"                   ROGER\"",
+    "\t\tend",
     "\telseif e.page_dl_cpdlc_message == 1 and (H.line4_x == \"------- RESPONSE -------\"",
     "\t\tor H.line6_l == \"<ATC LOG        STANDBY>\") then",
     "\t\tif not radio or not valid_pending(ctx, false, false) then",
@@ -717,6 +720,7 @@
     "3f27c2a6a69dab83634e747779c894617193b217d0cd8c5f6c7a4c0217090168",
     "ce74a9a584fa932c2351952b706890fbd5a70022a12a258d984fe86f4125f750",
     "ca35cee5501b4cf578810e3cbee5bf0978cad82b2c5d5c5a8f48c16316db2e1b",
-    "4930be3525f911beedc9098fbc3c648b92ec4e17cac7e6b855c42c249f4dfb92"
+    "4930be3525f911beedc9098fbc3c648b92ec4e17cac7e6b855c42c249f4dfb92",
+    "f08a1d38e776091dbd98bef3bc0055255d6b311644daff22417a64c72f3d89c1"
   ]
 }

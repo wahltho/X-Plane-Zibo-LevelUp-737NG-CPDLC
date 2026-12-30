@@ -239,6 +239,9 @@ local function draw_frame(ctx)
 		elseif not valid_pending(ctx, false, true) then
 			H.line4_l, H.line4_x = "", ""
 		end
+		if e.atc_uplink_pending_menu ~= 0 and D.response_class(e.atc_msg_log_cur) == 3 then
+			H.line5_x = "                   ROGER"
+		end
 	elseif e.page_dl_cpdlc_message == 1 and (H.line4_x == "------- RESPONSE -------"
 		or H.line6_l == "<ATC LOG        STANDBY>") then
 		if not radio or not valid_pending(ctx, false, false) then

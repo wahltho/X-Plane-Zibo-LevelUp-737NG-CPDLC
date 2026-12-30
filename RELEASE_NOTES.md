@@ -1,7 +1,18 @@
-# CPDLC 1.3.10 - Experimental Beta
+# CPDLC 1.3.11 - Experimental Beta
 
-Fixes MESSAGE CLOSED on an OPEN PREDEP clearance without logon. Once the
-clearance is matched, the 100-second uplink counter no longer prevents
+Either CDU can now acknowledge an addressed `CLRD TO` departure clearance
+without an ATC logon or a CLD/PDC prefix. The sender, callsign and destination
+must match a single outstanding PREDEP request. The clearance must include
+the runway, SID, initial climb, squawk and next frequency. For response
+class R, open the clearance in ATC LOG and press `SEND>` (5R) for ROGER. The other CDU
+cannot send a second acknowledgement.
+
+An incomplete or ambiguous clearance stays readable and leaves the request
+open. A repeated clearance with changed spacing or display markers cannot
+close a later request, even after a reset while the receipt remains in history.
+
+Since 1.3.10, the patch prevents MESSAGE CLOSED on an OPEN PREDEP clearance
+without logon. Once the clearance is matched, the 100-second uplink counter no longer prevents
 either CDU from replying. The original request deadline still applies.
 An explicit cancellation or reset retires the clearance. ATN reply actions
 require COM3 data. A response already handed to the bridge cannot be sent
@@ -38,10 +49,10 @@ Check the full clearance with the controller if the format is not recognized.
   no new request/ACK interface is required for this integration.
 - Retains Captain/FO separation, LevelUp Upper DU cues and DingDong assets.
 - Updates exact published predecessor blocks only; modified blocks fail closed.
-- Use MTK 0.35.0 or later with catalog 2.0.25; S1.50 remains blocked in MTK.
+- Use MTK 0.35.0 or later with a catalog listing CPDLC 1.3.11.
+  LevelUp S1.50 remains blocked in MTK.
 
 See the [PREDEP review](Documentation/investigations/predep_without_logon.md)
 and the [prior Helper weather qualification](docs/helper-weather-1.3.7.md).
 Simulator, physical CDU and live Hoppie/SayIntentions acceptance remain open.
-Restart X-Plane after updating. This publication does not deploy installed
-aircraft or settings.
+Restart X-Plane after updating.

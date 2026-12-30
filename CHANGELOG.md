@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.3.11 (Experimental Beta, 2026-12-30)
+
+- Recognize an addressed `CLRD TO` departure clearance without a CLD/PDC
+  prefix or logon. Match the sender, flight and destination to one sent request.
+- Offer ROGER on either CDU for an R response and suppress duplicate replies.
+  Keep incomplete, ambiguous or unmatched clearances read-only.
+- Prevent a replay with different spacing or display markers from closing
+  a later request. Support exact 1.3.10 predecessor blocks.
+
 ## 1.3.10 (Experimental Beta, 2026-12-29)
 
 - Keep a matched PREDEP clearance answerable on either CDU while OPEN,

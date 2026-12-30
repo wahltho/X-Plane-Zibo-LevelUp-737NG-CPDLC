@@ -1691,7 +1691,7 @@ return function(spec)
         end
     end
 
-    local function predep_request(seat, legacy, publish, flight, station, destination, mode, cmu, atis, stand)
+    local function predep_request(seat, legacy, publish, flight, station, destination, mode, cmu, atis, stand, remark)
         local H, D, values = fresh(mode or 2, cmu or 2)
         H.B738DR_b737_variant = 0
         station = station or "EDDN"
@@ -1704,6 +1704,7 @@ return function(spec)
         H.ref_icao, H.ref_icao2, H.atc_facility, H.cpdlc_facility = station, station, station, station
         local e = open(H, seat, legacy and "page_dl_atc_req_dep" or "page_dl_req_dep_clx")
         e.atc_req_dep_id, e.atc_req_dep_stand, e.dep_clx_delivery = atis or "A", stand or "A1", 0
+        if remark then e.atc_req_dep_txt1 = remark end
         press(H, seat, legacy and "6R" or "5R")
         equal(H.atc_msg_status[1], 9, "native departure request")
         equal(#D.queue, 1, "one departure envelope")
@@ -1715,6 +1716,122 @@ return function(spec)
             clear_mailbox(H)
         end
         return H, D, values
+    end
+
+    function cases.predep_egll()
+        -- 30 Dec: separate polls, no MRN and no CPDLC logon.
+        local notice = "ok {EGLL cpdlc {/data2/10270//NE/DEPART MESSAGE REQUEST RECEIVED 1212Z 301226 REQUEST BEING PROCESSED}}"
+        local clearance = "ok {EGLL cpdlc {/data2/10273//R/@EIGXN@ CLRD TO @LOWW@ OFF @27L@ VIA @DET2G@ INIT CLB @6000FT@ SQUAWK @2675@ NEXT FREQ @118.505@}}"
+        for seat = 0, 1 do
+            local H, D, values = predep_request(seat, false, true, "EIGXN", "EGLL", "LOWW", 2, 2, "B", "231", "JUST FOR TESTING")
+            equal(H.atc_msg_txt[1], "REQUEST PREDEP CLEARANCE EIGXN B738 TO LOWW AT EGLL STAND 231 ATIS B JUST FOR TESTING", "EGLL request")
+            for _, poll in ipairs({notice, clearance}) do
+                H.HBDR_poll_message_from, H.HBDR_poll_message_type = "EGLL", "cpdlc"
+                H.HBDR_poll_message_packet, H.HBDR_poll_queue_clear = assert(poll:match("{EGLL cpdlc {(.-)}}")), 0
+                tick(H, 0.1)
+                H.HBDR_poll_message_packet, H.HBDR_poll_message_from, H.HBDR_poll_message_type = "", "", ""
+                if poll == notice then
+                    equal(H.atc_msg_status[2], 9, "EGLL processing leaves request SENT")
+                    equal(D.response_class(1), 0, "EGLL processing is informational")
+                end
+            end
+            equal(H.atc_msg_status[3], 11, "EGLL request closed")
+            equal(H.atc_msg_cpdlc_up[1], 10273, "EGLL clearance")
+            equal(D.response_class(1), 3, "EGLL R")
+            for _, cdu in ipairs({seat, 1-seat}) do
+                local e = open(H, cdu, "page_atc_log")
+                press(H, cdu, "1R")
+                render(H, cdu)
+                equal(e.max_page, 1, "EGLL fits in four lines")
+                equal(e.act_page, 1, "EGLL single page")
+                local display = frame(values, cdu)
+                contains(display, "SEND>", "EGLL response prompt")
+                contains(display, "ROGER", "EGLL response label")
+                assert(not display:find("REJECT") and not display:find("WILCO") and not display:find("ACCEPT"), "EGLL wrong prompt")
+            end
+            tick(H, 101)
+            local sequence = H.atc_send_buf_n
+            press(H, 1-seat, "5R")
+            assert(D.response, "EGLL response admitted")
+            tick(H, 2.1)
+            equal(H.HBDR_poll_send_message_to, "EGLL", "EGLL origin")
+            equal(H.HBDR_poll_send_message_type, "cpdlc", "EGLL response transport")
+            equal(H.HBDR_poll_send_message_packet, "/data2/" .. sequence .. "/10273/N/ROGER", "EGLL response")
+            equal(H.atc_logon_state, 0, "EGLL no logon")
+            equal(H.atc_msg_status[1], 4, "EGLL accepted")
+            clear_mailbox(H)
+            press(H, seat, "5R")
+            equal(#D.queue, 0, "EGLL no duplicate")
+            local e = open(H, seat, "page_dl_req_dep_clx")
+            e.atc_req_dep_id, e.atc_req_dep_stand, e.dep_clx_delivery = "B", "231", 0
+            press(H, seat, "5R")
+            tick(H, 2.1)
+            clear_mailbox(H)
+            local packet = clearance:match("{EGLL cpdlc {(.-)}}")
+            H.parse_cpdlc(packet:gsub(" CLRD", "  CLRD"), "EGLL", 0)
+            equal(H.atc_msg_status[2], 9, "EGLL replay cannot close successor")
+            assert(not D.reply_authority(1))
+            H.parse_cpdlc("/data2/10273//WU/CLD EGLL PDC CLEARED", "EGLL", 0)
+            equal(H.atc_msg_status[3], 9, "EGLL cross-format replay")
+            assert(not D.reply_authority(1))
+            D.reset_shared("EGLL test reset")
+            e = open(H, seat, "page_dl_req_dep_clx")
+            e.atc_req_dep_id, e.atc_req_dep_stand, e.dep_clx_delivery = "B", "231", 0
+            press(H, seat, "5R")
+            tick(H, 2.1)
+            clear_mailbox(H)
+            H.parse_cpdlc(packet:gsub(" CLRD", "  CLRD"), "EGLL", 0)
+            equal(H.atc_msg_status[2], 9, "EGLL replay after reset")
+            H.parse_cpdlc("/data2/10273//WU/CLD EGLL PDC CLEARED", "EGLL", 0)
+            equal(H.atc_msg_status[3], 9, "EGLL cross-format replay after reset")
+            H.parse_cpdlc(packet:gsub("@", ""), "EGLL", 0)
+            equal(H.atc_msg_status[4], 9, "EGLL display-equivalent replay after reset")
+            assert(not D.reply_authority(1))
+            H.parse_cpdlc(packet:gsub("118%.505", "118.510"), "EGLL", 0)
+            assert(D.reply_authority(1), "EGLL different clearance after reset")
+            equal(H.atc_msg_status[5], 11, "EGLL different clearance bound")
+            H, D = predep_request(seat, false, true, "EIGXN", "EGLL", "LOWW")
+            H.parse_cpdlc("/data2/10273//WU/CLD EGLL PDC CLEARED", "EGLL", 0)
+            e = open(H, 1-seat, "page_dl_req_dep_clx")
+            e.atc_req_dep_id, e.atc_req_dep_stand, e.dep_clx_delivery = "B", "231", 0
+            press(H, 1-seat, "5R")
+            tick(H, 2.1)
+            clear_mailbox(H)
+            H.parse_cpdlc(packet, "EGLL", 0)
+            equal(H.atc_msg_status[2], 9, "EGLL live MIN cannot bind twice")
+            assert(not D.reply_authority(1) and D.reply_authority(3), "EGLL live MIN collision")
+            for _, reason in ipairs({"flight", "destination", "sender", "mrn", "truncated", "joined", "missing", "ambiguous"}) do
+                local a, d = predep_request(seat, false, true, "EIGXN", "EGLL", reason == "destination" and "EDDF" or "LOWW")
+                local wire = packet
+                if reason == "flight" then wire = wire:gsub("EIGXN", "TST99") end
+                if reason == "mrn" then wire = wire:gsub("//", "/" .. a.atc_msg_cpdlc_dn[1] .. "/") end
+                if reason == "truncated" then wire = wire:match("^(.-) TO ") end
+                if reason == "joined" then wire = wire:gsub("CLRD TO", "CLRD@TO") end
+                if reason == "missing" then wire = wire:gsub("/R/", "//") end
+                if reason == "ambiguous" then
+                    local other = open(a, 1-seat, "page_dl_req_dep_clx")
+                    other.atc_req_dep_id, other.atc_req_dep_stand, other.dep_clx_delivery = "B", "231", 0
+                    press(a, 1-seat, "5R")
+                    tick(a, 2.1)
+                    clear_mailbox(a)
+                end
+                a.parse_cpdlc(wire, reason == "sender" and "EDDF" or "EGLL", 0)
+                equal(d.response_class(1), 0, "EGLL read-only " .. reason)
+                assert(not d.reply_authority(1))
+                for i = 2, a.atc_msg_n do equal(a.atc_msg_status[i], 9, "EGLL request retained: " .. reason) end
+                if reason == "flight" then
+                    a.parse_cpdlc(packet, "EGLL", 0)
+                    assert(d.reply_authority(1), "EGLL corrected flight")
+                    equal(a.atc_msg_status[3], 11, "EGLL corrected clearance bound")
+                elseif reason == "truncated" then
+                    a.atc_logon, a.atc_logon_state = "EGLL", 5
+                    a.parse_cpdlc("/data2/10274/" .. a.atc_msg_cpdlc_dn[2] .. "/R/EIGXN CLRD", "EGLL", 0)
+                    equal(d.response_class(1), 0, "EGLL truncated active session")
+                    assert(not d.reply_authority(1))
+                    equal(a.atc_msg_status[3], 9, "EGLL truncated MRN cannot close request")
+                end
+            end
+        end
     end
 
     function cases.predep_eddk()

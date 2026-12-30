@@ -220,14 +220,14 @@
     "\t\tif source == 0 then",
     "\t\t\tlocal recognized, accepted = control(message, sender)",
     "\t\t\tif recognized then return accepted end",
-    "\t\t\tlocal kind, origin, flight, destination = D.predep_header(message.text, sender, message.attribute)",
+    "\t\t\tlocal kind, origin, flight, destination, addressed = D.predep_header(message.text, sender, message.attribute)",
     "\t\t\tif kind == \"notice\" or (kind == \"session\" and message.reference ~= 0) then",
     "\t\t\t\tlocal cancelled = withdrawal(message, sender)",
     "\t\t\t\tif cancelled then D.withdraw_predep(sender, message.reference, cancelled) end",
     "\t\t\t\t-- Keep the text in the ATC log without response or correlation rights.",
     "\t\t\t\tmessage.response, message.attribute = 0, false",
     "\t\t\telseif not preliminary(message.text) then",
-    "\t\t\t\tif kind == \"clearance\" then departure = D.match_predep(message, sender, origin, flight, destination) end",
+    "\t\t\t\tif kind == \"clearance\" then departure = D.match_predep(message, sender, origin, flight, destination, addressed) end",
     "\t\t\t\tif kind == \"clearance\" and not departure and (flight or message.reference ~= 0 or",
     "\t\t\t\t\t(origin and origin ~= sender) or H.atc_logon_state ~= 5 or H.atc_logon ~= sender) then",
     "\t\t\t\t\t-- An unrelated future logon cannot grant an old row authority.",
@@ -245,7 +245,7 @@
     "\t\t-- Source2 is ATIS/INFO text: never session control, downlink correlation",
     "\t\t-- or a response-requiring CPDLC clearance, regardless of its payload.",
     "\t\tinsert_uplink(message, sender, source)",
-    "\t\tif departure and (D.response_class(1) == 2 or D.response_class(1) == 4) then D.bind_predep(departure) end",
+    "\t\tif departure and D.response_class(1) ~= 0 then D.bind_predep(departure) end",
     "\t\tif source == 2 then complete_weather(message, source) end",
     "\t\treturn true",
     "\tend",
@@ -261,6 +261,7 @@
     "74e23c93590d014442e63c1a08fc2eba0ff7521a70156e2ef4759f26b215dd15",
     "ce8db3681278ad50451b1b02a37697c242ea8a5d8f128212a1e5b54032994e16",
     "0bc1fe10167dfcbdfc6bec5e2cac58e96f94a1955d4496a7242e8f5cae2d7389",
-    "b7017ee50929d2fa1ded8e76ec6bd74ebe4de824f2a3776e5c170a267638f61b"
+    "b7017ee50929d2fa1ded8e76ec6bd74ebe4de824f2a3776e5c170a267638f61b",
+    "8475c7c2def2e397513b69200176eba8e45b937b50c2dc7f8e8a75405b0bf098"
   ]
 }

@@ -92,7 +92,7 @@ class PublishedV136UpdateTests(unittest.TestCase):
                 self.run_cli(root, 'check')
                 self.run_cli(root, 'install')
                 after = json.loads(state.read_bytes())
-                self.assertEqual('1.3.10', after['packageVersion'])
+                self.assertEqual('1.3.11', after['packageVersion'])
                 self.assertEqual(before['backupRelativePath'], after['backupRelativePath'])
                 for item in after['files']:
                     backup = root / after['backupRelativePath'] / item['relativePath']
@@ -133,3 +133,8 @@ class PublishedV138UpdateTests(PublishedV136UpdateTests):
 class PublishedV139UpdateTests(PublishedV136UpdateTests):
     predecessor = "1.3.9"
     published_hash = "335f3f5541f1978c2fa1c5450922af211a7e49f90455a39c22d99c0b021e40eb"
+
+
+class PublishedV1310UpdateTests(PublishedV136UpdateTests):
+    predecessor = "1.3.10"
+    published_hash = "6f9443b7c6882b3815dccc042ad8d2856ea3eda5d0e8cf7618849045f1e57ca6"

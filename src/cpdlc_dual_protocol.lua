@@ -215,14 +215,14 @@ function D.install_protocol()
 		if source == 0 then
 			local recognized, accepted = control(message, sender)
 			if recognized then return accepted end
-			local kind, origin, flight, destination = D.predep_header(message.text, sender, message.attribute)
+			local kind, origin, flight, destination, addressed = D.predep_header(message.text, sender, message.attribute)
 			if kind == "notice" or (kind == "session" and message.reference ~= 0) then
 				local cancelled = withdrawal(message, sender)
 				if cancelled then D.withdraw_predep(sender, message.reference, cancelled) end
 				-- Keep the text in the ATC log without response or correlation rights.
 				message.response, message.attribute = 0, false
 			elseif not preliminary(message.text) then
-				if kind == "clearance" then departure = D.match_predep(message, sender, origin, flight, destination) end
+				if kind == "clearance" then departure = D.match_predep(message, sender, origin, flight, destination, addressed) end
 				if kind == "clearance" and not departure and (flight or message.reference ~= 0 or
 					(origin and origin ~= sender) or H.atc_logon_state ~= 5 or H.atc_logon ~= sender) then
 					-- An unrelated future logon cannot grant an old row authority.
@@ -240,7 +240,7 @@ function D.install_protocol()
 		-- Source2 is ATIS/INFO text: never session control, downlink correlation
 		-- or a response-requiring CPDLC clearance, regardless of its payload.
 		insert_uplink(message, sender, source)
-		if departure and (D.response_class(1) == 2 or D.response_class(1) == 4) then D.bind_predep(departure) end
+		if departure and D.response_class(1) ~= 0 then D.bind_predep(departure) end
 		if source == 2 then complete_weather(message, source) end
 		return true
 	end

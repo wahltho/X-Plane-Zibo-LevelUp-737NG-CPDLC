@@ -119,7 +119,7 @@ class Published133AcarsLifecycleTests(unittest.TestCase):
                         old_fms = (root / FMS).read_bytes()
                     self.cli(root, "install"); self.cli(root, "verify"); self.cli(root, "install")
                     state = json.loads(state_path.read_bytes())
-                    self.assertEqual("1.3.10", state["packageVersion"])
+                    self.assertEqual("1.3.11", state["packageVersion"])
                     expected = {FMS}
                     if (root / installer.LEVELUP_ACFS[0]).exists():
                         expected.update(installer.LEVELUP_ACFS + installer.SOUND_PATHS)

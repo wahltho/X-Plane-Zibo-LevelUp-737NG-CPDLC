@@ -34,7 +34,7 @@ ACARS_IMAGE = "IMAGE EICAS/acars_message"
 ACARS_IMAGES = tuple(f"cockpit_3d/generic/EICAS/{name}.png" for name in ("acars_message", "acars_message-1"))
 SOUND_PAYLOAD = "patches/LevelUp.datalink-sound.json"
 SOUND_COMMENT = "-- CPDLC PATCH: LevelUp routes datalink chime through its native FMS sound"
-PACKAGE_VERSION = "1.3.10"
+PACKAGE_VERSION = "1.3.11"
 
 BASELINES = (
     ("zibo-4.05.35", "Zibo B737-800X", "4.05.35", "ZIBO_40535_ROOT"),
@@ -336,6 +336,7 @@ def make_dual_blocks(reference_lines: list[str]) -> list[tuple[str, dict[str, An
                 "36f6e7a8a5a18ac95439fb73d27cd02d10e552b427a64224221ac81694146b61",  # 1.3.7
                 "3b52c45192e7dd521be3521b4c65e474f9b5cacfcd4e7e94064956a97e1a759b",  # 1.3.8
                 "7bf4bebf1c1f938680fa034928180c5345f9aa89e6dfa773015d0db0f6a6b4cd",  # 1.3.9
+                "7bb3963287cc20a16a9ae915b896744a6ac15c50530f12b752f17fd2971f82ad",  # 1.3.10
             ]
         elif name == "native":
             blocks[-1][1]["predecessorBlockSha256"] = [
@@ -356,6 +357,9 @@ def make_dual_blocks(reference_lines: list[str]) -> list[tuple[str, dict[str, An
                 blocks[-1][1]["predecessorBlockSha256"].append(
                     "b7017ee50929d2fa1ded8e76ec6bd74ebe4de824f2a3776e5c170a267638f61b"  # 1.3.8
                 )
+                blocks[-1][1]["predecessorBlockSha256"].append(
+                    "8475c7c2def2e397513b69200176eba8e45b937b50c2dc7f8e8a75405b0bf098"  # 1.3.10
+                )
             if name == "ui":
                 blocks[-1][1]["predecessorBlockSha256"].append(
                     "ce74a9a584fa932c2351952b706890fbd5a70022a12a258d984fe86f4125f750"  # 1.3.2
@@ -365,6 +369,9 @@ def make_dual_blocks(reference_lines: list[str]) -> list[tuple[str, dict[str, An
                 )
                 blocks[-1][1]["predecessorBlockSha256"].append(
                     "4930be3525f911beedc9098fbc3c648b92ec4e17cac7e6b855c42c249f4dfb92"  # 1.3.8-1.3.9
+                )
+                blocks[-1][1]["predecessorBlockSha256"].append(
+                    "f08a1d38e776091dbd98bef3bc0055255d6b311644daff22417a64c72f3d89c1"  # 1.3.10
                 )
 
     for seat in (0, 1):

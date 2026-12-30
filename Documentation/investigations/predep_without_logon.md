@@ -136,3 +136,55 @@ The recognized positive forms are CLEARED, terminal REVISED, ROUT AS FILED,
 CLRD AS FILED and VECT TO a five-letter fix. A field name alone is not
 evidence. Unknown formats may require controller clarification. The I06
 session exception does not authorize standalone PREDEP.
+
+## EGLL: addressed grant without CLD/PDC or logon
+
+30 Dec 2026, HoppieBridge log lines 136, 146 and 155. The original TELEX
+request and the two separate CPDLC polls are reproduced verbatim in
+`test_predep_egll` (C++) and `cases.predep_egll` (Lua). No logon credentials
+are in the tests. Processing MIN 10270/NE leaves SENT unchanged. MIN 10273/R
+has no MRN and begins with the callsign, not a CLD/PDC header. The manually
+sent TELEX WILCO in the log is not a CPDLC reply or a delivery confirmation.
+
+* The bare grant must have the complete addressed runway, SID, initial
+  climb, squawk and next-frequency fields as displayed. Only a unique live
+  published request to the sender with matching flight and destination may
+  close. No inference from an omitted response attribute. A malformed or
+  unmatched grant has no reply rights or response alert.
+* The four wrapped lines fit on 1/1. Both CDUs select the row in ATC LOG,
+  offer ROGER instead of WILCO or REJECT and send CPDLC
+  `/data2/<local MIN>/10273/N/ROGER` to EGLL, even after 101 simulated
+  seconds. Either seat may request and the opposite seat can respond once.
+* Tests cover wrong flight, destination, sender, local MRN, missing
+  attribute, truncation, joined display tokens, ambiguity and an active
+  session with a truncated message. An unmatched notice does not reserve
+  the MIN against a corrected grant. A bound addressed MIN is reserved in
+  the bounded receipt history, including against a legacy-format replay.
+* This is a focused offline replay, not an installed-aircraft or controller
+  acceptance test. No build of the plugin, deployment or release.
+
+### Public Lua verification
+
+The original request and polls match log lines 136, 146 and 155 verbatim.
+The first LevelUp run failed at the cross-format replay after reset. The
+successor was CLOSED (11) instead of SENT (9). A change of generation
+ended the MIN reservation. The refused CLD variant must remain in the
+receipt history across that reset. The final test retains the original
+assertion and adds a replay with the display markers removed. The receipt
+key for an addressed grant now uses the same visible text as validation.
+The subsequent frequency change still binds the successor. This is an
+intentional fix for standalone PREDEP.
+
+The independent read-only review found no remaining EGLL blocker. The
+focused `DualCduFocusedTests.test_installed_native_and_adapter_contracts`
+run exited 0 in 263.190 s. Both Zibo 4.05.35 and LevelUp V2.S1.50A passed
+`predep_egll`, `predep_eddk`, `protocol_realism`, `intentional_response`
+and `predep_without_logon`. The EGLL case exercised both CDU directions,
+the original polling sequence, ROGER, duplicate suppression and negative
+cases. Both package integrity checks passed. The shared, protocol and UI
+payloads matched their sources including the block markers.
+
+Verified result SHA-256 values for the patched FMS
+
+* Zibo 4.05.35 `15984887460e17a95fb0593998e4c2962ac6aca4680dc7d58b34f8e0d7b294ab`
+* LevelUp V2.S1.50A `d45e0f99f45f09d307f14db544a7891244ad6f5a9607100ee6ea8623442bf990`

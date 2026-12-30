@@ -81,7 +81,7 @@ class UpperDuLifecycleTests(unittest.TestCase):
                 self.run_cli(root, "install")
                 state = json.loads(state_path.read_bytes())
                 self.assertEqual(previous["backupRelativePath"], state["backupRelativePath"])
-                self.assertEqual("1.3.10", state["packageVersion"])
+                self.assertEqual("1.3.11", state["packageVersion"])
                 current_lua = (root / FMS).read_bytes()
                 manifest = installer._load_manifest(root)
                 targets = installer._targets_by_path(manifest)[FMS]

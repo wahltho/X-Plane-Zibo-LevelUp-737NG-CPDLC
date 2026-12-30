@@ -600,6 +600,10 @@ end
 local predep_fields = {ROUT = true, CLRD = true, VECT = true}
 local predep_subject = {PREDEP = true, DEPARTURE = true, CLEARANCE = true, IS = true}
 
+local function addressed_text(text)
+	return string.upper(text):gsub("@", ""):gsub("%s+", " "):match("^%s*(.-)%s*$"):gsub("%.$", "")
+end
+
 function D.predep_header(text, sender, attribute)
 	local words = {}
 	for word in string.gmatch(string.upper(text), "[^%s@$]+") do
@@ -622,7 +626,11 @@ function D.predep_header(text, sender, attribute)
 	if airport(first) and words[2] == "PDC" then
 		origin = first
 	elseif first ~= "CLD" and first ~= "PDC" then
-		return nil
+		if words[2] ~= "CLRD" then return nil end
+		-- The CDU removes @ rather than splitting on it. A truncated
+		-- or visually ambiguous addressed grant must remain read-only.
+		if addressed_text(text) ~= table.concat(words, " ") or attribute == "" then return "notice" end
+		pos = 1
 	elseif first == "CLD" and string.match(words[pos] or "", "^%d%d%d%d$") then
 		local time = words[pos]
 		if time:sub(1, 2) > "23" or time:sub(3) > "59" or
@@ -644,12 +652,14 @@ function D.predep_header(text, sender, attribute)
 		and token ~= H.ref_icao and token ~= H.atc_ref_icao
 		and words[pos + 1] == "CLEARANCE" and not words[pos + 2]
 		and H.atc_logon_state == 5 and H.atc_logon == sender then return "session" end
-	if pdc and string.match(token or "", "^%d%d%d$") then
+	local addressed = pos == 1
+	if addressed or (pdc and string.match(token or "", "^%d%d%d$")) then
 		-- The PDC sequence is not an MRN. Require the addressed clearance,
 		-- not just a destination or a squawk mentioned in a remark.
 		local flight = words[pos + 1] or ""
 		local joined = string.match(flight, "^(%u[%u%d]+)CLRD$")
-		if joined then flight, pos = joined, pos + 1
+		if addressed then flight, pos = first, 2
+		elseif joined then flight, pos = joined, pos + 1
 		elseif words[pos + 2] == "CLRD" then pos = pos + 2
 		else return "notice" end
 		local destination, sid = words[pos + 2], words[pos + 6] or ""
@@ -661,13 +671,21 @@ function D.predep_header(text, sender, attribute)
 			return "notice"
 		end
 		pos = pos + 7
-		if words[pos] == "TRANSITION" and string.match(words[pos + 1] or "", "^%u%u%u%u%u$") then pos = pos + 2 end
-		if words[pos] == "IL" and string.match(words[pos + 1] or "", "^%d%d%d%d$") and words[pos + 2] == "FT" then
+		if addressed then
+			if words[pos] ~= "INIT" or words[pos + 1] ~= "CLB" or
+				not string.match(words[pos + 2] or "", "^%d%d%d%d?%d?FT$") then return "notice" end
 			pos = pos + 3
+		else
+			if words[pos] == "TRANSITION" and string.match(words[pos + 1] or "", "^%u%u%u%u%u$") then pos = pos + 2 end
+			if words[pos] == "IL" and string.match(words[pos + 1] or "", "^%d%d%d%d$") and words[pos + 2] == "FT" then
+				pos = pos + 3
+			end
 		end
 		if words[pos] ~= "SQUAWK" or not string.match(words[pos + 1] or "", "^[0-7][0-7][0-7][0-7]$") then
 			return "notice"
 		end
+		if addressed and (words[pos + 2] ~= "NEXT" or words[pos + 3] ~= "FREQ" or
+			not string.match(words[pos + 4] or "", "^%d%d%d%.%d%d%d$") or words[pos + 5]) then return "notice" end
 		-- A terminal status following a quoted clearance overrides the grant.
 		local after_not = false
 		for i = pos + 2, #words do
@@ -678,7 +696,7 @@ function D.predep_header(text, sender, attribute)
 				after_not = status == "NOT"
 			end
 		end
-		return "clearance", origin, flight, destination
+		return "clearance", origin, flight, destination, addressed
 	end
 	while predep_subject[words[pos]] do pos = pos + 1 end
 	local key, a, b = words[pos], words[pos + 1], words[pos + 2]
@@ -697,19 +715,24 @@ end
 
 -- A PREDEP TELEX carries no wire MIN. Only a unique, published request
 -- to the actual origin can authorize a standalone clearance.
-function D.match_predep(message, sender, airport, flight, destination)
+function D.match_predep(message, sender, airport, flight, destination, addressed)
 	if H.atc_logon_state ~= 0 or identity() ~= last_identity or not cpdlc_enabled() then return end
-	if message.response ~= 2 and message.response ~= 4
+	if message.response ~= 2 and message.response ~= 4 and not (flight and message.response == 3)
 		and not (message.attribute == "" and D.legacy_effective_rsp) then return end
-	local text = string.upper(message.text)
+	-- Use the validated display tokens, including across resets.
+	local text = addressed and addressed_text(message.text) or string.upper(message.text):gsub("%s+", " ")
 	-- A local log number is not a transmitted MIN. Never match a numbered
 	-- reply to it, or let a replay acquire a later request in this flight.
 	if message.has_reference and message.reference ~= 0 then return end
-	local key = sender .. "/" .. tostring(message.sequence) .. "/" .. text
+	local scope = sender .. "/" .. tostring(message.sequence) .. "/"
+	local key = scope .. text
 	if seen_departures[key] then return end
-	seen_departures[key] = true
+	seen_departures[key] = {}
 	departure_order[#departure_order + 1] = key
 	if #departure_order > 128 then seen_departures[table.remove(departure_order, 1)] = nil end
+	for _, receipt in pairs(seen_departures) do
+		if receipt.scope == scope and receipt.generation == D.generation then return end
+	end
 	local found
 	for id, item in pairs(departures) do
 		local index = indexes[id]
@@ -722,9 +745,18 @@ function D.match_predep(message, sender, airport, flight, destination)
 	end
 	if not found or (airport and airport ~= found.origin) then return end
 	if flight then
+		for _, proof in pairs(clearances) do
+			if proof.from == sender and proof.up == message.sequence then return end
+		end
 		local requested, target = string.match(string.upper(found.packet),
 			"^REQUEST PREDEP CLEARANCE (%w+) %w+ TO (%u%u%u%u) AT %u%u%u%u STAND ")
 		if flight ~= requested or destination ~= target then return end
+	end
+	-- Reserve the MIN only after binding a bare addressed clearance. A
+	-- corrected, previously unmatched notice may still bind, but a second
+	-- format must not acquire the same reply reference.
+	if addressed then
+		seen_departures[key] = {scope = scope, generation = D.generation}
 	end
 	return found
 end
@@ -786,7 +818,7 @@ local function reply_authority(index, published)
 	if proof and H.atc_logon_state == 0 and proof.generation == D.generation
 		and identity() == last_identity and (published or cpdlc_enabled())
 		and clearance_row(proof, index) and proof.rsp == D.response_class(index)
-		and (proof.rsp == 2 or proof.rsp == 4) then return proof end
+		and (proof.rsp == 2 or proof.rsp == 3 or proof.rsp == 4) then return proof end
 end
 
 function D.reply_authority(index)
